@@ -9,6 +9,16 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.20.2](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.20.1...v0.20.2) (2026-12-01)
+
+
+### Dependencies
+
+* Bump coverlet.collector and 5 others ([#132](https://github.com/viuteam/emporix-sdk-dotnet/issues/132)) ([7444e45](https://github.com/viuteam/emporix-sdk-dotnet/commit/7444e454bb9087ff57fb490912b218d5ddbaade9))
+* Bump Microsoft.Extensions.Configuration and 2 others ([#130](https://github.com/viuteam/emporix-sdk-dotnet/issues/130)) ([9893a8d](https://github.com/viuteam/emporix-sdk-dotnet/commit/9893a8d2cf0baa7fe4b8810905edbf5c2d9475bb))
+* Bump Microsoft.Extensions.Logging.Abstractions from 10.0.14 to 11.0.0 ([#128](https://github.com/viuteam/emporix-sdk-dotnet/issues/128)) ([89c6682](https://github.com/viuteam/emporix-sdk-dotnet/commit/89c6682aa5c6c6c6b78612393311240e70acc171))
+* Bump the development group with 7 updates ([#127](https://github.com/viuteam/emporix-sdk-dotnet/issues/127)) ([86dbf66](https://github.com/viuteam/emporix-sdk-dotnet/commit/86dbf66831d74becd524f2f69e51bfa43f5b0a0d))
+
 ## [0.20.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.20.0...v0.20.1) (2026-11-24)
 
 
