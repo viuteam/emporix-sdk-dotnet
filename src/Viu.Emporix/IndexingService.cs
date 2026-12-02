@@ -18,7 +18,12 @@ namespace Viu.Emporix;
 /// key and is readable with any token; the full one also carries the write key
 /// and needs <c>indexing.search_view</c>. A storefront wants
 /// <see cref="GetPublicConfigurationAsync"/> — handing a browser a write key
-/// would let anyone rewrite the index.
+/// would let anyone rewrite the index. Whether a provider is active is part of
+/// the full configuration only; the public one does not say.
+/// </para>
+/// <para>
+/// A provider name Emporix does not know is answered with <c>400</c>, not
+/// <c>404</c>, on every call that takes one.
 /// </para>
 /// </remarks>
 public sealed class IndexingService
@@ -47,7 +52,11 @@ public sealed class IndexingService
     /// the host in <see cref="IndexConfiguration.ApiUrl"/> or the default host
     /// when it is not set. <c>ApiUrl</c> must be the <c>https</c> address of an
     /// allowed Battery Included host and is refused with <c>400</c> for any
-    /// other provider.
+    /// other provider. <see cref="IndexConfiguration.IncludedMixinPaths"/> and
+    /// <see cref="IndexConfiguration.ExcludedMixinKeys"/> cannot both be
+    /// non-empty, and an invalid pattern is refused with <c>400</c>. Emporix
+    /// answers <c>409</c> when another provider is already active for the
+    /// tenant.
     /// </remarks>
     public async Task<IndexCreationResponse?> CreateConfigurationAsync(
         IndexConfiguration configuration,
@@ -125,6 +134,10 @@ public sealed class IndexingService
     /// the configuration first and change what you mean to. A new host takes
     /// effect within ten minutes; Emporix advises changing it while no product
     /// reindex runs, and reindexing afterwards if the new index is incomplete.
+    /// The provider is taken from <paramref name="provider"/>; a different
+    /// <c>Provider</c> on <paramref name="configuration"/> is ignored. Emporix
+    /// answers <c>409</c> when another provider is already active for the
+    /// tenant; only one can be active at a time.
     /// </remarks>
     public Task UpdateConfigurationAsync(
         string provider,
