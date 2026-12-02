@@ -9,6 +9,22 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.21.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.20.2...v0.21.0) (2026-12-02)
+
+
+### ⚠ BREAKING CHANGES
+
+* drop the removed availability location types and empty the known gaps ([#134](https://github.com/viuteam/emporix-sdk-dotnet/issues/134))
+
+### Added
+
+* drop the removed availability location types and empty the known gaps ([#134](https://github.com/viuteam/emporix-sdk-dotnet/issues/134)) ([bfb273e](https://github.com/viuteam/emporix-sdk-dotnet/commit/bfb273e0360cc6362f9544cb82c3f4472a3abe24))
+
+
+### Fixed
+
+* sync generated types with upstream Emporix specifications ([#133](https://github.com/viuteam/emporix-sdk-dotnet/issues/133)) ([c6480af](https://github.com/viuteam/emporix-sdk-dotnet/commit/c6480afbbbebb2b1a06cc7cb9aded5e622ade12f))
+
 ## [0.20.2](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.20.1...v0.20.2) (2026-12-01)
 
 
