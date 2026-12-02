@@ -44,14 +44,6 @@ paths:
             schema:
               $ref: '#/components/schemas/IndexConfiguration'
             examples:
-              Create Algolia configuration:
-                value:
-                  active: true
-                  searchKey: 84dc4886f81f805c42bdd89d64de751a
-                  applicationId: 8AP2HABA2I
-                  indexName: exampleTenant
-                  writeKey: 51ebe89215dddcf85e5dacd5643d17e7
-                  provider: ALGOLIA
               Create BatteryIncluded configuration:
                 value:
                   active: true
@@ -59,8 +51,8 @@ paths:
                   writeKey: bi-api-key-abc123
                   provider: BATTERY_INCLUDED
                   includedMixinPaths:
-                    - "*_siteAware.*.OnlineIsService_P"
-                    - "*_siteAware.**"
+                    - "productInfo.**"
+                    - "productInfo__*.**"
               Create BatteryIncluded configuration with API URL:
                 value:
                   active: true
@@ -84,6 +76,14 @@ paths:
                   writeKey: bi-api-key-abc123
                   provider: BATTERY_INCLUDED
                   siteAwareMixinsStrategy: INHERITANCE
+              Create Algolia configuration:
+                value:
+                  active: true
+                  searchKey: 84dc4886f81f805c42bdd89d64de751a
+                  applicationId: 8AP2HABA2I
+                  indexName: exampleTenant
+                  writeKey: 51ebe89215dddcf85e5dacd5643d17e7
+                  provider: ALGOLIA
         description: ''
       responses:
         '201':
@@ -93,18 +93,20 @@ paths:
               schema:
                 $ref: '#/components/schemas/IndexCreationResponse'
               examples:
-                Algolia creation response:
-                  value:
-                    id: ALGOLIA
                 BatteryIncluded creation response:
                   value:
                     id: BATTERY_INCLUDED
+                Algolia creation response:
+                  value:
+                    id: ALGOLIA
         '400':
           $ref: '#/components/responses/BadRequest_400'
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
+        '409':
+          $ref: '#/components/responses/Conflict_409'
         '502':
           $ref: '#/components/responses/BadGateway_502'
       operationId: POST-indexing-create-config
@@ -127,23 +129,23 @@ paths:
                 Get all configurations:
                   value:
                     - active: true
-                      searchKey: 84dc4886f81f805c42bdd89d64de751a
-                      applicationId: 8AP2HABA2I
-                      indexName: exampleTenant
-                      writeKey: 51ebe89215dddcf85e5dacd5643d17e7
-                      provider: ALGOLIA
-                    - active: false
                       indexName: exampleTenant
                       writeKey: bi-api-key-abc123
                       provider: BATTERY_INCLUDED
                       apiUrl: https://api-next.batteryincluded.io
                       includedMixinPaths:
-                        - "*_siteAware.*.OnlineIsService_P"
-                        - "*_siteAware.**"
+                        - "productInfo.**"
+                        - "productInfo__*.**"
                       enrichments:
                         - AVAILABILITY
                         - PRICE
                       siteAwareMixinsStrategy: INHERITANCE
+                    - active: false
+                      searchKey: 84dc4886f81f805c42bdd89d64de751a
+                      applicationId: 8AP2HABA2I
+                      indexName: exampleTenant
+                      writeKey: 51ebe89215dddcf85e5dacd5643d17e7
+                      provider: ALGOLIA
               schema:
                 type: array
                 items:
@@ -174,14 +176,6 @@ paths:
           content:
             application/json:
               examples:
-                Get Algolia configuration:
-                  value:
-                    active: true
-                    searchKey: 84dc4886f81f805c42bdd89d64de751a
-                    applicationId: 8AP2HABA2I
-                    indexName: exampleTenant
-                    writeKey: 51ebe89215dddcf85e5dacd5643d17e7
-                    provider: ALGOLIA
                 Get BatteryIncluded configuration:
                   value:
                     active: true
@@ -190,27 +184,36 @@ paths:
                     provider: BATTERY_INCLUDED
                     apiUrl: https://api-next.batteryincluded.io
                     includedMixinPaths:
-                      - "*_siteAware.*.OnlineIsService_P"
-                      - "*_siteAware.**"
+                      - "productInfo.**"
+                      - "productInfo__*.**"
                     enrichments:
                       - AVAILABILITY
                       - PRICE
                     siteAwareMixinsStrategy: INHERITANCE
+                Get Algolia configuration:
+                  value:
+                    active: true
+                    searchKey: 84dc4886f81f805c42bdd89d64de751a
+                    applicationId: 8AP2HABA2I
+                    indexName: exampleTenant
+                    writeKey: 51ebe89215dddcf85e5dacd5643d17e7
+                    provider: ALGOLIA
               schema:
                 $ref: '#/components/schemas/IndexConfiguration'
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
-        '404':
-          $ref: '#/components/responses/NotFound_404'
+        '400':
+          $ref: '#/components/responses/BadRequest_400'
       tags:
         - Configuration
       operationId: GET-indexing-retrieve-config
     put:
       summary: Update configuration by provider name
       description: |-
-        Updates an existing index configuration.
+        Updates an existing index configuration. The provider in the path is used. A `provider`
+        in the request body is ignored.
 
         For `BATTERY_INCLUDED`, the service validates `indexName` and `writeKey` against the BatteryIncluded
         host in `apiUrl`, or against the default host when `apiUrl` is not set, before saving.
@@ -238,14 +241,6 @@ paths:
             schema:
               $ref: '#/components/schemas/IndexConfiguration'
             examples:
-              Update Algolia configuration:
-                value:
-                  active: true
-                  searchKey: 84dc4886f81f805c42bdd89d64de751a
-                  applicationId: 8AP2HABA2I
-                  indexName: exampleTenant
-                  writeKey: 51ebe89215dddcf85e5dacd5643d17e7
-                  provider: ALGOLIA
               Update BatteryIncluded configuration:
                 value:
                   active: true
@@ -278,6 +273,14 @@ paths:
                   writeKey: bi-api-key-abc123
                   provider: BATTERY_INCLUDED
                   siteAwareMixinsStrategy: INHERITANCE
+              Update Algolia configuration:
+                value:
+                  active: true
+                  searchKey: 84dc4886f81f805c42bdd89d64de751a
+                  applicationId: 8AP2HABA2I
+                  indexName: exampleTenant
+                  writeKey: 51ebe89215dddcf85e5dacd5643d17e7
+                  provider: ALGOLIA
       responses:
         '204':
           description: Configuration updated
@@ -285,8 +288,8 @@ paths:
           $ref: '#/components/responses/BadRequest_400'
         '403':
           $ref: '#/components/responses/Forbidden_403'
-        '404':
-          $ref: '#/components/responses/NotFound_404'
+        '409':
+          $ref: '#/components/responses/Conflict_409'
         '502':
           $ref: '#/components/responses/BadGateway_502'
       operationId: PUT-indexing-update-config
@@ -307,8 +310,8 @@ paths:
           $ref: '#/components/responses/Unauthorized_401'
         '403':
           $ref: '#/components/responses/Forbidden_403'
-        '404':
-          $ref: '#/components/responses/NotFound_404'
+        '400':
+          $ref: '#/components/responses/BadRequest_400'
       operationId: DELETE-indexing-remove-config
       tags:
         - Configuration
@@ -334,14 +337,12 @@ paths:
               examples:
                 Public configurations:
                   value:
-                    - active: true
-                      searchKey: 84dc4886f81f805c42bdd89d64de751a
+                    - indexName: exampleTenant
+                      provider: BATTERY_INCLUDED
+                    - searchKey: 84dc4886f81f805c42bdd89d64de751a
                       applicationId: 8AP2HABA2I
                       indexName: exampleTenant
                       provider: ALGOLIA
-                    - active: false
-                      indexName: exampleTenant
-                      provider: BATTERY_INCLUDED
         '401':
           description: Unauthorized
       operationId: GET-indexing-list-public-configs
@@ -364,23 +365,21 @@ paths:
               schema:
                 $ref: '#/components/schemas/IndexPublicConfiguration'
               examples:
+                Public BatteryIncluded configuration:
+                  value:
+                    indexName: exampleTenant
+                    provider: BATTERY_INCLUDED
+                    searchKey: 84dc4886f81f805c42bdd89d64de751x
                 Public Algolia configuration:
                   value:
-                    active: true
                     searchKey: 84dc4886f81f805c42bdd89d64de751a
                     applicationId: 8AP2HABA2I
                     indexName: exampleTenant
                     provider: ALGOLIA
-                Public BatteryIncluded configuration:
-                  value:
-                    active: true
-                    indexName: exampleTenant
-                    provider: BATTERY_INCLUDED
-                    searchKey: 84dc4886f81f805c42bdd89d64de751x
         '401':
           $ref: '#/components/responses/Unauthorized_401'
-        '404':
-          $ref: '#/components/responses/NotFound_404'
+        '400':
+          $ref: '#/components/responses/BadRequest_400'
       operationId: GET-indexing-retrieve-public-config
       description: |-
         Retrieves a single public configuration by a provider name. Supported providers:
@@ -482,7 +481,7 @@ paths:
 
         Use `CUSTOMER` or `LEGAL-ENTITY` to reindex all customers or all legal entities of the tenant. AI RAG tools and Search Service searches for these types use the reindexed documents.
 
-        When the active search provider is `BATTERY_INCLUDED` and `entityType` is `PRODUCT`, the service validates stored credentials before creating the job. Invalid credentials return `400`. If credential validation is temporarily unavailable, the request returns `502`. In both cases, no job is created.
+        When the active search provider is `BATTERY_INCLUDED` and `entityType` is `PRODUCT`, the service validates stored credentials before creating the job. Invalid credentials return `400`. If the stored configuration can't be read, the request also returns `400`. If credential validation is temporarily unavailable, the request returns `502`. In all these cases, no job is created.
       security:
         - OAuth2:
             - indexing.search_manage
@@ -696,15 +695,15 @@ components:
           enum:
             - ALGOLIA
             - BATTERY_INCLUDED
-        active:
-          type: boolean
-          description: Indicates if the configuration is active or not.
     IndexConfiguration:
       title: IndexConfiguration
       allOf:
         - $ref: '#/components/schemas/IndexPublicConfiguration'
         - type: object
           properties:
+            active:
+              type: boolean
+              description: Indicates if the configuration is active or not.
             writeKey:
               type: string
               description: >-
@@ -733,30 +732,26 @@ components:
               items:
                 type: string
               description: >-
-                Optional list of root product mixin keys to exclude from indexing.
-                When set, the specified mixin keys are omitted from both the non-localized
-                and localized portions of the indexed document.
-                Applies only to the `BATTERY_INCLUDED` provider.
+                Optional list of mixin names to leave out of the indexed document, for example
+                `internalData`. A listed mixin is left out together with its localized values and
+                its `{mixin}__{site}` overlays. Applies only to the `BATTERY_INCLUDED` provider.
+                Can't be used together with a non-empty `includedMixinPaths`.
             includedMixinPaths:
               type: array
               items:
                 type: string
               description: >-
-                Optional allowlist of product mixin paths to include in indexing for the
-                `BATTERY_INCLUDED` provider. Patterns are matched against full dot-notation
-                paths rooted at the mixin key, for example
-                `class_EA673_toolsClassification.sk.OnlineIsService_P`.
+                Optional list of patterns for the mixins and mixin fields to index. Everything
+                else is left out. Applies only to the `BATTERY_INCLUDED` provider.
 
-                `*` matches within a single path segment, `**` matches across one or more
-                path segments, and matching is case sensitive.
+                Patterns match the paths of the mixins as they are stored on the product, in dot
+                notation that starts with the mixin name, for example `productInfo.badge` or
+                `productInfo__main.badge`. `*` matches any text within one level, and `**`
+                matches one or more levels. Matching is case sensitive and covers the whole path.
+                When a pattern matches an object, everything inside the object is indexed.
 
-                If a matched path points to an object, the entire subtree under that object is
-                included. When this field is absent or an empty list, path filtering is inactive
-                and existing `excludedMixinKeys` behavior applies.
-
-                `includedMixinPaths` and `excludedMixinKeys` are mutually exclusive when
-                `includedMixinPaths` is non-empty. Malformed glob patterns are rejected with a
-                validation error on configuration writes.
+                When the field is missing or an empty list, all mixins are indexed. Can't be used
+                together with a non-empty `excludedMixinKeys`. An invalid pattern returns `400`.
             enrichments:
               type: array
               items:
@@ -784,42 +779,37 @@ components:
                 A dependency that is not listed is not called for any site. Its condition counts
                 as met, so a site without prices or availability still contributes to the merged
                 document when `PRICE` or `AVAILABILITY` is not listed. Its data is not part of the indexed document or of
-                the `index.item-updated` webhook events. A change takes effect within 10 minutes.
-                For details, see [How to choose the data that BatteryIncluded indexing uses](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/indexing#how-to-choose-the-data-that-batteryincluded-indexing-uses).
+                the `index-item.updated` webhook events. A change takes effect within 10 minutes.
+                For details, see [Choosing the indexed data](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/set-up-indexing#choosing-the-indexed-data).
             siteAwareMixinsStrategy:
               type: string
               enum:
                 - FAN_OUT
                 - INHERITANCE
-              description: >-
-                Optional strategy that defines where BatteryIncluded product indexing writes
-                site-aware mixins. Applies only to the `BATTERY_INCLUDED` provider. A mixin is
-                site-aware when the product has a `{mixin}__{site}` overlay for it, or when the
-                schema file that the product references in `metadata.mixins` has
-                `siteAware: true` at its root.
+              description: |-
+                Optional strategy that defines where site-aware mixins are stored in the indexed
+                document. Applies only to the `BATTERY_INCLUDED` provider. A mixin is site-aware
+                when the product has an overlay for it, named `{mixin}__{site}`, or when the
+                mixin's schema file in `metadata.mixins` has `siteAware: true` at its root.
 
-                `FAN_OUT` merges the base mixin with the site's overlay for every site that
-                contributes to the merged document and every other site with an
-                `_product_siteAware` entry, and writes the result to
-                `_product_siteAware.<site>.mixins` and
-                `_product_siteAware.<site>.localeAware.<language>.mixins`. A site without an
-                overlay receives the base mixin. Neither the base mixin nor its overlays are
-                written to `_product.mixins` or `_product_i18n.<language>.mixins`.
+                For each site, the site's overlay, if there is one, is merged into the base
+                mixin. The result is stored in `_product_siteAware.<site>.mixins`, and its
+                localized fields in
+                `_product_siteAware.<site>.localeAware.<language>.mixins`. The strategies differ
+                in which sites get the result and where the base mixin stays:
 
-                `INHERITANCE` keeps the base mixin in `_product.mixins` and
-                `_product_i18n.<language>.mixins`, and writes the merged value to
-                `_product_siteAware.<site>.mixins` and
-                `_product_siteAware.<site>.localeAware.<language>.mixins` only for sites that
-                have an overlay.
+                * `FAN_OUT` (default) – every site in the document gets the result, also a site
+                  without an overlay. This covers every site the product is indexed for, plus
+                  any site that has prices, availability, segment IDs, or an overlay. The base
+                  mixin is not stored in `_product` or `_product_i18n`.
+                * `INHERITANCE` – only sites with an overlay get the result. The base mixin
+                  stays in `_product.mixins` and `_product_i18n.<language>.mixins`.
 
-                Overlay keys in the form `{mixin}__{site}` are not written to the document.
-
-                When this field is not set, `FAN_OUT` is used. Values are case sensitive. The
-                stored value is returned as sent. When the field is not set, the response does
-                not contain it. A change takes effect within 10 minutes and applies to each
-                product the next time it is updated or reindexed. To apply it to all products,
-                start a full product reindex after the change takes effect.
-                For details, see [How to choose site-aware mixins indexing for BatteryIncluded](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/indexing#how-to-choose-site-aware-mixins-indexing-for-batteryincluded).
+                Overlays are never stored as separate mixins. Values are case sensitive. When the
+                field is not set, `FAN_OUT` is used, and the response doesn't contain the field.
+                A change takes effect within 10 minutes and applies to each product at its next
+                update or reindex. To apply it to all products, start a full product reindex.
+                For details, see [Site-aware mixins](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/search/batteryincluded/mixins#site-aware-mixins).
           required:
             - provider
     IndexCreationResponse:
@@ -894,7 +884,7 @@ components:
               value:
                 code: 400
                 status: Bad Request
-                message: The provider UNKNOWN_PROVIDER is not supported.
+                message: 'Provided value (UNKNOWN_PROVIDER) is invalid. You should use one of the following values: [ALGOLIA,BATTERY_INCLUDED]'
             BatteryIncluded invalid credentials:
               value:
                 code: 400
@@ -932,18 +922,14 @@ components:
                 code: 502
                 status: Bad Gateway
                 message: BatteryIncluded credential validation is temporarily unavailable. Try again later.
-    NotFound_404:
-      description: Resource has not been found.
+    Conflict_409:
+      description: >-
+        Another provider is already active for the tenant. Only one provider can be active per
+        tenant at a time.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/errorMessage'
-          examples:
-            Not found:
-              value:
-                code: 404
-                status: Not Found
-                message: The provider UNKNOWN_PROVIDER is not supported.
   parameters:
     trait_tenant:
       name: tenant
