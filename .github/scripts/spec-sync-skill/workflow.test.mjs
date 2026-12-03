@@ -23,6 +23,20 @@ test("a failing test still opens the sync PR, so the skill has something to work
   assert.equal(/steps\.test\.outcome/.test(step("Create or update the pull request", syncJob).match(/\n\s+if: .*/)[0]), false);
 });
 
+// The sync of 2026-12-03 removed an operation a facade wrapped. The build was
+// still a gate then, so the run ended red with no PR and the skill never ran.
+test("a sync that breaks the build still opens the sync PR, and tests run only on a build", () => {
+  assert.match(step("Build", syncJob), /\n\s+continue-on-error: true\n/);
+  assert.match(step("Test", syncJob), /\n\s+if: .*steps\.build\.outcome == 'success'\n/);
+  assert.equal(/steps\.build\.outcome/.test(step("Create or update the pull request", syncJob).match(/\n\s+if: .*/)[0]), false);
+});
+
+test("the skill job starts on a sync PR that does not build, but not without SpecSync", () => {
+  const restore = step("Restore and build");
+  assert.match(restore, /\n\s+dotnet build --no-restore tools\/Viu\.Emporix\.SpecSync\n/);
+  assert.match(restore, /\n\s+dotnet build --no-restore \|\| echo /);
+});
+
 test("the skill job saves no package cache after Claude ran", () =>
   assert.equal(/\bcache:/.test(skillJob), false));
 

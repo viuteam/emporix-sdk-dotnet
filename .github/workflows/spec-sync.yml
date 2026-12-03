@@ -1,13 +1,14 @@
 name: Emporix specification sync
 
 # Daily check for upstream changes to the Emporix OpenAPI specifications. When
-# the vendored copies drift, regenerate the types, verify they still build and
+# the vendored copies drift, regenerate the types, build and test them, and
 # open a single pull request on chore/spec-sync. The full quality gate runs on
 # that PR through ci.yml.
 #
-# The PR opens even when tests fail. They fail when Emporix adds an operation no
-# facade wraps, or changes the type a facade reads — the case that needs the
-# most work, and the one that used to leave no PR at all.
+# The PR opens even when the build or the tests fail. Tests fail when Emporix
+# adds an operation no facade wraps, or changes the type a facade reads; the
+# build fails when it removes an operation or a type a facade uses. Those are
+# the cases that need the most work, and they used to leave no PR at all.
 #
 # After the vendoring, two jobs run the `emporix-api-sync` skill with Claude. It
 # is a port of the Node SDK's design (viuteam/emporix-sdk,
@@ -109,11 +110,15 @@ jobs:
         if: steps.detect.outputs.has_changes == 'true'
         run: dotnet run --project tools/Viu.Emporix.SpecSync -- generate
 
-      # The smoke gate: a broken generation fails here, so a broken PR is never
-      # opened. The public API file is refreshed because new or removed model
-      # types change the declared surface.
+      # Not a gate since the sync of 2026-12-03: Emporix removed the deprecated
+      # POST /indexing/{tenant}/reindex with its Reindex schema, the facade
+      # stopped compiling, and the run ended red with no PR for the skill to
+      # work on. The PR body says the build fails. The public API file is
+      # refreshed because new or removed model types change the declared surface.
       - name: Build
+        id: build
         if: steps.detect.outputs.has_changes == 'true'
+        continue-on-error: true
         run: |
           ./scripts/update-public-api.sh
           dotnet build --configuration Release
@@ -122,7 +127,7 @@ jobs:
       # skill run is for, and it needs this PR to work on.
       - name: Test
         id: test
-        if: steps.detect.outputs.has_changes == 'true'
+        if: steps.detect.outputs.has_changes == 'true' && steps.build.outcome == 'success'
         continue-on-error: true
         run: dotnet test --no-build --configuration Release
 
@@ -156,7 +161,7 @@ jobs:
 
             - `specs/*.yml` re-fetched from [`emporix/api-references`](https://github.com/emporix/api-references)
             - `src/Viu.Emporix/Generated/` regenerated through NSwag
-            - ${{ steps.test.outcome == 'success' && 'build and tests pass' || 'the build passes, **the tests fail**. Usually an operation no facade wraps yet, or a response type that moved. When the skill run is on, its follow-up PR from `chore/spec-sync-skill` includes this one: merge that instead.' }}
+            - ${{ steps.build.outcome != 'success' && 'the build **fails**. Usually Emporix removed an operation or a type a facade uses. When the skill run is on, its follow-up PR from `chore/spec-sync-skill` includes this one: merge that instead.' || steps.test.outcome == 'success' && 'build and tests pass' || 'the build passes, **the tests fail**. Usually an operation no facade wraps yet, or a response type that moved. When the skill run is on, its follow-up PR from `chore/spec-sync-skill` includes this one: merge that instead.' }}
 
             Review the generated type diff before merging. Watch the sync log for
             repairs reported as **stale** — those mean Emporix fixed a defect and
@@ -247,13 +252,16 @@ jobs:
           dotnet-version: '10.0.x'
 
       # Claude's Bash has no network, so everything NuGet needs is restored
-      # here, and Claude builds with --no-restore.
+      # here, and Claude builds with --no-restore. SpecSync has to build for the
+      # next step. The solution may not: a sync that removed something a facade
+      # uses breaks it, and repairing that is Claude's work.
       - name: Restore and build
         if: steps.gate.outputs.run == 'true'
         run: |
           dotnet tool restore
           dotnet restore
-          dotnet build --no-restore
+          dotnet build --no-restore tools/Viu.Emporix.SpecSync
+          dotnet build --no-restore || echo "::warning::The sync PR does not build; Claude starts from there."
 
       # SpecSync applies its repairs on fetch. A repair Claude adds takes effect
       # only through a fetch, so the raw upstream files are kept for one it runs
