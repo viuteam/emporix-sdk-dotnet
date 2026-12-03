@@ -138,13 +138,15 @@ gh run view <id> --json jobs \
 | Failed step | What happened |
 |---|---|
 | `Download the specifications` | `fetch` got a non-success status for one specification and threw. Nothing was vendored, for any service: the run stops before it writes the manifest. Read `references/upstream-removal.md` |
-| `Build` | the generated types or the public API surface do not compile. No PR was opened. A generator or patch problem, see step 2 |
 | `Run the skill`, `Package and check the result` | the skill run in CI. It comments the reason on the sync PR; the run's log and artifact hold the rest |
 
-A test refusing the sync — usually `SpecPathTests` meeting an operation no facade
-wraps, or `SpecResponseTests` meeting a response whose declared type moved —
-no longer fails the run. The `Test` step shows it as failed inside a green run,
-and the sync PR's body says the tests fail. Read on.
+Neither the build nor the tests fail the run any more; the `Build` or `Test`
+step shows as failed inside a green run, and the sync PR's body says which. A
+test refusing the sync is usually `SpecPathTests` meeting an operation no facade
+wraps, or `SpecResponseTests` meeting a response whose declared type moved. A
+build that breaks is usually Emporix removing an operation or a type a facade
+uses — see «An operation upstream removed» below — and only rarely a generator or
+patch problem, which is step 2. Read on.
 
 A download failure repeats every day until someone acts, and each red run looks
 like the last, so the useful number is the date of the first one. List a month
@@ -173,6 +175,23 @@ Two things about that output, and both have already caused wrong work:
 - **xUnit elides the list** with `···` when it is long. What you see may be five
   of six. Re-run the test locally for the complete set rather than trusting the
   log.
+
+### An operation upstream removed
+
+On 2026-12-03 Emporix dropped two operations it had marked deprecated,
+`POST /indexing/{tenant}/reindex` with its `Reindex` schema and
+`POST /ai-rag-indexer/{tenant}/{type}/reindex`, while the services stayed. A
+removed schema breaks the build where a facade names it; a removed path with no
+schema of its own only fails `Every_call_a_service_builds_exists_in_a_specification`.
+
+**Remove the facade method; never bring the operation back.** A `SpecPatch`
+repairs what a specification gets wrong. Re-adding what Emporix took out is
+inventing an endpoint, which is the one thing this repo does not do. Take out
+the method, its `[JsonSerializable]` entry, its tests and any documentation
+naming it; `./scripts/update-public-api.sh` records each symbol as `*REMOVED*`.
+It is a break, so `feat!:`. Say in the PR body which method went, what replaces
+it if anything, and whether the SDK had marked it `[Obsolete]` first. Removing a
+whole service is a different case, `references/upstream-removal.md`.
 
 ## 2. Sync the specs yourself
 
@@ -353,7 +372,7 @@ mechanics, and the `gh pr create` body that makes the diff reviewable.
 ## Running unattended in CI
 
 The `skill` job in `.github/workflows/spec-sync.yml` runs this skill with no
-human present, usually because the sync PR's tests fail. Its prompt names a
+human present, usually because the sync PR's build or tests fail. Its prompt names a
 mode, a context file and an output directory. Everything above still applies,
 with these changes. The workflow, not you, publishes the result; a human reviews
 it, so the report is what makes the PR checkable.

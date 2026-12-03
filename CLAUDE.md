@@ -43,7 +43,7 @@ dotnet run --project tools/Viu.Emporix.SpecSync -- fetch    # download and repai
 dotnet run --project tools/Viu.Emporix.SpecSync -- generate # regenerate types only
 ```
 
-The daily `spec-sync.yml` opens `chore/spec-sync` even when its tests fail, and
+The daily `spec-sync.yml` opens `chore/spec-sync` even when its build or tests fail, and
 can then run the `emporix-api-sync` skill with Claude, which opens the follow-up
 PR on `chore/spec-sync-skill`. The repository variable `SPEC_SYNC_SKILL`
 (`off`, `rehearsal`, `live`) switches the scheduled run; the workflow's header
