@@ -227,33 +227,6 @@ public sealed class IndexingService
             cancellationToken).ConfigureAwait(false);
     }
 
-    /// <summary>Reindexes everything.</summary>
-    /// <param name="request">Which mode to reindex in.</param>
-    /// <param name="auth">What to authorise with; a service token when omitted.</param>
-    /// <param name="cancellationToken">Cancels the call.</param>
-    /// <remarks>
-    /// Answers <c>204</c> and reports nothing further: this call gives back no
-    /// job to follow. <see cref="StartReindexJobAsync"/> does, and is the one to
-    /// use when the outcome matters.
-    /// </remarks>
-    public Task ReindexAsync(
-        Reindex request,
-        AuthContext auth = default,
-        CancellationToken cancellationToken = default)
-    {
-        ArgumentNullException.ThrowIfNull(request);
-
-        return _http.SendAsync(
-            new EmporixRequest
-            {
-                Method = HttpMethod.Post,
-                Path = $"{BasePath}/reindex",
-                Auth = Defaults.Service(auth),
-                Content = EmporixJsonContent.Create(request, IndexingJsonContext.Default.Reindex),
-            },
-            cancellationToken);
-    }
-
     /// <summary>Starts a reindex job for one entity type.</summary>
     /// <param name="request">The entity type, and whether to build RAG data too.</param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
