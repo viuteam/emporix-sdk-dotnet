@@ -40,20 +40,6 @@ namespace Viu.Emporix.AiRagIndexerModels
         public string? Key { get; set; } = default!;
 
         /// <summary>
-        /// Name of the field.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        [System.Obsolete]
-        public string? Name { get; set; } = default!;
-
-        /// <summary>
-        /// Description of the field.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("description")]
-        [System.Obsolete]
-        public string? Description { get; set; } = default!;
-
-        /// <summary>
         /// Type of the field.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("type")]

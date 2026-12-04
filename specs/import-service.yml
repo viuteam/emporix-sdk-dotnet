@@ -2166,10 +2166,12 @@ components:
               * `recordsPath` – the element that repeats once per record. Use a dotted path below the root
                 element, for example `CD` for `<CATALOG><CD>` or `channel.item` for an RSS feed, or an absolute
                 path that starts with `/` and names the root element, for example `/CATALOG/CD`. A path that
-                names only the root element, such as `/Invoice`, reads the whole document as one record. When the property is empty, the element is detected
-                from each file. A stream created in the Import Tool stores the detected path, so every file is
-                read the same way. If the path matches nothing in a file where another element repeats, the
-                stream fails with the error code `CONFIGURATION`, and `message` names the element that repeats.
+                names only the root element, such as `/Invoice`, reads the whole document as one record. An
+                enabled stream created or edited in the Import Tool always stores a path, chosen from the
+                elements of the connection's sample file, so every file is read the same way. A stream without
+                a path detects the element from each file. If the path matches nothing in a
+                file where another element repeats, the stream fails with the error code `CONFIGURATION`, and
+                `message` names the element that repeats.
                 If no other element repeats, the file yields no records.
               * `repeatingElements` – a list of element paths, relative to the record, that are always read as
                 a list, even in a record that contains only one of them. Elements seen repeating at the start
@@ -2183,7 +2185,15 @@ components:
               attributes than `maxColumns` allows fails alone with the error code `REJECTED_BY_SOURCE`,
               and the rest of the file is imported.
             * For an HTTP source: `pagination`, `queryParams`, `bodyTemplate`, and `format` (`JSON` or
-              `XML`).
+              `XML`), and the following properties, which say where the records are in the response:
+              * `recordsPath` – the dotted path to the list whose entries are the records, for example
+                `results` or `data.characters.results`.
+              * `recordsAtRoot` – `true` when the response itself is the list, or when the endpoint returns
+                one record. It is not stored together with `recordsPath`.
+
+              An enabled stream created or edited in the Import Tool always has one of the two. A stream with
+              neither reads each entry of a response that is a list as one record, and any other response as
+              one record.
           example:
             keyField: ID
             limit: 1000

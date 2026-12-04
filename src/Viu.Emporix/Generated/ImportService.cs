@@ -566,10 +566,12 @@ namespace Viu.Emporix.ImportServiceModels
         /// <br/>  * `recordsPath` – the element that repeats once per record. Use a dotted path below the root
         /// <br/>    element, for example `CD` for `&lt;CATALOG&gt;&lt;CD&gt;` or `channel.item` for an RSS feed, or an absolute
         /// <br/>    path that starts with `/` and names the root element, for example `/CATALOG/CD`. A path that
-        /// <br/>    names only the root element, such as `/Invoice`, reads the whole document as one record. When the property is empty, the element is detected
-        /// <br/>    from each file. A stream created in the Import Tool stores the detected path, so every file is
-        /// <br/>    read the same way. If the path matches nothing in a file where another element repeats, the
-        /// <br/>    stream fails with the error code `CONFIGURATION`, and `message` names the element that repeats.
+        /// <br/>    names only the root element, such as `/Invoice`, reads the whole document as one record. An
+        /// <br/>    enabled stream created or edited in the Import Tool always stores a path, chosen from the
+        /// <br/>    elements of the connection's sample file, so every file is read the same way. A stream without
+        /// <br/>    a path detects the element from each file. If the path matches nothing in a
+        /// <br/>    file where another element repeats, the stream fails with the error code `CONFIGURATION`, and
+        /// <br/>    `message` names the element that repeats.
         /// <br/>    If no other element repeats, the file yields no records.
         /// <br/>  * `repeatingElements` – a list of element paths, relative to the record, that are always read as
         /// <br/>    a list, even in a record that contains only one of them. Elements seen repeating at the start
@@ -583,7 +585,15 @@ namespace Viu.Emporix.ImportServiceModels
         /// <br/>  attributes than `maxColumns` allows fails alone with the error code `REJECTED_BY_SOURCE`,
         /// <br/>  and the rest of the file is imported.
         /// <br/>* For an HTTP source: `pagination`, `queryParams`, `bodyTemplate`, and `format` (`JSON` or
-        /// <br/>  `XML`).
+        /// <br/>  `XML`), and the following properties, which say where the records are in the response:
+        /// <br/>  * `recordsPath` – the dotted path to the list whose entries are the records, for example
+        /// <br/>    `results` or `data.characters.results`.
+        /// <br/>  * `recordsAtRoot` – `true` when the response itself is the list, or when the endpoint returns
+        /// <br/>    one record. It is not stored together with `recordsPath`.
+        /// <br/>
+        /// <br/>  An enabled stream created or edited in the Import Tool always has one of the two. A stream with
+        /// <br/>  neither reads each entry of a response that is a list as one record, and any other response as
+        /// <br/>  one record.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sourceDataset")]
         public object? SourceDataset { get; set; } = default!;

@@ -187,6 +187,18 @@ namespace Viu.Emporix.SchemaModels
         [System.Runtime.Serialization.EnumMember(Value = @"MEDIA")]
         MEDIA = 19,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"CATALOG")]
+        CATALOG = 20,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"BRAND")]
+        BRAND = 21,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"LABEL")]
+        LABEL = 22,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"CLASSIFICATION")]
+        CLASSIFICATION = 23,
+
     }
 
     /// <summary>

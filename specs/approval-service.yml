@@ -354,7 +354,6 @@ components:
                       itemId: 507f1f77bcf86cd799439011
                       itemPrice:
                         currency: EUR
-                        amount: 10.0
                         unitPrice: 10.0
                         calculatedPrice:
                           price:
@@ -363,13 +362,11 @@ components:
                             taxValue: 2.00
                   totalPrice:
                     currency: EUR
-                    amount: 10.0
                     netValue: 10.0
                     grossValue: 12.00
                     taxValue: 2.00
                   subTotalPrice:
                     currency: EUR
-                    amount: 10.0
                     netValue: 10.0
                     grossValue: 12.00
                     taxValue: 2.00
@@ -462,7 +459,6 @@ components:
                         itemId: 507f1f77bcf86cd799439011
                         itemPrice:
                           currency: EUR
-                          amount: 10.0
                           unitPrice: 10.0
                           calculatedPrice:
                             price:
@@ -471,13 +467,11 @@ components:
                               taxValue: 2.00
                     totalPrice:
                       currency: EUR
-                      amount: 10.0
                       netValue: 10.0
                       grossValue: 12.00
                       taxValue: 2.00
                     subTotalPrice:
                       currency: EUR
-                      amount: 10.0
                       netValue: 10.0
                       grossValue: 12.00
                       taxValue: 2.00
@@ -933,10 +927,6 @@ components:
           description: Quantity of the given item.
         itemPrice:
           $ref: '#/components/schemas/resourceItemPrice'
-        itemYrn:
-          deprecated: true
-          type: string
-          description: YRN which identifies the product.
         itemId:
           type: string
           description: Line-item identifier (e.g. quote line id).
@@ -948,10 +938,6 @@ components:
         currency:
           type: string
           description: Currency of the price.
-        amount:
-          type: number
-          deprecated: true
-          description: Deprecated; prefer `unitPrice`, `newUnitPrice`, or `calculatedPrice`.
         unitPrice:
           type: number
           description: Unit net price before adjustments.
@@ -984,10 +970,6 @@ components:
         currency:
           type: string
           description: Currency of the price.
-        amount:
-          type: number
-          deprecated: true
-          description: Deprecated; use `netValue`, `grossValue`, and `taxValue` when present.
         netValue:
           type: number
           description: Net value of the price.

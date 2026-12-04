@@ -8,39 +8,11 @@ info:
     url: https://emporix.com
     email: documentation@emporix.com
 tags:
-  - name: Reindex
-    description: Invoke Reindex
   - name: Metadata
     description: Manage Metadata
 servers:
   - url: https://api.emporix.io
 paths:
-  '/ai-rag-indexer/{tenant}/{type}/reindex':
-    parameters:
-      - $ref: '#/components/parameters/path_tenant'
-      - $ref: '#/components/parameters/path_type'
-    post:
-      deprecated: true
-      summary: Reindexing the entities of given type
-      operationId: GET-ai-rag-indexer-reindex
-      responses:
-        '204':
-          description: No Content
-        '400':
-          $ref: '#/components/responses/400_resp_common'
-        '401':
-          $ref: '#/components/responses/401_resp_common'
-        '403':
-          $ref: '#/components/responses/403_resp_common'
-      description: |-
-        Triggers a full reindexing process for the selected entity type. The process retrieves all entities of the given type, generates embeddings for each of them, and updates the corresponding records in the Vector Database.
-
-        This endpoint is marked as deprecated. Use the [Creating reindex job](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/api-reference/reindex#post-indexing-tenant-reindex-jobs) endpoint instead.
-      security:
-        - OAuth2:
-            - ai.agent_manage
-      tags:
-        - Reindex
   '/ai-rag-indexer/{tenant}/{type}/rag-metadata':
     parameters:
       - $ref: '#/components/parameters/path_tenant'
@@ -153,14 +125,6 @@ components:
         key:
           type: string
           description: Unique identifier of the fields. It contains full field path.
-        name:
-          type: string
-          deprecated: true
-          description: Name of the field.
-        description:
-          type: string
-          deprecated: true
-          description: Description of the field.
         type:
           type: string
           description: Type of the field.

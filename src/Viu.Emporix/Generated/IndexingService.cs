@@ -336,28 +336,6 @@ namespace Viu.Emporix.IndexingServiceModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Reindex
-    {
-
-        /// <summary>
-        /// Indicates reindex mode. Supported modes: `FULL`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("mode")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<ReindexMode>))]
-        public ReindexMode? Mode { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Provider>))]
     public enum Provider
     {
@@ -430,16 +408,6 @@ namespace Viu.Emporix.IndexingServiceModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"INHERITANCE")]
         INHERITANCE = 1,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ReindexMode>))]
-    public enum ReindexMode
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"FULL")]
-        FULL = 0,
 
     }
 

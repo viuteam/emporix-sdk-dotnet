@@ -803,6 +803,9 @@ components:
             catalog.
           items:
             type: string
+        mixins:
+          type: object
+          description: Custom catalog attributes.
       description: Definition of a catalog
     CreateCatalog:
       required:
@@ -834,6 +837,11 @@ components:
             catalog.
           items:
             type: string
+        mixins:
+          type: object
+          description: Custom catalog attributes.
+        metadata:
+          $ref: '#/components/schemas/CreateMetadata'
       description: Payload for creating a new catalog
       example:
         name:
@@ -878,6 +886,11 @@ components:
           type: array
           items:
             type: string
+    CreateMetadata:
+      type: object
+      properties:
+        mixins:
+          $ref: '#/components/schemas/MixinSchemas'
     UpdateMetadata:
       type: object
       properties:
@@ -885,6 +898,8 @@ components:
           type: integer
           description: Catalog version, if provided optimistic locking will be used.
           format: int32
+        mixins:
+          $ref: '#/components/schemas/MixinSchemas'
     Metadata:
       type: object
       properties:
@@ -900,6 +915,13 @@ components:
           type: string
           description: Timestamp indicating when the catalog was created compliant with the ISO 8601 standard.
           format: date-time
+        mixins:
+          $ref: '#/components/schemas/MixinSchemas'
+    MixinSchemas:
+      type: object
+      description: A key-value map, where key is a mixin name and value is a link to the mixin schema. Must be provided together with the corresponding mixin values in the `mixins` object.
+      additionalProperties:
+        type: string
     Object:
       type: object
       description: Localized field that must be provided as a map of language codes to translations.
@@ -941,6 +963,9 @@ components:
             catalog.
           items:
             type: string
+        mixins:
+          type: object
+          description: Custom catalog attributes.
         metadata:
           $ref: '#/components/schemas/UpdateMetadata'
       description: Payload for updating a catalog.
@@ -983,6 +1008,9 @@ components:
             catalog.
           items:
             type: string
+        mixins:
+          type: object
+          description: Custom catalog attributes.
         metadata:
           $ref: '#/components/schemas/Metadata'
       description: Payload for partially updating a catalog.

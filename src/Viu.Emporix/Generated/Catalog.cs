@@ -69,6 +69,12 @@ namespace Viu.Emporix.CatalogModels
         [System.Text.Json.Serialization.JsonPropertyName("categoryIds")]
         public System.Collections.Generic.ICollection<string>? CategoryIds { get; set; } = default!;
 
+        /// <summary>
+        /// Custom catalog attributes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
+        public object? Mixins { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -119,6 +125,15 @@ namespace Viu.Emporix.CatalogModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("categoryIds")]
         public System.Collections.Generic.ICollection<string>? CategoryIds { get; set; } = default!;
+
+        /// <summary>
+        /// Custom catalog attributes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
+        public object? Mixins { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("metadata")]
+        public CreateMetadata? Metadata { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -183,6 +198,24 @@ namespace Viu.Emporix.CatalogModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CreateMetadata
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
+        public MixinSchemas? Mixins { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class UpdateMetadata
     {
 
@@ -191,6 +224,9 @@ namespace Viu.Emporix.CatalogModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("version")]
         public int? Version { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
+        public MixinSchemas? Mixins { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -225,6 +261,9 @@ namespace Viu.Emporix.CatalogModels
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         public System.DateTimeOffset? CreatedAt { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
+        public MixinSchemas? Mixins { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -233,6 +272,15 @@ namespace Viu.Emporix.CatalogModels
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
             set { _additionalProperties = value; }
         }
+
+    }
+
+    /// <summary>
+    /// A key-value map, where key is a mixin name and value is a link to the mixin schema. Must be provided together with the corresponding mixin values in the `mixins` object.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MixinSchemas : System.Collections.Generic.Dictionary<string, string>
+    {
 
     }
 
@@ -303,6 +351,12 @@ namespace Viu.Emporix.CatalogModels
         [System.Text.Json.Serialization.JsonPropertyName("categoryIds")]
         public System.Collections.Generic.ICollection<string>? CategoryIds { get; set; } = default!;
 
+        /// <summary>
+        /// Custom catalog attributes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
+        public object? Mixins { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public UpdateMetadata? Metadata { get; set; } = default!;
 
@@ -350,6 +404,12 @@ namespace Viu.Emporix.CatalogModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("categoryIds")]
         public System.Collections.Generic.ICollection<string>? CategoryIds { get; set; } = default!;
+
+        /// <summary>
+        /// Custom catalog attributes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
+        public object? Mixins { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public Metadata Metadata { get; set; } = new Metadata();

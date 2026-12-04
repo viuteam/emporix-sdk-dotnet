@@ -297,6 +297,14 @@ components:
               additionalProperties:
                 type: string
           description: Localized resource description in a form of a map of translations.
+        mixins:
+          type: object
+          description: Custom label attributes.
+        metadata:
+          type: object
+          properties:
+            mixins:
+              $ref: '#/components/schemas/mixinSchemas'
       required:
         - name
         - description
@@ -336,6 +344,9 @@ components:
           description: Localized resource description in a form of a map of translations.
         metadata:
           $ref: '#/components/schemas/metadata'
+        mixins:
+          type: object
+          description: Custom label attributes.
     overlay:
       description: If present and `isTrue` is actually true the label should be printed on associated products on the described position.
       properties:
@@ -359,6 +370,13 @@ components:
         version:
           description: The document version number.
           type: integer
+        mixins:
+          $ref: '#/components/schemas/mixinSchemas'
+    mixinSchemas:
+      type: object
+      description: A key-value map, where key is a mixin name and value is a link to the mixin schema. Must be provided together with the corresponding mixin values in the `mixins` object.
+      additionalProperties:
+        type: string
   responses:
     bad_request_400:
       description: Request was syntactically incorrect. Details of the error are included in the response payload.

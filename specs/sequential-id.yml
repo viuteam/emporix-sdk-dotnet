@@ -721,12 +721,12 @@ components:
       description: |
         Site code used to resolve placeholders from [Retrieving a site](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/site-settings#get-site-tenant-sites-sitecode) and [Retrieving site mixins](https://developer.emporix.io/api-documentation/api-guides/configuration/site-settings-service/api-reference/mixins#get-site-tenant-sites-sitecode-mixins).
 
-        Placeholders such as **  year__**, **  month__**, **  day__**, **  hour__**, **  minute__**, **  second__**, and **  country__**, 
+        Placeholders such as `__year__`, `__month__`, `__day__`, `__hour__`, `__minute__`, `__second__`, and `__country__`, 
         which are defined in the schema, can have default values computed when their counterparts are missing in the request body.
 
         The default values are derived from the `site`. Specifically:
         - All date-related placeholders are computed based on the `site.homeBase.timezone` field.
-        - The **__country__** placeholder is replaced with the value of `site.homeBase.address.country`.
+        - The `__country__` placeholder is replaced with the value of `site.homeBase.address.country`.
 
         If these values are missing in `site`, the following defaults are used:
         - `UTC` for `timezone`
