@@ -770,7 +770,6 @@ internal sealed partial class ImportJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.IndexingServiceModels.IndexPublicConfiguration))]
 [JsonSerializable(typeof(List<Viu.Emporix.IndexingServiceModels.IndexPublicConfiguration>))]
 [JsonSerializable(typeof(Viu.Emporix.IndexingServiceModels.IndexCreationResponse))]
-[JsonSerializable(typeof(Viu.Emporix.IndexingServiceModels.Reindex))]
 [JsonSerializable(typeof(Viu.Emporix.IndexingServiceModels.ReindexRequest))]
 [JsonSerializable(typeof(Viu.Emporix.IndexingServiceModels.ReindexJob))]
 [JsonSerializable(typeof(List<Viu.Emporix.IndexingServiceModels.ReindexJob>))]

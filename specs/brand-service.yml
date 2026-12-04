@@ -328,6 +328,11 @@ components:
           example:
             en: Description of <strong>Brand one</strong> in HTML.
             de: Beschreibung der <strong>Marke einz</strong> in HTML.
+        mixins:
+          type: object
+          description: Custom brand attributes.
+        metadata:
+          $ref: '#/components/schemas/createMetaData'
     updateBrand:
       title: Brand
       type: object
@@ -356,6 +361,9 @@ components:
           example:
             en: Description of <strong>Brand one</strong> in HTML.
             de: Beschreibung der <strong>Marke einz</strong> in HTML.
+        mixins:
+          type: object
+          description: Custom brand attributes.
         metadata:
           $ref: '#/components/schemas/updateMetaData'
     brandResponse:
@@ -392,6 +400,9 @@ components:
           description: Unique identifier of a brand.
         metadata:
           $ref: '#/components/schemas/metaData'
+        mixins:
+          type: object
+          description: Custom brand attributes.
     metaData:
       title: Metadata
       type: object
@@ -409,6 +420,14 @@ components:
           type: integer
           description: Object version.
           example: 1
+        mixins:
+          $ref: '#/components/schemas/mixinSchemas'
+    createMetaData:
+      title: Metadata
+      type: object
+      properties:
+        mixins:
+          $ref: '#/components/schemas/mixinSchemas'
     updateMetaData:
       title: Metadata
       type: object
@@ -418,6 +437,13 @@ components:
           type: integer
           description: Object version.
           example: 1
+        mixins:
+          $ref: '#/components/schemas/mixinSchemas'
+    mixinSchemas:
+      type: object
+      description: A key-value map, where key is a mixin name and value is a link to the mixin schema. Must be provided together with the corresponding mixin values in the `mixins` object.
+      additionalProperties:
+        type: string
     error:
       title: error
       required:

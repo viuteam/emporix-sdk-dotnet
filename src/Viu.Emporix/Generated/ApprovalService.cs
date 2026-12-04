@@ -558,13 +558,6 @@ namespace Viu.Emporix.ApprovalServiceModels
         public ResourceItemPrice? ItemPrice { get; set; } = default!;
 
         /// <summary>
-        /// YRN which identifies the product.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("itemYrn")]
-        [System.Obsolete]
-        public string? ItemYrn { get; set; } = default!;
-
-        /// <summary>
         /// Line-item identifier (e.g. quote line id).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("itemId")]
@@ -593,13 +586,6 @@ namespace Viu.Emporix.ApprovalServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("currency")]
         public string? Currency { get; set; } = default!;
-
-        /// <summary>
-        /// Deprecated; prefer `unitPrice`, `newUnitPrice`, or `calculatedPrice`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("amount")]
-        [System.Obsolete]
-        public double? Amount { get; set; } = default!;
 
         /// <summary>
         /// Unit net price before adjustments.
@@ -657,13 +643,6 @@ namespace Viu.Emporix.ApprovalServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("currency")]
         public string? Currency { get; set; } = default!;
-
-        /// <summary>
-        /// Deprecated; use `netValue`, `grossValue`, and `taxValue` when present.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("amount")]
-        [System.Obsolete]
-        public double? Amount { get; set; } = default!;
 
         /// <summary>
         /// Net value of the price.

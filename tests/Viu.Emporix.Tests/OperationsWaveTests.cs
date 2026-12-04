@@ -738,13 +738,14 @@ public class OperationsWaveTests
     [Fact]
     public async Task The_rag_indexer_addresses_an_entity_type_rather_than_an_id()
     {
-        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, """["name","code"]""");
         RagIndexerService indexer = new(Http(handler), Options());
 
-        await indexer.ReindexAsync("PRODUCT");
+        IReadOnlyList<string> fields = await indexer.GetRagMetadataAsync("PRODUCT");
 
-        Assert.Equal("/ai-rag-indexer/acme/PRODUCT/reindex", Uri(handler));
-        Assert.False(IsRepeatable(handler));
+        Assert.Equal("/ai-rag-indexer/acme/PRODUCT/rag-metadata", Uri(handler));
+        Assert.True(IsRepeatable(handler));
+        Assert.Equal(["name", "code"], fields);
     }
 
     // ---------- Cloud functions ----------

@@ -387,44 +387,6 @@ paths:
         * BatteryIncluded - https://www.batteryincluded.io
       security:
         - OAuth2: []
-  '/indexing/{tenant}/reindex':
-    parameters:
-      - $ref: '#/components/parameters/trait_tenant'
-    post:
-      deprecated: true
-      summary: Reindex
-      operationId: POST-indexing-reindex
-      responses:
-        '204':
-          description: ''
-        '400':
-          $ref: '#/components/responses/BadRequest_400'
-        '401':
-          $ref: '#/components/responses/Unauthorized_401'
-        '403':
-          $ref: '#/components/responses/Forbidden_403'
-        '502':
-          $ref: '#/components/responses/BadGateway_502'
-      tags:
-        - Reindex
-      description: |-
-        Triggers indexing process of products for the tenant. The reindex works with a `FULL` mode - all products are reindexed.
-
-        This endpoint is marked as deprecated. Use the [Creating reindex job](https://developer.emporix.io/api-documentation/api-guides/configuration/indexing-service/api-reference/reindex#post-indexing-tenant-reindex-jobs) endpoint instead.
-
-        For tenants on `BATTERY_INCLUDED`, the same credential validation runs before the reindex job is started.
-      security:
-        - OAuth2:
-            - indexing.search_manage
-      requestBody:
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/Reindex'
-            examples:
-              Reindex request:
-                value:
-                  mode: FULL
   '/indexing/{tenant}/reindex-jobs':
     parameters:
       - $ref: '#/components/parameters/trait_tenant'
@@ -819,15 +781,6 @@ components:
         id:
           type: string
           description: Identifier of a newly created configuration.
-    Reindex:
-      title: Reindex
-      type: object
-      properties:
-        mode:
-          type: string
-          enum:
-            - FULL
-          description: 'Indicates reindex mode. Supported modes: `FULL`.'
   responses:
     Forbidden_403:
       description: Given authorization scopes are not sufficient and do not match scopes required by the endpoint.
