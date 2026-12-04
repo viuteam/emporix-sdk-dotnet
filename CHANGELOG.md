@@ -9,6 +9,22 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.22.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.21.0...v0.22.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* IndexingService.ReindexAsync and RagIndexerService.ReindexAsync are removed. Start a reindex job with IndexingService.StartReindexJobAsync instead.
+
+### Added
+
+* drop the two reindex calls Emporix removed upstream ([#138](https://github.com/viuteam/emporix-sdk-dotnet/issues/138)) ([e9010de](https://github.com/viuteam/emporix-sdk-dotnet/commit/e9010de663041e3fc4f2c2592315ec7b9982468e))
+
+
+### Fixed
+
+* sync generated types with upstream Emporix specifications ([#137](https://github.com/viuteam/emporix-sdk-dotnet/issues/137)) ([35d6193](https://github.com/viuteam/emporix-sdk-dotnet/commit/35d6193706947eb57ffd72f759fbf3d8e309d762))
+
 ## [0.21.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.20.2...v0.21.0) (2026-12-02)
 
 
