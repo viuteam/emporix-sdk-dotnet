@@ -46,10 +46,10 @@ public class SpecExampleTests
         StubHttpMessageHandler created = new(HttpStatusCode.MultiStatus, Body);
         StubHttpMessageHandler upserted = new(HttpStatusCode.MultiStatus, Body);
 
-        IReadOnlyList<CategoryModels.BulkAssignmentResult> first =
+        IReadOnlyList<CategoryModels.BulkAssignmentResponseItem> first =
             await new CategoryService(Http(created), Options()).Assignments
                 .CreateManyAsync("cat1", new CategoryModels.BulkAssignmentRequest());
-        IReadOnlyList<CategoryModels.BulkAssignmentResult> second =
+        IReadOnlyList<CategoryModels.BulkAssignmentResponseItem> second =
             await new CategoryService(Http(upserted), Options()).Assignments
                 .BulkUpsertByReferenceAsync("cat1", new CategoryModels.BulkAssignmentUpsertRequest());
 

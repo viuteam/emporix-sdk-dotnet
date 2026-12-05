@@ -876,7 +876,7 @@ public sealed class CategoryAssignmentOperations
     /// <param name="assignments">What to assign.</param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    public async Task<IReadOnlyList<BulkAssignmentResult>> CreateManyAsync(
+    public async Task<IReadOnlyList<BulkAssignmentResponseItem>> CreateManyAsync(
         string categoryId,
         BulkAssignmentRequest assignments,
         AuthContext auth = default,
@@ -985,7 +985,7 @@ public sealed class CategoryAssignmentOperations
     /// <param name="assignments">What to assign.</param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    public async Task<IReadOnlyList<BulkAssignmentResult>> BulkUpsertByReferenceAsync(
+    public async Task<IReadOnlyList<BulkAssignmentResponseItem>> BulkUpsertByReferenceAsync(
         string categoryId,
         BulkAssignmentUpsertRequest assignments,
         AuthContext auth = default,
