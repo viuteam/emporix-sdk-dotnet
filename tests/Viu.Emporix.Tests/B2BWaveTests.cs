@@ -215,6 +215,44 @@ public class B2BWaveTests
     }
 
     [Fact]
+    public async Task Sending_a_quote_posts_to_its_send_path_without_a_body()
+    {
+        // The specification says the request has no body. A JSON body here
+        // would be something the endpoint never declared.
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        QuoteService quotes = new(Http(handler), Options());
+
+        await quotes.SendToCustomerAsync("q 1");
+
+        Assert.Equal(HttpMethod.Post, handler.LastRequest!.Method);
+        Assert.Equal("/quote/acme/quotes/q%201/send", Uri(handler));
+        Assert.True(string.IsNullOrEmpty(handler.RequestBodies[0]));
+    }
+
+    [Fact]
+    public async Task Sending_a_quote_is_never_repeatable()
+    {
+        // Unlike rendering the PDF, a retry emails the customer a second time.
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        QuoteService quotes = new(Http(handler), Options());
+
+        await quotes.SendToCustomerAsync("q1");
+
+        Assert.False(IsRepeatable(handler));
+    }
+
+    [Fact]
+    public async Task Sending_a_quote_refuses_a_blank_id_before_the_request_leaves()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        QuoteService quotes = new(Http(handler), Options());
+
+        await Assert.ThrowsAsync<ArgumentException>(() => quotes.SendToCustomerAsync(" "));
+
+        Assert.Empty(handler.RequestUris);
+    }
+
+    [Fact]
     public async Task Quote_reasons_are_their_own_collection()
     {
         StubHttpMessageHandler handler = new(HttpStatusCode.OK, "[]");

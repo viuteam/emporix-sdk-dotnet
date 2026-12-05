@@ -5909,9 +5909,11 @@ components:
 
             The service selects the body type from `type`. A single item body is an object. Batch commands send an array.
           oneOf:
-            - type: object
+            - title: Single request body
+              type: object
               additionalProperties: true
-            - type: array
+            - title: Batch request body
+              type: array
               items:
                 type: object
                 additionalProperties: true
@@ -6023,11 +6025,12 @@ components:
             Response body of the equivalent REST operation. Omitted when that endpoint returns 204.
 
             A single-object body (`AddCartItem`, `GetCart`, `ApplyCartDiscount`, `ValidateCart`, or an error) is an object. `GetCartDiscounts`, `AddCartItemsBatch`, and `UpdateCartItemsBatch` return an array. Failures use the same error shape as REST (`code`, `status`, `message`).
-          nullable: true
           oneOf:
-            - type: object
+            - title: Single response body
+              type: object
               additionalProperties: true
-            - type: array
+            - title: List response body
+              type: array
               items:
                 type: object
                 additionalProperties: true
@@ -6379,7 +6382,35 @@ components:
                   type: string
                   description: The common tax code of the line item and all applicable fees. If at least one fee does not have a defined tax code, the common tax code cannot be determined, and the field is empty.
                 taxAggregate:
-                  $ref: '#/components/schemas/calculatedTaxAggregate'
+                  type: object
+                  properties:
+                    lines:
+                      type: array
+                      description: A list of tax values grouped by `taxCode` and `taxRate`. It includes the sum of `item[].calculatedPrice.discountedPrice` or `item[].calculatedPrice.price`, `item[].calculatedPrice.fees[].discountedPrice` or `item[].calculatedPrice.fees[].price`, `calculatedPrice.totalShipping` and `calculatedPrice.paymentFees`. If any of these values have the same `taxRate` but different `taxCode`, they are listed separately. The aggregation also includes items that do not have a `taxRate` or `taxCode` defined.
+                      items:
+                        allOf:
+                          - $ref: '#/components/schemas/calculatedPrice'
+                          - type: object
+                            properties:
+                              netValue:
+                                type: number
+                                format: double
+                                description: Net value of the tax, value without tax.
+                              grossValue:
+                                type: number
+                                format: double
+                                description: Gross value of the tax, value with tax.
+                              taxValue:
+                                type: number
+                                format: double
+                                description: Tax value of the tax, it's the actual amount of tax that has to be paid.
+                              taxCode:
+                                type: string
+                                description: Tax code applied to the tax, a tax code is a country's set of tax rules.
+                              taxRate:
+                                type: number
+                                format: double
+                                description: Tax rate applied to the tax, it's the percentage at which an individual or business is taxed.
     calculatedFee:
       type: object
       properties:

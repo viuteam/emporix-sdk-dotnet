@@ -4539,8 +4539,11 @@ namespace Viu.Emporix.OrderV2Models
     public partial class TaxAggregate
     {
 
+        /// <summary>
+        /// A list of tax values grouped by `taxCode` and `taxRate`. It includes the sum of `item[].calculatedPrice.discountedPrice` or `item[].calculatedPrice.price`, `item[].calculatedPrice.fees[].discountedPrice` or `item[].calculatedPrice.fees[].price`, `calculatedPrice.totalShipping` and `calculatedPrice.paymentFees`. If any of these values have the same `taxRate` but different `taxCode`, they are listed separately. The aggregation also includes items that do not have a `taxRate` or `taxCode` defined.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("lines")]
-        public Lines? Lines { get; set; } = default!;
+        public System.Collections.Generic.ICollection<Lines>? Lines { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

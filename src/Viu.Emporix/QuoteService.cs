@@ -280,6 +280,49 @@ public sealed class QuoteService
             },
             cancellationToken: cancellationToken);
     }
+
+    /// <summary>Emails a quote to its customer, with the quote PDF attached.</summary>
+    /// <param name="quoteId">The quote id.</param>
+    /// <param name="auth">What to authorise with; a service token when omitted.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="EmporixValidationException">
+    /// The quote is not in the <c>IN_PROGRESS</c> status.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// This is how a seller shares a quote that cannot be moved to <c>OPEN</c>
+    /// yet, for example one with items that have no price or without
+    /// addresses. The quote is sent as it is and nothing on it changes: not its
+    /// status, items, prices or addresses. The request has no body.
+    /// </para>
+    /// <para>
+    /// Only the seller side can send. With a customer's token Emporix answers
+    /// <c>403</c>, which is why the default is a service token. The email goes
+    /// to the customer of the quote, and it is not sent at all when the PDF
+    /// cannot be generated. The <c>204</c> says Emporix accepted the request,
+    /// not that the email went out.
+    /// </para>
+    /// <para>
+    /// Deliberately not repeatable: a retry after a timeout sends the customer a
+    /// second email.
+    /// </para>
+    /// </remarks>
+    public Task SendToCustomerAsync(
+        string quoteId,
+        AuthContext auth = default,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(quoteId);
+
+        return _http.SendAsync(
+            new EmporixRequest
+            {
+                Method = HttpMethod.Post,
+                Path = $"{BasePath}/{Uri.EscapeDataString(quoteId)}/send",
+                Auth = Defaults.Service(auth),
+            },
+            cancellationToken);
+    }
 }
 
 /// <summary>
