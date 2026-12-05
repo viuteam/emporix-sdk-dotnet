@@ -9,6 +9,22 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.23.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.22.0...v0.23.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* CategoryAssignmentOperations.CreateManyAsync and BulkUpsertByReferenceAsync return IReadOnlyList of CategoryModels.BulkAssignmentResponseItem instead of BulkAssignmentResult. Code naming BulkAssignment, BulkAssignmentUpsert, BulkAssignmentResult, Ref4 or Ref4Type in CategoryModels has to use the new names.
+
+### Added
+
+* send a quote to its customer and follow the renamed category assignment types ([#141](https://github.com/viuteam/emporix-sdk-dotnet/issues/141)) ([8d73ab3](https://github.com/viuteam/emporix-sdk-dotnet/commit/8d73ab3392fa6615af8d4d52bfa80ced53ce9ee6))
+
+
+### Fixed
+
+* sync generated types with upstream Emporix specifications ([#140](https://github.com/viuteam/emporix-sdk-dotnet/issues/140)) ([bbb5a06](https://github.com/viuteam/emporix-sdk-dotnet/commit/bbb5a06aa58c52c62ba11611994d67e8e618aa71))
+
 ## [0.22.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.21.0...v0.22.0) (2026-12-04)
 
 
