@@ -127,59 +127,6 @@ internal static partial class SpecPatches
                         "              schema:\n                type: array\n                items:\n                  $ref: '#/components/schemas/matchResponse'")),
             ],
 
-            ["cart"] =
-            [
-                new SpecPatch(
-                    "upstream: the tax aggregate on a calculated cart price declares its "
-                    + "«lines» as a single object, while its own description calls it «a list "
-                    + "of tax values» and the API sends an array. Reading a cart that has a "
-                    + "priced item then fails to parse — an empty cart does not, because the "
-                    + "field only appears once there is something to tax. The sibling schema "
-                    + "calculatedTaxAggregate models the same thing correctly, so the inline "
-                    + "block is pointed at it.",
-                    yaml =>
-                    {
-                        const string Marker =
-                            "                taxAggregate:\n                  properties:\n"
-                            + "                    lines:\n                      allOf:\n"
-                            + "                        - $ref: '#/components/schemas/calculatedPrice'";
-
-                        int start = yaml.IndexOf(Marker, StringComparison.Ordinal);
-                        if (start < 0)
-                        {
-                            return null;
-                        }
-
-                        // The block runs until the next line indented no further
-                        // than «taxAggregate» itself.
-                        int end = start + Marker.Length;
-                        while (true)
-                        {
-                            int lineEnd = yaml.IndexOf('\n', end);
-                            if (lineEnd < 0)
-                            {
-                                end = yaml.Length;
-                                break;
-                            }
-
-                            string line = yaml[(lineEnd + 1)..Math.Min(yaml.Length, lineEnd + 18)];
-                            if (line.Length > 0 && !string.IsNullOrWhiteSpace(line) && !line.StartsWith("                 ", StringComparison.Ordinal))
-                            {
-                                end = lineEnd + 1;
-                                break;
-                            }
-
-                            end = lineEnd + 1;
-                        }
-
-                        return yaml[..start]
-                            + "                taxAggregate:\n"
-                            + "                  $ref: '#/components/schemas/calculatedTaxAggregate'\n"
-                            + yaml[end..];
-                    }),
-            ],
-
-
             ["shopping-list"] =
             [
                 new SpecPatch(
@@ -253,33 +200,6 @@ internal static partial class SpecPatches
             ],
             ["category"] =
             [
-                new SpecPatch(
-                    "upstream: the element schema of BulkAssignmentRequest is written "
-                    + "inline with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it BulkAssignment.",
-                    Title(
-                        "bulkAssignment",
-                        "    BulkAssignmentRequest:\n      type: array\n      minItems: 1\n      maxItems: 200\n      items:\n        type: object\n        properties:",
-                        "    BulkAssignmentRequest:\n      type: array\n      minItems: 1\n      maxItems: 200\n      items:\n        type: object\n        title: bulkAssignment\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the element schema of BulkAssignmentUpsertRequest is "
-                    + "written inline with no title, so the generator has no name for it "
-                    + "and emits Anonymous. A title names it BulkAssignmentUpsert.",
-                    Title(
-                        "bulkAssignmentUpsert",
-                        "    BulkAssignmentUpsertRequest:\n      type: array\n      minItems: 1\n      maxItems: 200\n      items:\n        type: object\n        properties:",
-                        "    BulkAssignmentUpsertRequest:\n      type: array\n      minItems: 1\n      maxItems: 200\n      items:\n        type: object\n        title: bulkAssignmentUpsert\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the element schema of BulkAssignmentResponse is written "
-                    + "inline with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it BulkAssignmentResult.",
-                    Title(
-                        "bulkAssignmentResult",
-                        "      type: array\n      items:\n        type: object\n        properties:",
-                        "      type: array\n      items:\n        type: object\n        title: bulkAssignmentResult\n        properties:")),
-
                 new SpecPatch(
                     "upstream: listing and searching categories answer an array of "
                     + "CategoryList, which is itself an array of categories, so the response "
