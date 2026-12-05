@@ -43,10 +43,17 @@ namespace Viu.Emporix.QuoteModels
         public string? PriceId { get; set; } = default!;
 
         /// <summary>
+        /// Defines if the price is from the catalog or entered by hand. A price without `priceId` must have the `EXTERNAL` type.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<QuoteItemUpdatePriceRowType>))]
+        public QuoteItemUpdatePriceRowType? Type { get; set; } = default!;
+
+        /// <summary>
         /// The effective unit price of the product
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("unitePrice")]
-        public double? UnitePrice { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("unitPrice")]
+        public double? UnitPrice { get; set; } = default!;
 
         /// <summary>
         /// The total net value for the entire quantity of the item.
@@ -55,10 +62,10 @@ namespace Viu.Emporix.QuoteModels
         public double? TotalNetValue { get; set; } = default!;
 
         /// <summary>
-        /// The tax information of the item.
+        /// The tax information of the item. Optional for a price without `priceId`; when sent, `taxClass` must not be blank.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tax")]
-        public Tax Tax { get; set; } = new Tax();
+        public Tax? Tax { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -79,10 +86,11 @@ namespace Viu.Emporix.QuoteModels
     {
 
         /// <summary>
-        /// The status value of the code.
+        /// The status value that the client requests. Statuses that the service sets itself (`AWAITING`, `CREATING` and `EXPIRED`) cannot be requested by the client; a request to change the status to one of them fails with the `400` status code.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public string Value { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<QuoteUpdateStatusValue>))]
+        public QuoteUpdateStatusValue Value { get; set; } = default!;
 
         /// <summary>
         /// The comment to the status.
@@ -92,9 +100,10 @@ namespace Viu.Emporix.QuoteModels
 
         /// <summary>
         /// The ID of the quote reason. Can be provided only in following scenarios:
-        /// <br/>- when changing state from OPEN to IN_PROGRESS - quote reason has to be of CHANGE type
-        /// <br/>- when changing state from OPEN to DECLINED - quote reason has to be of DECLINE type
-        /// <br/>- when changing state from IN_PROGRESS to DECLINED_BY_MERCHANT - quote reason has to be of DECLINE type
+        /// <br/>- when a customer changes state from OPEN to IN_PROGRESS - quote reason is required and has to be of CHANGE type
+        /// <br/>- when an employee changes state from OPEN or CREATING to IN_PROGRESS - quote reason is optional; if provided, it has to be of CHANGE type
+        /// <br/>- when changing state from OPEN to DECLINED - quote reason is required and has to be of DECLINE type
+        /// <br/>- when changing state from IN_PROGRESS or AWAITING to DECLINED_BY_MERCHANT - quote reason is required and has to be of DECLINE type
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("quoteReasonId")]
         public string? QuoteReasonId { get; set; } = default!;
@@ -128,6 +137,16 @@ namespace Viu.Emporix.QuoteModels
 
         [System.Text.Json.Serialization.JsonPropertyName("details")]
         public System.Collections.Generic.ICollection<string>? Details { get; set; } = default!;
+
+        /// <summary>
+        /// Machine-readable code of the error. Present only for the quote completeness checks, which run when the status is changed to `OPEN` or `ACCEPTED`, and when a change would leave an `OPEN` quote incomplete:
+        /// <br/>- `QUOTE_ITEMS_WITHOUT_PRICE` - an item has no price.
+        /// <br/>- `QUOTE_ADDRESS_MISSING` - the quote has no billing or shipping address.
+        /// <br/>- `QUOTE_ITEMS_WITHOUT_TAX_CLASS` - an item with an `EXTERNAL` price or product has no tax class, so the tax cannot be calculated.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("errorCode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<ErrorResponseErrorCode>))]
+        public ErrorResponseErrorCode? ErrorCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -220,7 +239,7 @@ namespace Viu.Emporix.QuoteModels
         public Quantity Quantity { get; set; } = new Quantity();
 
         [System.Text.Json.Serialization.JsonPropertyName("price")]
-        public QuoteItemUpdatePriceRow Price { get; set; } = new QuoteItemUpdatePriceRow();
+        public QuoteItemUpdatePriceRow? Price { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("product")]
         public Product Product { get; set; } = new Product();
@@ -453,11 +472,23 @@ namespace Viu.Emporix.QuoteModels
         [System.Text.Json.Serialization.JsonPropertyName("comment")]
         public Comment? Comment { get; set; } = default!;
 
+        /// <summary>
+        /// The billing address of the quote. Absent or `null` when the quote has no billing address.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("billingAddress")]
         public AddressResponse? BillingAddress { get; set; } = default!;
 
+        /// <summary>
+        /// The shipping address of the quote. Absent or `null` when the quote has no shipping address.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("shippingAddress")]
         public AddressResponse? ShippingAddress { get; set; } = default!;
+
+        /// <summary>
+        /// Calculated on read. It is `true` while any item of the quote has no price. The total values of the quote then include only the items with a price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("incompletePricing")]
+        public bool? IncompletePricing { get; set; } = default!;
 
         /// <summary>
         /// The calculated total price details.
@@ -631,7 +662,7 @@ namespace Viu.Emporix.QuoteModels
         public string? CompanyName { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the legal entity assigned to `billingAddressId`. When present, this value is used instead of `companyName`.
+        /// Identifier of the legal entity assigned to `billingAddressId` (when the quote has a billing address). When present, this value is used instead of `companyName`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("legalEntityId")]
         public string? LegalEntityId { get; set; } = default!;
@@ -649,16 +680,16 @@ namespace Viu.Emporix.QuoteModels
         public string Currency { get; set; } = default!;
 
         /// <summary>
-        /// For B2B customers, it represents the location which should specify the billing address. For B2C customers, it represents identifier of customer's billing address.
+        /// For B2B customers, it represents the location which should specify the billing address. For B2C customers, it represents identifier of customer's billing address. Required unless `legalEntityId` is set. When it is set, both address IDs can be omitted, `null`, or empty. Send both or neither.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("billingAddressId")]
-        public string BillingAddressId { get; set; } = default!;
+        public string? BillingAddressId { get; set; } = default!;
 
         /// <summary>
-        /// For B2B customers, it represents the location which should specify the shipping address. For B2C customers, it represents identifier of customer's shipping address.
+        /// For B2B customers, it represents the location which should specify the shipping address. For B2C customers, it represents identifier of customer's shipping address. Required unless `legalEntityId` is set. When it is set, both address IDs can be omitted, `null`, or empty. Send both or neither.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("shippingAddressId")]
-        public string ShippingAddressId { get; set; } = default!;
+        public string? ShippingAddressId { get; set; } = default!;
 
         /// <summary>
         /// The date until which the quote is valid for the customer. After this date, the quote cannot be approved and transformed into order by the customer.
@@ -667,7 +698,7 @@ namespace Viu.Emporix.QuoteModels
         public System.DateTimeOffset? ValidTo { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("shipping")]
-        public QuoteShipping? Shipping { get; set; } = default!;
+        public QuoteShippingRequest? Shipping { get; set; } = default!;
 
         /// <summary>
         /// Quote items.
@@ -718,7 +749,7 @@ namespace Viu.Emporix.QuoteModels
         /// Net value of the shipping cost.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public double? Value { get; set; } = default!;
+        public double Value { get; set; } = default!;
 
         /// <summary>
         /// Shipping method's unique identifier.
@@ -737,6 +768,48 @@ namespace Viu.Emporix.QuoteModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("shippingTaxCode")]
         public string? ShippingTaxCode { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// The shipping cost of the quote, sent when the quote is created.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class QuoteShippingRequest
+    {
+
+        /// <summary>
+        /// Net value of the shipping cost.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public double Value { get; set; } = default!;
+
+        /// <summary>
+        /// Shipping method's unique identifier.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("methodId")]
+        public string MethodId { get; set; } = default!;
+
+        /// <summary>
+        /// Shipping zone identifier.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("zoneId")]
+        public string ZoneId { get; set; } = default!;
+
+        /// <summary>
+        /// Tax code of the shipping method.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("shippingTaxCode")]
+        public string ShippingTaxCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -823,7 +896,7 @@ namespace Viu.Emporix.QuoteModels
         public string? ShippingAddressId { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("shipping")]
-        public QuoteShipping? Shipping { get; set; } = default!;
+        public QuoteShippingRequest? Shipping { get; set; } = default!;
 
         /// <summary>
         /// Customer-provided reference stored on the quote.
@@ -1025,6 +1098,19 @@ namespace Viu.Emporix.QuoteModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<QuoteItemUpdatePriceRowType>))]
+    public enum QuoteItemUpdatePriceRowType
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"INTERNAL")]
+        INTERNAL = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"EXTERNAL")]
+        EXTERNAL = 1,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Tax
     {
 
@@ -1048,6 +1134,44 @@ namespace Viu.Emporix.QuoteModels
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
             set { _additionalProperties = value; }
         }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<QuoteUpdateStatusValue>))]
+    public enum QuoteUpdateStatusValue
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"OPEN")]
+        OPEN = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"IN_PROGRESS")]
+        IN_PROGRESS = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"ACCEPTED")]
+        ACCEPTED = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"DECLINED")]
+        DECLINED = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"DECLINED_BY_MERCHANT")]
+        DECLINED_BY_MERCHANT = 4,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ErrorResponseErrorCode>))]
+    public enum ErrorResponseErrorCode
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"QUOTE_ITEMS_WITHOUT_PRICE")]
+        QUOTE_ITEMS_WITHOUT_PRICE = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"QUOTE_ADDRESS_MISSING")]
+        QUOTE_ADDRESS_MISSING = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"QUOTE_ITEMS_WITHOUT_TAX_CLASS")]
+        QUOTE_ITEMS_WITHOUT_TAX_CLASS = 2,
 
     }
 
@@ -1321,6 +1445,8 @@ namespace Viu.Emporix.QuoteModels
 
     }
 
+
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class TotalPrice
     {
@@ -1338,13 +1464,13 @@ namespace Viu.Emporix.QuoteModels
         public double? NetValue { get; set; } = default!;
 
         /// <summary>
-        /// The total gross value.
+        /// The total gross value. Not present while the tax cannot be calculated, that is, without a shipping address or when an item with an `EXTERNAL` price or product has no tax class.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("grossValue")]
         public double? GrossValue { get; set; } = default!;
 
         /// <summary>
-        /// The amount of the tax for the total price.
+        /// The amount of the tax for the total price. Not present while the tax cannot be calculated, that is, without a shipping address or when an item with an `EXTERNAL` price or product has no tax class.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("taxValue")]
         public double? TaxValue { get; set; } = default!;
@@ -1377,13 +1503,13 @@ namespace Viu.Emporix.QuoteModels
         public double? NetValue { get; set; } = default!;
 
         /// <summary>
-        /// The subtotal gross value.
+        /// The subtotal gross value. Not present while the tax cannot be calculated, that is, without a shipping address or when an item with an `EXTERNAL` price or product has no tax class.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("grossValue")]
         public double? GrossValue { get; set; } = default!;
 
         /// <summary>
-        /// The subtotal tax value.
+        /// The subtotal tax value. Not present while the tax cannot be calculated, that is, without a shipping address or when an item with an `EXTERNAL` price or product has no tax class.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("taxValue")]
         public double? TaxValue { get; set; } = default!;
@@ -1433,6 +1559,12 @@ namespace Viu.Emporix.QuoteModels
         [System.Text.Json.Serialization.JsonPropertyName("methodName")]
         public System.Collections.Generic.IDictionary<string, string>? MethodName { get; set; } = default!;
 
+        /// <summary>
+        /// Tax rate applied to the shipping cost.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("taxRate")]
+        public double? TaxRate { get; set; } = default!;
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -1442,8 +1574,15 @@ namespace Viu.Emporix.QuoteModels
         /// <summary>
         /// The ID of the quote item used for patch operations on the item.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public string? Id { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
+        public string? ItemId { get; set; } = default!;
+
+        /// <summary>
+        /// Calculated on read. `MISSING` for an item without a price, `PRICED` otherwise.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceStatus")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<ItemsPriceStatus>))]
+        public ItemsPriceStatus? PriceStatus { get; set; } = default!;
 
         /// <summary>
         /// The attribute contains details about the item quantity.
@@ -1452,7 +1591,7 @@ namespace Viu.Emporix.QuoteModels
         public Quantity2? Quantity { get; set; } = default!;
 
         /// <summary>
-        /// Item price details.
+        /// Item price details. Absent or `null` for an item without a price.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("price")]
         public Price? Price { get; set; } = default!;
@@ -1583,7 +1722,7 @@ namespace Viu.Emporix.QuoteModels
         public Product3 Product { get; set; } = new Product3();
 
         /// <summary>
-        /// Matched price of the product.
+        /// Matched price of the product. The price can be omitted; the item then has no price until one is added. The required fields depend on the price source. A price with `priceId` requires `tax`, and a price without it requires `totalNetValue`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("price")]
         public Price2? Price { get; set; } = default!;
@@ -1714,41 +1853,49 @@ namespace Viu.Emporix.QuoteModels
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/restriction")]
         _restriction = 9,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"/customerReference")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerReference")]
+        _customerReference = 10,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"/customerComment")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerComment")]
+        _customerComment = 11,
+
         [System.Runtime.Serialization.EnumMember(Value = @"/items")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items")]
-        _items = 10,
+        _items = 12,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}")]
-        _items__itemId_ = 11,
+        _items__itemId_ = 13,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/price")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/price")]
-        _items__itemId__price = 12,
+        _items__itemId__price = 14,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/mixins/{mixinsPath}")]
-        _items__itemId__mixins__mixinsPath_ = 13,
+        _items__itemId__mixins__mixinsPath_ = 15,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/metadata/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/metadata/mixins/{mixinsPath}")]
-        _items__itemId__metadata_mixins__mixinsPath_ = 14,
+        _items__itemId__metadata_mixins__mixinsPath_ = 16,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/product/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/product/mixins/{mixinsPath}")]
-        _items__itemId__product_mixins__mixinsPath_ = 15,
+        _items__itemId__product_mixins__mixinsPath_ = 17,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/product/metadata/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/product/metadata/mixins/{mixinsPath}")]
-        _items__itemId__product_metadata_mixins__mixinsPath_ = 16,
+        _items__itemId__product_metadata_mixins__mixinsPath_ = 18,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/mixins/{mixinsPath}")]
-        _mixins__mixinsPath_ = 17,
+        _mixins__mixinsPath_ = 19,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/metadata/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/metadata/{mixinsPath}")]
-        _metadata__mixinsPath_ = 18,
+        _metadata__mixinsPath_ = 20,
 
     }
 
@@ -1841,41 +1988,49 @@ namespace Viu.Emporix.QuoteModels
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/restriction")]
         _restriction = 10,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"/customerReference")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerReference")]
+        _customerReference = 11,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"/customerComment")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerComment")]
+        _customerComment = 12,
+
         [System.Runtime.Serialization.EnumMember(Value = @"/items")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items")]
-        _items = 11,
+        _items = 13,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}")]
-        _items__itemId_ = 12,
+        _items__itemId_ = 14,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/price")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/price")]
-        _items__itemId__price = 13,
+        _items__itemId__price = 15,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/mixins/{mixinsPath}")]
-        _items__itemId__mixins__mixinsPath_ = 14,
+        _items__itemId__mixins__mixinsPath_ = 16,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/metadata/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/metadata/mixins/{mixinsPath}")]
-        _items__itemId__metadata_mixins__mixinsPath_ = 15,
+        _items__itemId__metadata_mixins__mixinsPath_ = 17,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/product/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/product/mixins/{mixinsPath}")]
-        _items__itemId__product_mixins__mixinsPath_ = 16,
+        _items__itemId__product_mixins__mixinsPath_ = 18,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/product/metadata/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/product/metadata/mixins/{mixinsPath}")]
-        _items__itemId__product_metadata_mixins__mixinsPath_ = 17,
+        _items__itemId__product_metadata_mixins__mixinsPath_ = 19,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/mixins/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/mixins/{mixinsPath}")]
-        _mixins__mixinsPath_ = 18,
+        _mixins__mixinsPath_ = 20,
 
         [System.Runtime.Serialization.EnumMember(Value = @"/metadata/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/metadata/{mixinsPath}")]
-        _metadata__mixinsPath_ = 19,
+        _metadata__mixinsPath_ = 21,
 
     }
 
@@ -1938,6 +2093,19 @@ namespace Viu.Emporix.QuoteModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ItemsPriceStatus>))]
+    public enum ItemsPriceStatus
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"MISSING")]
+        MISSING = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"PRICED")]
+        PRICED = 1,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Quantity2
     {
 
@@ -1980,6 +2148,24 @@ namespace Viu.Emporix.QuoteModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("priceId")]
         public string? PriceId { get; set; } = default!;
+
+        /// <summary>
+        /// The ID of the price list the price belongs to, when it belongs to any.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("priceListId")]
+        public string? PriceListId { get; set; } = default!;
+
+        /// <summary>
+        /// The currency of the price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("currency")]
+        public string? Currency { get; set; } = default!;
+
+        /// <summary>
+        /// Defines whether the price includes tax.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("includesTax")]
+        public bool? IncludesTax { get; set; } = default!;
 
         /// <summary>
         /// The original unit price of the item that is copied from the initial price.
@@ -2106,10 +2292,10 @@ namespace Viu.Emporix.QuoteModels
         public double Quantity { get; set; } = default!;
 
         /// <summary>
-        /// The unit of the quantity as defined in the Unit Handling Service.
+        /// The unit of the quantity as defined in the Unit Handling Service. Required for an item with a price from the catalog (with `priceId`).
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("unitCode")]
-        public string UnitCode { get; set; } = default!;
+        public string? UnitCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -2179,17 +2365,17 @@ namespace Viu.Emporix.QuoteModels
     {
 
         /// <summary>
-        /// Defines if price is internal or external. If the price is internal, it's taken from the Emporix Price Service. If the price is external, it's a custom price from external system.
+        /// Defines if price is internal or external. If the price is internal, it's taken from the Emporix Price Service. If the price is external, it's a custom price from external system. A price without `priceId` must have the `EXTERNAL` type.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<Price2Type>))]
         public Price2Type? Type { get; set; } = default!;
 
         /// <summary>
-        /// ID of the matched price. Required only for type=`INTERNAL`.
+        /// ID of the matched price from the catalog. Without it, the price is entered by hand and must have the `EXTERNAL` type and `totalNetValue`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("priceId")]
-        public string PriceId { get; set; } = default!;
+        public string? PriceId { get; set; } = default!;
 
         /// <summary>
         /// Identifier of price list. The field should be populated only in case when the price belongs to any price list.
@@ -2201,19 +2387,19 @@ namespace Viu.Emporix.QuoteModels
         /// Effective unit price of the product.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("unitPrice")]
-        public double UnitPrice { get; set; } = default!;
+        public double? UnitPrice { get; set; } = default!;
 
         /// <summary>
-        /// Total net value for the entire quantity of the item.
+        /// Total net value for the entire quantity of the item. Required for a price without `priceId`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("totalNetValue")]
-        public double TotalNetValue { get; set; } = default!;
+        public double? TotalNetValue { get; set; } = default!;
 
         /// <summary>
-        /// Tax information of the item.
+        /// Tax information of the item. Required for a price with `priceId`; optional for a price without it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("tax")]
-        public Tax3 Tax { get; set; } = new Tax3();
+        public Tax3? Tax { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -2484,7 +2670,7 @@ namespace Viu.Emporix.QuoteModels
     {
 
         /// <summary>
-        /// Matched tax class of the item.
+        /// Matched tax class of the item. It must not be blank.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("taxClass")]
         public string TaxClass { get; set; } = default!;
@@ -2493,7 +2679,7 @@ namespace Viu.Emporix.QuoteModels
         /// Tax rate of the item.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("taxRate")]
-        public double TaxRate { get; set; } = default!;
+        public double? TaxRate { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
