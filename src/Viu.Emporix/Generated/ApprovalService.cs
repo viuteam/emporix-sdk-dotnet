@@ -817,8 +817,45 @@ namespace Viu.Emporix.ApprovalServiceModels
     /// Approval partial update operation list.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class UpdateApprovalRequest : System.Collections.ObjectModel.Collection<PatchOperation>
+    public partial class UpdateApprovalRequest : System.Collections.ObjectModel.Collection<ApprovalPatchOperation>
     {
+
+    }
+
+    /// <summary>
+    /// A single partial update operation applied to the approval.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ApprovalPatchOperation
+    {
+
+        /// <summary>
+        /// Operation to perform. Use the lower-case values `add`, `remove` and `replace`.
+        /// <br/>
+        /// <br/>The upper-case values `ADD`, `REMOVE` and `REPLACE` are also accepted for backward compatibility.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("op")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ApprovalPatchOperationOp>))]
+        public ApprovalPatchOperationOp Op { get; set; } = default!;
+
+        /// <summary>
+        /// Path of the field to change. To change `/status`, use `replace` and pass the new status in `value`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        public string Path { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public Value? Value { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 
@@ -928,30 +965,6 @@ namespace Viu.Emporix.ApprovalServiceModels
         [System.Text.Json.Serialization.JsonPropertyName("action")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ApprovalAction>))]
         public ApprovalAction Action { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PatchOperation
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("op")]
-        public string Op { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("path")]
-        public string Path { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public Value? Value { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1164,6 +1177,34 @@ namespace Viu.Emporix.ApprovalServiceModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"QUOTE")]
         QUOTE = 0,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ApprovalPatchOperationOp>))]
+    public enum ApprovalPatchOperationOp
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"add")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("add")]
+        Add = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"remove")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("remove")]
+        Remove = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"replace")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("replace")]
+        Replace = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"ADD")]
+        ADD = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"REMOVE")]
+        REMOVE = 4,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"REPLACE")]
+        REPLACE = 5,
 
     }
 

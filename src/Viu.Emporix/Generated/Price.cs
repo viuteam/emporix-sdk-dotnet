@@ -918,6 +918,33 @@ namespace Viu.Emporix.PriceModels
 
     }
 
+    /// <summary>
+    /// Prices found for a single item.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ItemPricesResponse
+    {
+
+        /// <summary>
+        /// Unique identifier of the item for which the prices were searched.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
+        public string? ItemId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("prices")]
+        public Prices? Prices { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MatchResponse
     {
@@ -937,7 +964,7 @@ namespace Viu.Emporix.PriceModels
         public string? PriceListId { get; set; } = default!;
 
         /// <summary>
-        /// Item (product or price) for which the price was matched.
+        /// Item (product or SKU) for which the price was matched.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("itemId")]
         public ItemId3? ItemId { get; set; } = default!;
@@ -1012,6 +1039,8 @@ namespace Viu.Emporix.PriceModels
 
         /// <summary>
         /// Custom price attributes.
+        /// <br/>
+        /// <br/>**Note**: Returned only when the matched price is a catalog price. Not returned for prices from price lists.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("mixins")]
         public object? Mixins { get; set; } = default!;
@@ -1471,27 +1500,6 @@ namespace Viu.Emporix.PriceModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class ItemPrices
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
-        public string? ItemId { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("prices")]
-        public Prices? Prices { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Response4
     {
 
@@ -1792,6 +1800,12 @@ namespace Viu.Emporix.PriceModels
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public string? Id { get; set; } = default!;
 
+        /// <summary>
+        /// Localized name of the item, with language codes as keys.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public System.Collections.Generic.IDictionary<string, string>? Name { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -1913,6 +1927,14 @@ namespace Viu.Emporix.PriceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("modifiedAt")]
         public string? ModifiedAt { get; set; } = default!;
+
+        /// <summary>
+        /// URLs of the schemas that define the custom price attributes in `mixins`.
+        /// <br/>
+        /// <br/>**Note**: Returned only when the matched price is a catalog price. Not returned for prices from price lists.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
+        public System.Collections.Generic.IDictionary<string, string>? Mixins { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

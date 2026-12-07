@@ -135,8 +135,11 @@ namespace Viu.Emporix.CustomerSegmentModels
         [System.Text.Json.Serialization.JsonPropertyName("segmentIds")]
         public System.Collections.Generic.ICollection<string> SegmentIds { get; set; } = new System.Collections.ObjectModel.Collection<string>();
 
-        [System.Text.Json.Serialization.JsonPropertyName("site")]
-        public string Site { get; set; } = default!;
+        /// <summary>
+        /// Code of the site to check the items for.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string SiteCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -347,6 +350,15 @@ namespace Viu.Emporix.CustomerSegmentModels
         [System.Text.Json.Serialization.JsonPropertyName("type")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<ItemAssignmentResponseType>))]
         public ItemAssignmentResponseType? Type { get; set; } = default!;
+
+        /// <summary>
+        /// Assignment mode returned for every item assignment. Possible values are `INCLUDE` and `EXCLUDE`.
+        /// <br/>When `mode` was omitted on create or update, or the assignment was stored without it, `INCLUDE` is returned.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ItemAssignmentResponseMode>))]
+        public ItemAssignmentResponseMode Mode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public MetadataResponse? Metadata { get; set; } = default!;
@@ -809,6 +821,16 @@ namespace Viu.Emporix.CustomerSegmentModels
     {
 
         /// <summary>
+        /// Determines whether the item is included in the customer segment or excluded from it. Possible values are `INCLUDE` and `EXCLUDE`.
+        /// <br/>When `mode` is omitted on create or update, the assignment is stored as `INCLUDE`.
+        /// <br/>`EXCLUDE` is supported for products only. A category assignment with `mode` set to `EXCLUDE` is rejected.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mode")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<ItemAssignmentCoreMode>))]
+        public ItemAssignmentCoreMode? Mode { get; set; } = default!;
+
+        /// <summary>
         /// A key-value map of additional attributes.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("mixins")]
@@ -868,6 +890,19 @@ namespace Viu.Emporix.CustomerSegmentModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"CATEGORY")]
         CATEGORY = 1,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ItemAssignmentResponseMode>))]
+    public enum ItemAssignmentResponseMode
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"INCLUDE")]
+        INCLUDE = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"EXCLUDE")]
+        EXCLUDE = 1,
 
     }
 
@@ -990,6 +1025,19 @@ namespace Viu.Emporix.CustomerSegmentModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"INACTIVE")]
         INACTIVE = 1,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ItemAssignmentCoreMode>))]
+    public enum ItemAssignmentCoreMode
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"INCLUDE")]
+        INCLUDE = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"EXCLUDE")]
+        EXCLUDE = 1,
 
     }
 

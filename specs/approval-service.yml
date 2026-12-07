@@ -1067,37 +1067,47 @@ components:
       type: array
       description: Approval partial update operation list.
       items:
-        type: object
-        title: patchOperation
-        properties:
-          op:
-            anyOf:
-              - enum:
-                  - add
-                  - remove
-                  - replace
-            type: string
-          path:
-            anyOf:
-              - enum:
-                  - /status
-                  - /details*
-                  - /comment
-                  - /approverComment
-                  - /resource/deliveryWindow*
-            type: string
-          value:
-            anyOf:
-              - $ref: '#/components/schemas/approvalStatus'
-              - type: string
-                description: Value of the string type.
-              - type: object
-                description: Any part of the details object.
-              - type: object
-                description: Any part of the delivery window object.
-        required:
-          - op
-          - path
+        $ref: '#/components/schemas/approvalPatchOperation'
+    approvalPatchOperation:
+      type: object
+      title: Approval patch operation
+      description: A single partial update operation applied to the approval.
+      properties:
+        op:
+          type: string
+          enum:
+            - add
+            - remove
+            - replace
+            - ADD
+            - REMOVE
+            - REPLACE
+          description: |
+            Operation to perform. Use the lower-case values `add`, `remove` and `replace`.
+
+            The upper-case values `ADD`, `REMOVE` and `REPLACE` are also accepted for backward compatibility.
+        path:
+          anyOf:
+            - enum:
+                - /status
+                - /details*
+                - /comment
+                - /approverComment
+                - /resource/deliveryWindow*
+          type: string
+          description: Path of the field to change. To change `/status`, use `replace` and pass the new status in `value`.
+        value:
+          anyOf:
+            - $ref: '#/components/schemas/approvalStatus'
+            - type: string
+              description: Value of the string type.
+            - type: object
+              description: Any part of the details object.
+            - type: object
+              description: Any part of the delivery window object.
+      required:
+        - op
+        - path
     basicMetadata:
       type: object
       properties:

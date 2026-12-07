@@ -4113,19 +4113,23 @@ components:
       type: string
       nullable: true
       description: |
-        Access control identifier that determines who can view or manage the cart.
+        Access control identifier that determines which employees can view or manage the cart. The restriction does not limit the sites on which a customer can create carts.
 
-        **Purpose**: Restricts cart visibility based on scope permissions. Only users/applications 
-        with matching restriction scopes can access carts with a specific restriction value.
+        **Value at creation**: The service sets the restriction in the following order:
+        1. The value sent in the request
+        2. The customer's restriction, for a cart created by a logged-in customer
+        3. The cart's `siteCode`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`
+        4. No restriction
 
-        **Access Control**:
-        - *Reading*: Users can only query and view carts with the `restriction` value that matches one of their authorized restrictions.
+        A cart of a customer gets the customer's restriction even if the cart is on another site, unless the request sends another value.
 
-        **Validation**: The value must exist in the tenant's configured list of valid restrictions.
+        **Changing the value**: A caller with the `cart.cart_manage` scope can set or change the restriction. A customer can send a restriction only when `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true` and the value equals the cart's `siteCode`. If `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`, changing the cart's site also changes the restriction to the new site, even if the restriction came from the customer.
 
-        **Restriction Synchronization**: 
-        - If cart is created by customer and `restriction` is not set, the `restriction` will be inherited from customer's restriction'.
-        - If the `restriction` property is not set with tenant configuration property `enableSyncBetweenRestrictionsAndSiteCodes` set to `true`, the `restriction` field automatically syncs with cart's siteCode property.
+        **Restriction-limited access**: A restriction-limited scope, such as `cart.cart_manage--DE#AT`, gives access only to carts whose restriction is one of the values in the scope suffix. The service does not return other carts, including carts without a restriction, and responds with `404` when you retrieve or update one of them. A caller with such a scope must set the restriction to one of these values.
+
+        **Validation**: The value must be one of the restrictions configured for the tenant.
+
+        For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
       example: "DE"
     appliedDiscount:
       type: object

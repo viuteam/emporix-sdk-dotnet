@@ -1713,19 +1713,28 @@ components:
       type: string
       nullable: true
       description: |
-        Access control identifier that determines who can view or manage the quotes.
+        Access control identifier that determines which employees can view or manage the quote.
 
-        **Purpose**: Restricts quote visibility based on scope permissions. Only users/applications 
-        with matching restriction scopes can access quotes with a specific restriction value.
+        **Value at creation**: A quote created from a cart gets its restriction in the following order:
+        1. The cart's restriction
+        2. The customer's restriction
+        3. The quote's `siteCode`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`
+        4. No restriction
 
-        **Access Control**:
-        - *Reading*: Users can only query and view quotes with the `restriction` value that matches one of their authorized restrictions.
+        The service does not use a restriction sent in the request for a quote created from a cart.
 
-        **Validation**: The value must exist in the tenant's configured list of valid restrictions.
+        A quote created by an employee without a cart gets its restriction in the following order:
+        1. The value sent in the request
+        2. The quote's `siteCode`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`
+        3. No restriction
 
-        **Restriction Synchronization**:
-        - If quote is created by a customer (based on a cart) and `restriction` property is not set, the `restriction` value of quote is inherited from customer's restriction.
-        - If a quote is created by an employee and the `restriction` property is not set with tenant configuration property `enableSyncBetweenRestrictionsAndSiteCodes` set to `true`, the `restriction` field automatically syncs with quote's siteCode property.
+        **Changing the value**: A caller with the `quote.quote_manage` scope can change or remove the restriction in every quote status except `ACCEPTED`, `DECLINED`, and `DECLINED_BY_MERCHANT`. A customer cannot change it.
+
+        **Restriction-limited access**: A restriction-limited scope, such as `quote.quote_manage--DE#AT`, gives access only to quotes whose restriction is one of the values in the scope suffix. The service does not return other quotes, including quotes without a restriction, and responds with `404` when you retrieve or update one of them. A caller with such a scope must set the restriction to one of these values.
+
+        **Validation**: The value must be one of the restrictions configured for the tenant.
+
+        For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
       example: "DE"
     QuoteItemUpdatePriceRow:
       type: object

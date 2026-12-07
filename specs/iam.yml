@@ -2293,7 +2293,7 @@ components:
             type: string
         restrictionAware:
           type: boolean
-          description: Determines whether this access control generates scopes with restriction suffixes when assigned to a group that has restrictions defined. When `true`, the generated scopes will include restrictions (e.g. order.`order_manage--DE`) based on the group's restrictions list. When `false`, scopes are generated without restriction suffixes regardless of the group's restrictions.
+          description: Determines whether this access control generates scopes with restriction suffixes when assigned to a group that has restrictions defined. When `true`, the generated scopes include the group's restrictions, for example `quote.quote_manage--DE`. When `false`, the scopes have no restriction suffix, regardless of the group's restrictions. Only predefined access controls can be restriction-aware. Custom access controls always generate scopes without a restriction suffix.
         restrictedTo:
           type: string
           enum:
@@ -2731,15 +2731,13 @@ components:
       items:
         type: string
         description: |
-          Limits the visibility of the permission-aware entities for the user. 
+          Restriction that limits which restriction-aware entities the group members can view or manage. Restriction-aware entities include companies, customers, carts, orders, quotes, and returns.
 
-          **Purpose**: 
-          Restricts entity visibility based on scope permissions. Only users with matching restriction scopes can access entity with a specific restriction value.
+          The restriction-aware access controls of the group generate scopes with the group's restrictions as a suffix, for example `quote.quote_manage--DE#FR`. A group without restrictions grants global scopes, which allow access to all entities. If a user belongs to several groups and one of them grants a global scope for a permission, that scope applies. Otherwise, the restrictions of all groups for that permission are combined.
 
-          **Validation**: 
-          The value must exist in the tenant's configured list of valid restrictions.
-          **Site Synchronization**: 
-          When enabled via tenant configuration (`enableSyncBetweenRestrictionsAndSiteCodes` property), this field must match with the existing sites.
+          Use the restrictions configured for the tenant. If `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`, these are the codes of the active sites.
+
+          For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
         example:
           - DE
           - FR
