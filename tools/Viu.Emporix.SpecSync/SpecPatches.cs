@@ -86,94 +86,6 @@ internal static partial class SpecPatches
     public static IReadOnlyDictionary<string, IReadOnlyList<SpecPatch>> ByService { get; } =
         new Dictionary<string, IReadOnlyList<SpecPatch>>(StringComparer.Ordinal)
         {
-            ["price"] =
-            [
-                new SpecPatch(
-                    "upstream: matchResponse.metadata.version is declared as a string, but the "
-                    + "live API answers with a number. The generated model then fails to parse "
-                    + "a successful price match — the storefront's central call. Every other "
-                    + "«version» in this specification is already an integer, so the string is "
-                    + "the outlier rather than the rule.",
-                    ReplaceAll(
-                        "            version:\n              type: string\n              description: Version of the price object.",
-                        "            version:\n              type: integer\n              description: Version of the price object.")),
-
-                new SpecPatch(
-                    "upstream: matchResponse declares the matched item under «itemRef», but "
-                    + "the API sends «itemId» — as does the specification's own response "
-                    + "example a few lines further down. A caller then cannot tell which "
-                    + "product a price belongs to, and cannot build the cart item that needs "
-                    + "both the product and the price id.",
-                    ReplaceAll(
-                        "        itemRef:\n          type: object\n          description: Item (product or price) for which the price was matched.",
-                        "        itemId:\n          type: object\n          description: Item (product or price) for which the price was matched.")),
-                new SpecPatch(
-                    "upstream: the element schema of a price-search response is written "
-                    + "inline with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it ItemPrices.",
-                    Title(
-                        "itemPrices",
-                        "                items:\n                  type: object\n                  properties:",
-                        "                items:\n                  type: object\n                  title: itemPrices\n                  properties:")),
-
-                new SpecPatch(
-                    "upstream: both price-match operations declare one matchResponse for a "
-                    + "request that matches a list of items, and the API answers an array: "
-                    + "the smoke test reads match-prices-by-context as one against tenant viu, "
-                    + "and the Node SDK reads both as arrays. Their examples still show a "
-                    + "single object.",
-                    ReplaceAll(
-                        "              schema:\n                $ref: '#/components/schemas/matchResponse'",
-                        "              schema:\n                type: array\n                items:\n                  $ref: '#/components/schemas/matchResponse'")),
-            ],
-
-            ["shopping-list"] =
-            [
-                new SpecPatch(
-                    "upstream: metadata timestamps are declared as TimeProperties, an object "
-                    + "of epochSecond and nano — Java's Instant serialised field by field. The "
-                    + "live API sends an ISO-8601 string (»2026-06-13T17:36:55.366Z«), so the "
-                    + "generated model cannot read a shopping list at all. Verified against "
-                    + "tenant viu on 2026-09-01.",
-                    ReplaceAll(
-                        "    TimeProperties:\n      type: object\n      properties:\n"
-                        + "        epochSecond:\n          type: number\n"
-                        + "        nano:\n          type: number",
-                        "    TimeProperties:\n      type: string\n      format: date-time")),
-            ],
-
-            ["approval-service"] =
-            [
-                new SpecPatch(
-                    "upstream: the JSON Patch operation enum is uppercase (ADD/REMOVE/REPLACE); "
-                    + "the live API rejects those values with 400 and accepts only lowercase. "
-                    + "Lowercasing is what makes the generated type usable.",
-                    ReplaceAll(
-                        "              - enum:\n                  - ADD\n                  - REMOVE\n                  - REPLACE",
-                        "              - enum:\n                  - add\n                  - remove\n                  - replace")),
-
-                new SpecPatch(
-                    "upstream: the approval update examples repeat the same uppercase "
-                    + "operations. That does not affect generation, but a specification whose "
-                    + "examples contradict its own enum misleads the next reader.",
-                    yaml =>
-                    {
-                        string next = yaml
-                            .Replace("- op: REPLACE", "- op: replace", StringComparison.Ordinal)
-                            .Replace("- op: ADD", "- op: add", StringComparison.Ordinal)
-                            .Replace("- op: REMOVE", "- op: remove", StringComparison.Ordinal);
-
-                        return next == yaml ? null : next;
-                    }),
-                new SpecPatch(
-                    "upstream: the element schema of updateApprovalRequest is written "
-                    + "inline with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it PatchOperation.",
-                    Title(
-                        "patchOperation",
-                        "      items:\n        type: object\n        properties:",
-                        "      items:\n        type: object\n        title: patchOperation\n        properties:")),
-            ],
             ["ai-service"] =
             [
                 new SpecPatch(
@@ -200,16 +112,6 @@ internal static partial class SpecPatches
             ],
             ["category"] =
             [
-                new SpecPatch(
-                    "upstream: listing and searching categories answer an array of "
-                    + "CategoryList, which is itself an array of categories, so the response "
-                    + "reads as an array of arrays. CategoryList's own example is flat, the "
-                    + "smoke test reads a flat list against tenant viu, and so does the Node "
-                    + "SDK. The response is pointed at CategoryList itself.",
-                    ReplaceAll(
-                        "              schema:\n                type: array\n                items:\n                  $ref: '#/components/schemas/CategoryList'",
-                        "              schema:\n                $ref: '#/components/schemas/CategoryList'")),
-
                 new SpecPatch(
                     "upstream: the element schema of CategoryBulkPatchRequest is written "
                     + "inline with no title, so the generator has no name for it and emits "
@@ -326,24 +228,6 @@ internal static partial class SpecPatches
                         "errorDetail",
                         "            items:\n              type: object\n              properties:",
                         "            items:\n              type: object\n              title: errorDetail\n              properties:")),
-            ],
-            ["payment"] =
-            [
-                new SpecPatch(
-                    "upstream: reading one frontend payment mode reuses the response of the "
-                    + "list, an array, while the operation's own description retrieves a "
-                    + "single payment mode and the Node SDK reads one object. Not verified "
-                    + "against a live tenant. The response is pointed at "
-                    + "paymentModeFrontendResponse, the element of that list.",
-                    ReplaceAll(
-                        "        '200':\n          $ref: '#/components/responses/paymentModesStorefrontResponse'\n"
-                        + "        '401':\n          $ref: '#/components/responses/common_response_Unauthorized_401'\n"
-                        + "        '404':",
-                        "        '200':\n          description: The payment mode, with its publicly available properties.\n"
-                        + "          content:\n            application/json:\n              schema:\n"
-                        + "                $ref: '#/components/schemas/paymentModeFrontendResponse'\n"
-                        + "        '401':\n          $ref: '#/components/responses/common_response_Unauthorized_401'\n"
-                        + "        '404':")),
             ],
             ["product"] =
             [
