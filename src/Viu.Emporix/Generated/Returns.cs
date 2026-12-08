@@ -213,7 +213,7 @@ namespace Viu.Emporix.ReturnsModels
     }
 
     /// <summary>
-    /// Site and access boundary copied from the referenced orders. You can send these fields on the create request. The create response returns only the new return id. Retrieved return documents include the fields. Update and patch request bodies do not accept them.
+    /// Site and restriction copied from the referenced orders. You can send these fields on the create request. The create response returns only the new return id. Retrieved return documents include the fields. Update and patch request bodies do not accept them.
     /// <br/>
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -228,8 +228,15 @@ namespace Viu.Emporix.ReturnsModels
         public string? SiteCode { get; set; } = default!;
 
         /// <summary>
-        /// Access boundary copied from the referenced orders, together with `siteCode`. You can omit it. If you send it, it must match the orders. Every order in the return must use the same restriction.
-        /// <br/>An employee scope with a site suffix, such as `returns.returns_read--DE`, can access only returns whose `restriction` is in that list. A scope without a suffix can access every return. A return with no `restriction` is hidden from a site-limited employee.
+        /// Access control identifier that determines which employees can view or manage the return.
+        /// <br/>
+        /// <br/>**Value at creation**: The service copies the restriction from the referenced orders, together with `siteCode`. You can omit it. If you send it, it must match the orders. Every order in the return must use the same restriction. If the orders have no restriction, the return has none. The return's `siteCode` is not used as a restriction.
+        /// <br/>
+        /// <br/>**Changing the value**: The restriction cannot be changed after creation.
+        /// <br/>
+        /// <br/>**Restriction-limited access**: A restriction-limited scope, such as `returns.returns_read--DE#AT`, gives access only to returns whose restriction is one of the values in the scope suffix. A global scope gives access to every return. A return with no `restriction` is hidden from an employee with a restriction-limited scope.
+        /// <br/>
+        /// <br/>For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
         /// <br/>
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("restriction")]
@@ -300,8 +307,15 @@ namespace Viu.Emporix.ReturnsModels
         public string? SiteCode { get; set; } = default!;
 
         /// <summary>
-        /// Access boundary copied from the referenced orders, together with `siteCode`. You can omit it. If you send it, it must match the orders. Every order in the return must use the same restriction.
-        /// <br/>An employee scope with a site suffix, such as `returns.returns_read--DE`, can access only returns whose `restriction` is in that list. A scope without a suffix can access every return. A return with no `restriction` is hidden from a site-limited employee.
+        /// Access control identifier that determines which employees can view or manage the return.
+        /// <br/>
+        /// <br/>**Value at creation**: The service copies the restriction from the referenced orders, together with `siteCode`. You can omit it. If you send it, it must match the orders. Every order in the return must use the same restriction. If the orders have no restriction, the return has none. The return's `siteCode` is not used as a restriction.
+        /// <br/>
+        /// <br/>**Changing the value**: The restriction cannot be changed after creation.
+        /// <br/>
+        /// <br/>**Restriction-limited access**: A restriction-limited scope, such as `returns.returns_read--DE#AT`, gives access only to returns whose restriction is one of the values in the scope suffix. A global scope gives access to every return. A return with no `restriction` is hidden from an employee with a restriction-limited scope.
+        /// <br/>
+        /// <br/>For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
         /// <br/>
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("restriction")]
@@ -354,8 +368,15 @@ namespace Viu.Emporix.ReturnsModels
         public string? SiteCode { get; set; } = default!;
 
         /// <summary>
-        /// Access boundary copied from the referenced orders, together with `siteCode`. You can omit it. If you send it, it must match the orders. Every order in the return must use the same restriction.
-        /// <br/>An employee scope with a site suffix, such as `returns.returns_read--DE`, can access only returns whose `restriction` is in that list. A scope without a suffix can access every return. A return with no `restriction` is hidden from a site-limited employee.
+        /// Access control identifier that determines which employees can view or manage the return.
+        /// <br/>
+        /// <br/>**Value at creation**: The service copies the restriction from the referenced orders, together with `siteCode`. You can omit it. If you send it, it must match the orders. Every order in the return must use the same restriction. If the orders have no restriction, the return has none. The return's `siteCode` is not used as a restriction.
+        /// <br/>
+        /// <br/>**Changing the value**: The restriction cannot be changed after creation.
+        /// <br/>
+        /// <br/>**Restriction-limited access**: A restriction-limited scope, such as `returns.returns_read--DE#AT`, gives access only to returns whose restriction is one of the values in the scope suffix. A global scope gives access to every return. A return with no `restriction` is hidden from an employee with a restriction-limited scope.
+        /// <br/>
+        /// <br/>For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
         /// <br/>
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("restriction")]

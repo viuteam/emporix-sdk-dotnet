@@ -173,10 +173,11 @@ public class SpecResponseTests
     /// </remarks>
     private static readonly Dictionary<string, string> KnownMismatches = new(StringComparer.Ordinal)
     {
-        ["POST /price/{}/prices/search reads List<PriceModels.GetPrice>, declared List<PriceModels.ItemPrices>"] =
+        ["POST /price/{}/prices/search reads List<PriceModels.GetPrice>, declared List<PriceModels.ItemPricesResponse>"] =
             "The answer groups prices per item, [{ itemId, prices }], by schema and example; itemId arrives as a "
             + "string where GetPrice expects an object, so a non-empty answer throws. The Node SDK assumes what "
-            + "this facade does. Unverified against a live tenant.",
+            + "this facade does. Upstream named the element itemPricesResponse on 2026-12-07, «Prices found for "
+            + "a single item», which repeats the grouping. Unverified against a live tenant.",
         ["GET /sequential-id/{}/schemas/types/{} reads SequentialIdModels.SequenceSchema, declared List<SequentialIdModels.SequenceSchema>"] =
             "Declared as every schema of the type, with a two-entry example, while the facade reads one; an array "
             + "read as an object throws. Unverified against a live tenant.",

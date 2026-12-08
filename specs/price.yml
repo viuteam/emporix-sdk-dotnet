@@ -410,6 +410,14 @@ paths:
           maxLength: 16
           type: string
   '/price/{tenant}/prices/{priceId}':
+    parameters:
+      - $ref: '#/components/parameters/trait_tenant'
+      - name: priceId
+        in: path
+        required: true
+        schema:
+          type: string
+        description: Price's unique identifier, generated when the price is created.
     get:
       summary: Retrieving a price
       tags:
@@ -528,29 +536,15 @@ paths:
       security:
         - OAuth2:
             - price.price_manage
-            - price.price_manage_by vendor
+            - price.price_manage_by_vendor
       operationId: PUT-price-update-price
     delete:
       summary: Deleting a price
       tags:
         - Prices
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        required: false
-      parameters:
-        - name: priceId
-          in: path
-          required: true
-          schema:
-            type: string
-          description: Price's unique identifier, generated when the price is created.
-        - $ref: '#/components/parameters/trait_tenant'
       responses:
         '204':
-          description: The request was successful. The price has been updated.
+          description: The request was successful. The price has been deleted.
         '400':
           $ref: '#/components/responses/BadRequest_400'
         '401':
@@ -612,7 +606,10 @@ paths:
             - price.price_manage
       responses:
         '200':
-          description: OK
+          description: |-
+            The prices were successfully matched.
+
+            Returns one matched price for each requested item that has a price. Items without a matching price are not included.
           content:
             application/json:
               schema:
@@ -622,74 +619,74 @@ paths:
               examples:
                 Response example:
                   value:
-                    priceId: 6245aa0a78a8576e338fa9c4
-                    itemId:
-                      itemType: PRODUCT
-                      id: 5f5a3a365bac380024b93c45
-                    site:
-                      code: '1111'
-                    currency: EUR
-                    location:
-                      countryCode: DE
-                    originalValue: 13.55
-                    effectiveValue: 13.55
-                    totalValue: 1355
-                    quantity:
-                      quantity: 10
-                      unitCode: kg
-                    includesTax: true
-                    priceModel:
-                      id: 6245a8f578a8576e338fa9c3
-                      name:
-                        en: Tiered in grams
-                      includesTax: true
-                      includesMarkup: true
-                      measurementUnit:
-                        quantity: 0.1
+                    - priceId: 6245aa0a78a8576e338fa9c4
+                      itemId:
+                        itemType: PRODUCT
+                        id: 5f5a3a365bac380024b93c45
+                      site:
+                        code: '1111'
+                      currency: EUR
+                      location:
+                        countryCode: DE
+                      originalValue: 13.55
+                      effectiveValue: 13.55
+                      totalValue: 1355
+                      quantity:
+                        quantity: 10
                         unitCode: kg
-                      tierDefinition:
-                        tierType: TIERED
-                        tiers:
-                          - minQuantity:
-                              quantity: 0
-                              unitCode: kg
-                          - minQuantity:
-                              quantity: 0.5
-                              unitCode: kg
-                          - minQuantity:
-                              quantity: 5
-                              unitCode: kg
+                      includesTax: true
+                      priceModel:
+                        id: 6245a8f578a8576e338fa9c3
+                        name:
+                          en: Tiered in grams
+                        includesTax: true
+                        includesMarkup: true
+                        measurementUnit:
+                          quantity: 0.1
+                          unitCode: kg
+                        tierDefinition:
+                          tierType: TIERED
+                          tiers:
+                            - minQuantity:
+                                quantity: 0
+                                unitCode: kg
+                            - minQuantity:
+                                quantity: 0.5
+                                unitCode: kg
+                            - minQuantity:
+                                quantity: 5
+                                unitCode: kg
+                        metadata:
+                          version: 1
+                          createdAt: '2022-03-31T13:13:25.816Z'
+                          modifiedAt: '2022-03-31T13:13:25.816Z'
+                      tax:
+                        taxClass: STANDARD
+                        taxRate: 20
+                        prices:
+                          originalValue:
+                            netValue: 10.84
+                            grossValue: 13.55
+                            taxValue: 2.71
+                          effectiveValue:
+                            netValue: 10.84
+                            grossValue: 13.55
+                            taxValue: 2.71
+                          totalValue:
+                            netValue: 1084
+                            grossValue: 1355
+                            taxValue: 271
+                      tierValues:
+                        - id: 04e9b68bc1ea4982a42247726239e7be
+                          priceValue: 15.55
+                        - id: 04e9b68bc1ea4982a42247726239e7be
+                          priceValue: 14.55
+                        - id: 04e9b68bc1ea4982a42247726239e7be
+                          priceValue: 13.55
                       metadata:
                         version: 1
-                        createdAt: '2022-03-31T13:13:25.816Z'
-                        modifiedAt: '2022-03-31T13:13:25.816Z'
-                    tax:
-                      taxClass: STANDARD
-                      taxRate: 20
-                      prices:
-                        originalValue:
-                          netValue: 10.84
-                          grossValue: 13.55
-                          taxValue: 2.71
-                        effectiveValue:
-                          netValue: 10.84
-                          grossValue: 13.55
-                          taxValue: 2.71
-                        totalValue:
-                          netValue: 1084
-                          grossValue: 1355
-                          taxValue: 271
-                    tierValues:
-                      - id: 04e9b68bc1ea4982a42247726239e7be
-                        priceValue: 15.55
-                      - id: 04e9b68bc1ea4982a42247726239e7be
-                        priceValue: 14.55
-                      - id: 04e9b68bc1ea4982a42247726239e7be
-                        priceValue: 13.55
-                    metadata:
-                      version: '1'
-                      createdAt: '2022-03-31T13:18:02.379Z'
-                      modifiedAt: '2022-03-31T13:18:02.379Z'
+                        createdAt: '2022-03-31T13:18:02.379Z'
+                        modifiedAt: '2022-03-31T13:18:02.379Z'
         '400':
           description: Bad Request
           content:
@@ -750,7 +747,10 @@ paths:
         The list of items is also needed as body parameter (similar to the other endpoint).
       responses:
         '200':
-          description: The prices were successfully matched.
+          description: |-
+            The prices were successfully matched.
+
+            Returns one matched price for each requested item that has a price. Items without a matching price are not included.
           content:
             application/json:
               schema:
@@ -760,74 +760,74 @@ paths:
               examples:
                 Response example:
                   value:
-                    priceId: 6245aa0a78a8576e338fa9c4
-                    itemId:
-                      itemType: PRODUCT
-                      id: 5f5a3a365bac380024b93c45
-                    site:
-                      code: '1111'
-                    currency: EUR
-                    location:
-                      countryCode: DE
-                    originalValue: 13.55
-                    effectiveValue: 13.55
-                    totalValue: 1355
-                    quantity:
-                      quantity: 10
-                      unitCode: kg
-                    includesTax: true
-                    priceModel:
-                      id: 6245a8f578a8576e338fa9c3
-                      name:
-                        en: Tiered in grams
-                      includesTax: true
-                      includesMarkup: true
-                      measurementUnit:
-                        quantity: 0.1
+                    - priceId: 6245aa0a78a8576e338fa9c4
+                      itemId:
+                        itemType: PRODUCT
+                        id: 5f5a3a365bac380024b93c45
+                      site:
+                        code: '1111'
+                      currency: EUR
+                      location:
+                        countryCode: DE
+                      originalValue: 13.55
+                      effectiveValue: 13.55
+                      totalValue: 1355
+                      quantity:
+                        quantity: 10
                         unitCode: kg
-                      tierDefinition:
-                        tierType: TIERED
-                        tiers:
-                          - minQuantity:
-                              quantity: 0
-                              unitCode: kg
-                          - minQuantity:
-                              quantity: 0.5
-                              unitCode: kg
-                          - minQuantity:
-                              quantity: 5
-                              unitCode: kg
+                      includesTax: true
+                      priceModel:
+                        id: 6245a8f578a8576e338fa9c3
+                        name:
+                          en: Tiered in grams
+                        includesTax: true
+                        includesMarkup: true
+                        measurementUnit:
+                          quantity: 0.1
+                          unitCode: kg
+                        tierDefinition:
+                          tierType: TIERED
+                          tiers:
+                            - minQuantity:
+                                quantity: 0
+                                unitCode: kg
+                            - minQuantity:
+                                quantity: 0.5
+                                unitCode: kg
+                            - minQuantity:
+                                quantity: 5
+                                unitCode: kg
+                        metadata:
+                          version: 1
+                          createdAt: '2022-03-31T13:13:25.816Z'
+                          modifiedAt: '2022-03-31T13:13:25.816Z'
+                      tax:
+                        taxClass: STANDARD
+                        taxRate: 20
+                        prices:
+                          originalValue:
+                            netValue: 10.84
+                            grossValue: 13.55
+                            taxValue: 2.71
+                          effectiveValue:
+                            netValue: 10.84
+                            grossValue: 13.55
+                            taxValue: 2.71
+                          totalValue:
+                            netValue: 1084
+                            grossValue: 1355
+                            taxValue: 271
+                      tierValues:
+                        - id: 04e9b68bc1ea4982a42247726239e7be
+                          priceValue: 15.55
+                        - id: 04e9b68bc1ea4982a42247726239e7be
+                          priceValue: 14.55
+                        - id: 04e9b68bc1ea4982a42247726239e7be
+                          priceValue: 13.55
                       metadata:
                         version: 1
-                        createdAt: '2022-03-31T13:13:25.816Z'
-                        modifiedAt: '2022-03-31T13:13:25.816Z'
-                    tax:
-                      taxClass: STANDARD
-                      taxRate: 20
-                      prices:
-                        originalValue:
-                          netValue: 10.84
-                          grossValue: 13.55
-                          taxValue: 2.71
-                        effectiveValue:
-                          netValue: 10.84
-                          grossValue: 13.55
-                          taxValue: 2.71
-                        totalValue:
-                          netValue: 1084
-                          grossValue: 1355
-                          taxValue: 271
-                    tierValues:
-                      - id: 04e9b68bc1ea4982a42247726239e7be
-                        priceValue: 15.55
-                      - id: 04e9b68bc1ea4982a42247726239e7be
-                        priceValue: 14.55
-                      - id: 04e9b68bc1ea4982a42247726239e7be
-                        priceValue: 13.55
-                    metadata:
-                      version: '1'
-                      createdAt: '2022-03-31T13:18:02.379Z'
-                      modifiedAt: '2022-03-31T13:18:02.379Z'
+                        createdAt: '2022-03-31T13:18:02.379Z'
+                        modifiedAt: '2022-03-31T13:18:02.379Z'
         '400':
           description: Bad Request
           content:
@@ -885,13 +885,7 @@ paths:
               schema:
                 type: array
                 items:
-                  type: object
-                  title: itemPrices
-                  properties:
-                    itemId:
-                      type: string
-                    prices:
-                      $ref: '#/components/schemas/prices'
+                  $ref: '#/components/schemas/itemPricesResponse'
               examples:
                 Search Prices:
                   value:
@@ -1323,12 +1317,6 @@ paths:
 
         **Additional scopes info**
         The `price.pricemodel_manage_admin` scope is only required if you want to delete a price model that has prices assigned to it.
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        required: false
       parameters:
         - schema:
             type: boolean
@@ -1585,12 +1573,6 @@ paths:
       operationId: DELETE-price-remove-price-list
       tags:
         - Price lists
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        required: false
       responses:
         '204':
           description: The request was successful. The price list has been deleted.
@@ -1993,12 +1975,6 @@ paths:
       operationId: DELETE-price-remove-price-from-price-list
       tags:
         - Prices assigned to price lists
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-        required: false
       responses:
         '204':
           description: The request was successful. The price has been deleted from the price list.
@@ -2700,6 +2676,16 @@ components:
               description: Minimum quantity of the product from which the tier applies.
       required:
         - minQuantity
+    itemPricesResponse:
+      title: itemPricesResponse
+      type: object
+      description: Prices found for a single item.
+      properties:
+        itemId:
+          type: string
+          description: Unique identifier of the item for which the prices were searched.
+        prices:
+          $ref: '#/components/schemas/prices'
     matchResponse:
       title: matchResponse
       type: object
@@ -2714,7 +2700,7 @@ components:
             Price list's unique identifier. The property is populated only in case when the return price belongs to any price list.
         itemId:
           type: object
-          description: Item (product or price) for which the price was matched.
+          description: Item (product or SKU) for which the price was matched.
           properties:
             itemType:
               type: string
@@ -2728,6 +2714,11 @@ components:
               type: string
               description: |
                 Item's unique identifier, generated when the item is created.
+            name:
+              type: object
+              description: Localized name of the item, with language codes as keys.
+              additionalProperties:
+                type: string
         site:
           type: object
           description: Site to which the matched price applies.
@@ -2838,6 +2829,8 @@ components:
           type: object
           description: |-
             Custom price attributes.
+
+            **Note**: Returned only when the matched price is a catalog price. Not returned for prices from price lists.
           additionalProperties: true
         metadata:
           type: object
@@ -2851,6 +2844,14 @@ components:
             modifiedAt:
               type: string
               description: Date and time when the matched price was last modified.
+            mixins:
+              type: object
+              description: |-
+                URLs of the schemas that define the custom price attributes in `mixins`.
+
+                **Note**: Returned only when the matched price is a catalog price. Not returned for prices from price lists.
+              additionalProperties:
+                type: string
         tierValues:
           type: array
           description: A price tiers values for a matched price
@@ -3055,10 +3056,6 @@ components:
               type: string
               description: 'Unique identifier of the price that belongs to a price list, generated when the price is created and added to the price list.'
         - $ref: '#/components/schemas/priceListPriceCore'
-          required:
-            - itemId
-            - priceModelId
-            - tierValues
         - type: object
           properties:
             metadata:
@@ -3069,6 +3066,8 @@ components:
               required:
                 - version
       required:
+        - itemId
+        - tierValues
         - metadata
         - id
     priceListPrice:

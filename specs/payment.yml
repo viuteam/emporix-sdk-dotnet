@@ -203,11 +203,7 @@ paths:
         - Payment mode - frontend
       responses:
         '200':
-          description: The payment mode, with its publicly available properties.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/paymentModeFrontendResponse'
+          $ref: '#/components/responses/paymentModeStorefrontResponse'
         '401':
           $ref: '#/components/responses/common_response_Unauthorized_401'
         '404':
@@ -664,6 +660,21 @@ components:
                   integrationType: OFFSITE
                   paymentMethodType: paypal
                   environmentKey: Zrg5UfAqQefDY8KGvU4b9OKuxz
+    paymentModeStorefrontResponse:
+      description: 'Payment mode configured in the payment-gateway service for a given tenant that returns only properties publicly available.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/paymentModeFrontendResponse'
+          examples:
+            Payment mode with publicly available properties:
+              value:
+                id: 92d77b2b-9385-43ad-a859-55176fbcbd2f
+                code: credit_card
+                integrationType: TOKENIZED
+                javascriptUrl: 'https://core.spreedly.com/iframe/iframe-v1.min.js'
+                paymentMethodType: credit_card
+                environmentKey: Zrg5UfAqQefDY8KGvU4b9OKuxz
     paymentInitializeResponse:
       description: Payment initialized
       content:

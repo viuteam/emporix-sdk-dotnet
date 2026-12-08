@@ -331,7 +331,18 @@ namespace Viu.Emporix.CustomerManagementModels
     }
 
     /// <summary>
-    /// List of restrictions which determine who can view or manage the Legal Entity.
+    /// Access control identifier that determines which employees can view or manage the legal entity. The list holds at most one value.
+    /// <br/>
+    /// <br/>**Value at creation**: The legal entity gets the value sent in the request. The service does not set the restriction from a site code, even if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`. A legal entity created during B2B customer sign-up gets the restriction of the customer who signed up.
+    /// <br/>
+    /// <br/>**Changing the value**: Only a caller with the `customermanagement.legalentity_manage` scope can set or change the restriction. An update replaces the whole legal entity, so send the restriction again with every update.
+    /// <br/>
+    /// <br/>**Restriction-limited access**: A restriction-limited scope, such as `customermanagement.legalentity_manage--DE#AT`, gives access only to legal entities whose restriction is one of the values in the scope suffix. The service does not return other legal entities, including legal entities without a restriction, and responds with `404` when you retrieve or update one of them. A caller with such a scope must set the restriction to one of these values.
+    /// <br/>
+    /// <br/>**Validation**: The value must be one of the restrictions configured for the tenant.
+    /// <br/>
+    /// <br/>For more information, see [Site Permissions](https://app.gitbook.com/s/bTY7EwZtYYQYC6GOcdTj/system-management/authentication-and-authorization/authorization/site-permissions).
+    /// <br/>
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Restrictions : System.Collections.ObjectModel.Collection<string>

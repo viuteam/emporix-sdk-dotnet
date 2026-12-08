@@ -343,9 +343,11 @@ paths:
           $ref: '#/components/responses/trait_yaasAware_500'
 components:
   schemas:
-    TimeProperties:
+    Timestamp:
       type: string
       format: date-time
+      description: Date and time in the ISO 8601 format, in UTC.
+      example: '2026-06-13T17:36:55.366Z'
     shoppinglistItem:
       title: ShoppinglistItem
       type: object
@@ -384,9 +386,9 @@ components:
           type: object
           properties:
             createdAt:
-              $ref: '#/components/schemas/TimeProperties'
+              $ref: '#/components/schemas/Timestamp'
             modifiedAt:
-              $ref: '#/components/schemas/TimeProperties'
+              $ref: '#/components/schemas/Timestamp'
             version:
               type: number
       additionalProperties:
@@ -410,9 +412,9 @@ components:
                 additionalProperties: true
                 description: Mixins schemas
               createdAt:
-                $ref: '#/components/schemas/TimeProperties'
+                $ref: '#/components/schemas/Timestamp'
               modifiedAt:
-                $ref: '#/components/schemas/TimeProperties'
+                $ref: '#/components/schemas/Timestamp'
               version:
                 type: number
     ownShoppingListCreateRequest:

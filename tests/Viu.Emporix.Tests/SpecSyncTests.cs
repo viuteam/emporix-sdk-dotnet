@@ -59,7 +59,7 @@ public class SpecSyncTests
     {
         // The report is the only sign that Emporix fixed a defect and the repair
         // can go.
-        PatchOutcome outcome = SpecPatches.Apply("approval-service", "harmless content\n");
+        PatchOutcome outcome = SpecPatches.Apply("media", "harmless content\n");
 
         Assert.NotEmpty(outcome.Stale);
         Assert.Empty(outcome.Applied);

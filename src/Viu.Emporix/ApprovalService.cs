@@ -161,9 +161,18 @@ public sealed class ApprovalService
     /// The caller is not entitled to decide this one.
     /// </exception>
     /// <remarks>
+    /// <para>
     /// Approving releases the cart or quote to be ordered. Whether the caller
     /// may is Emporix's decision, taken from the token and the entity's
     /// hierarchy.
+    /// </para>
+    /// <para>
+    /// Use the lower-case operations <c>Add</c>, <c>Remove</c> and
+    /// <c>Replace</c> of <see cref="ApprovalPatchOperationOp"/>. The
+    /// specification also lists <c>ADD</c>, <c>REMOVE</c> and <c>REPLACE</c>
+    /// for backward compatibility, but an earlier live call saw the API reject
+    /// upper-case operations with <c>400</c>.
+    /// </para>
     /// </remarks>
     public Task DecideAsync(
         string approvalId,
