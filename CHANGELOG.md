@@ -9,6 +9,17 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.24.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.23.0...v0.24.0) (2026-12-08)
+
+
+### ⚠ BREAKING CHANGES
+
+* sync Emporix specifications with segment item exclusion, typed approval operations and the renamed price search element ([#144](https://github.com/viuteam/emporix-sdk-dotnet/issues/144))
+
+### Added
+
+* sync Emporix specifications with segment item exclusion, typed approval operations and the renamed price search element ([#144](https://github.com/viuteam/emporix-sdk-dotnet/issues/144)) ([7e33466](https://github.com/viuteam/emporix-sdk-dotnet/commit/7e334660a21aa3c949cea1d740c5fa549ee55ba5))
+
 ## [0.23.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.22.0...v0.23.0) (2026-12-05)
 
 
