@@ -195,11 +195,73 @@ public class CustomerServiceTests
         StubHttpMessageHandler handler = new(HttpStatusCode.Created, """{"id":"c1"}""");
         CustomerService customers = Create(handler);
 
-        await customers.SignUpAsync(new Customer());
+        await customers.SignUpAsync(new CustomerSignup { Email = "a@b.co", Password = "secret" });
 
         Assert.Equal("/customer/acme/signup", Uri(handler));
         handler.LastRequest!.Options.TryGetValue(EmporixRequestOptions.Auth, out AuthContext auth);
         Assert.Equal(AuthKind.Anonymous, auth.Kind);
+    }
+
+    [Fact]
+    public async Task Signup_sends_the_credentials_and_the_owning_site_on_the_top_level()
+    {
+        // The body used to be the profile type, which has neither email nor
+        // password — the two fields the specification requires.
+        StubHttpMessageHandler handler = new(HttpStatusCode.Created, """{"id":"c1"}""");
+        CustomerService customers = Create(handler);
+
+        await customers.SignUpAsync(new CustomerSignup
+        {
+            Email = "a@b.co",
+            Password = "secret",
+            SiteCode = "ch",
+            CustomerDetails = new CustomerUpdateDto { FirstName = "Ada" },
+        });
+
+        string body = handler.RequestBodies[0];
+        Assert.StartsWith("""{"email":"a@b.co","password":"secret",""", body, StringComparison.Ordinal);
+        Assert.Contains("\"siteCode\":\"ch\"", body, StringComparison.Ordinal);
+        Assert.Contains("""
+            "customerDetails":{"firstName":"Ada"
+            """, body, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_profile_without_a_preferred_site_does_not_send_one()
+    {
+        // The specification declares preferredSite with default main, and the
+        // generator used to initialise the property with it. Since
+        // customerAccountScope SITE, a preferredSite that differs from the
+        // owning site is a 400, so an unset one must stay out of the body.
+        StubHttpMessageHandler handler = new(HttpStatusCode.Created, """{"id":"c1"}""");
+        CustomerService customers = Create(handler);
+
+        await customers.SignUpAsync(new CustomerSignup
+        {
+            Email = "a@b.co",
+            Password = "secret",
+            SiteCode = "ch",
+            CustomerDetails = new CustomerUpdateDto(),
+        });
+        await customers.UpdateMeAsync(new Customer { FirstName = "Ada" }, SignedIn);
+
+        Assert.DoesNotContain("preferredSite", handler.RequestBodies[0], StringComparison.Ordinal);
+        Assert.DoesNotContain("preferredSite", handler.RequestBodies[1], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Signin_omits_the_site_unless_one_is_given()
+    {
+        // In TENANT scope a siteCode is answered with 401, in SITE scope its
+        // absence is — so it must appear exactly when the caller set it.
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, """{"access_token":"t"}""");
+        CustomerService customers = Create(handler);
+
+        await customers.LoginAsync(Credentials());
+        await customers.LoginAsync(new CustomerLogin { Email = "a@b.co", Password = "secret", SiteCode = "ch" });
+
+        Assert.DoesNotContain("siteCode", handler.RequestBodies[0], StringComparison.Ordinal);
+        Assert.Contains("\"siteCode\":\"ch\"", handler.RequestBodies[1], StringComparison.Ordinal);
     }
 
     [Fact]
@@ -211,7 +273,46 @@ public class CustomerServiceTests
         await customers.RequestPasswordResetAsync("a@b.co");
 
         Assert.Equal("/customer/acme/password/reset", Uri(handler));
-        Assert.Contains("a@b.co", handler.RequestBodies[0], StringComparison.Ordinal);
+        Assert.Equal("""{"email":"a@b.co"}""", handler.RequestBodies[0]);
+    }
+
+    [Fact]
+    public async Task A_password_reset_names_the_site_in_the_site_field()
+    {
+        // This body calls it site; login and the activation resend call it siteCode.
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        CustomerService customers = Create(handler);
+
+        await customers.RequestPasswordResetAsync("a@b.co", site: "ch");
+
+        Assert.Equal("""{"email":"a@b.co","site":"ch"}""", handler.RequestBodies[0]);
+    }
+
+    [Fact]
+    public async Task The_activation_resend_carries_the_owning_site_when_given()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        CustomerService customers = Create(handler);
+
+        await customers.ResendActivationAsync("a@b.co");
+        await customers.ResendActivationAsync("a@b.co", siteCode: "ch");
+
+        Assert.Equal("/customer/acme/signup/optin/refresh_token", Uri(handler));
+        Assert.Equal("""{"email":"a@b.co"}""", handler.RequestBodies[0]);
+        Assert.Equal("""{"email":"a@b.co","siteCode":"ch"}""", handler.RequestBodies[1]);
+    }
+
+    [Fact]
+    public async Task A_token_exchange_sends_the_site_as_a_query_parameter_when_given()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, """{"access_token":"t"}""");
+        CustomerService customers = Create(handler);
+
+        await customers.ExchangeTokenAsync("ext", config: "kc");
+        await customers.ExchangeTokenAsync("ext", config: "kc", siteCode: "ch");
+
+        Assert.Equal("/customer/acme/exchangeauthtoken?subjectAccessToken=ext&config=kc", Uri(handler, 0));
+        Assert.Equal("/customer/acme/exchangeauthtoken?subjectAccessToken=ext&config=kc&siteCode=ch", Uri(handler, 1));
     }
 
     // ---------- Addresses ----------

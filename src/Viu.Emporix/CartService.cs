@@ -13,8 +13,15 @@ namespace Viu.Emporix;
 /// </remarks>
 public sealed class CurrentCartQuery
 {
-    /// <summary>The site the cart belongs to. Required.</summary>
-    public required string SiteCode { get; init; }
+    /// <summary>The site the cart belongs to.</summary>
+    /// <remarks>
+    /// When left out, Emporix uses the customer's owning site, or the tenant's
+    /// default site when there is no customer or it has none. For a customer
+    /// with an owning site, naming any other site finds no cart and creates
+    /// none, so the call returns <see langword="null"/> even with
+    /// <see cref="Create"/> set.
+    /// </remarks>
+    public string? SiteCode { get; init; }
 
     /// <summary>The cart type, where a tenant distinguishes several.</summary>
     public string? Type { get; init; }
@@ -115,9 +122,13 @@ public sealed class CartService
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(query);
-        ArgumentException.ThrowIfNullOrWhiteSpace(query.SiteCode);
 
-        List<KeyValuePair<string, string?>> parameters = [new("siteCode", query.SiteCode)];
+        List<KeyValuePair<string, string?>> parameters = [];
+
+        if (query.SiteCode is { Length: > 0 })
+        {
+            parameters.Add(new KeyValuePair<string, string?>("siteCode", query.SiteCode));
+        }
 
         if (query.Type is { Length: > 0 })
         {
