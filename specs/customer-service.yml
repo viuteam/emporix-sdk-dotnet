@@ -4,6 +4,12 @@ info:
   version: ''
   description: |-
     Create, manage, and delete customer profiles.
+
+    The tenant configuration key `customerAccountScope` decides how customer accounts are identified. Every tenant has the key, set to `TENANT` unless changed. The key takes one of the following values:
+    * `TENANT` – one email address identifies one customer in the whole tenant. Customers have no owning site.
+    * `SITE` – one email address can have a separate customer on each site. Each new customer gets an owning site, `siteCode`, which cannot be changed.
+
+    When `customerAccountScope` holds a value other than `TENANT` or `SITE`, customer creation returns `400`. When the configuration cannot be read, it returns `503`. A changed value can take up to one hour to take effect. For more information, see [Customer account scope](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/configuration-service-tutorial#customer-account-scope).
   contact:
     name: Emporix
     url: 'https://emporix.com'
@@ -78,8 +84,16 @@ paths:
           $ref: '#/components/responses/403_forbidden'
         '409':
           $ref: '#/components/responses/409_conflict'
+        '503':
+          $ref: '#/components/responses/503_service_unavailable'
       description: |-
         Creates a new customer.
+
+        The `siteCode` field depends on the tenant's `customerAccountScope`:
+        * `SITE` – `siteCode` is required and must be an existing site. It becomes the customer's owning site. The request returns `409` only for an email address that already has an account on that site. A missing or unknown `siteCode` returns `400`. When the site settings cannot be read, the request returns `503`.
+        * `TENANT` – do not send `siteCode`. A request with `siteCode` returns `400`.
+
+        For a customer with an owning site, an omitted `preferredSite` is set to the owning site, and a different value returns `400`.
       operationId: POST-customer-tenant-create-customer
       requestBody:
         content:
@@ -100,6 +114,14 @@ paths:
                   preferredSite: main
                   b2b:
                     companyRegistrationId: 123-456-789
+              Request example (SITE scope):
+                value:
+                  contactEmail: john.doe@emporix.com
+                  firstName: John
+                  lastName: Doe
+                  preferredLanguage: en_US
+                  preferredCurrency: EUR
+                  siteCode: main
         required: false
         description: ''
       parameters:
@@ -131,6 +153,9 @@ paths:
               search for products:
                 value:
                   q: "firstName:John"
+              Search by owning site:
+                value:
+                  q: "siteCode:main"
       responses:
         '200':
           description: OK
@@ -193,8 +218,14 @@ paths:
           $ref: '#/components/responses/403_forbidden'
         '409':
           $ref: '#/components/responses/409_conflict'
+        '503':
+          $ref: '#/components/responses/503_service_unavailable'
       description: |
         Updates a specified customer profile or creates a new one if it doesn't exist yet.
+
+        When the request creates a customer, the `siteCode` and `preferredSite` rules of [Creating a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#post-customer-tenant-customers) apply.
+
+        When the request updates a customer, the owning site, `siteCode`, cannot be changed. In every tenant, a request that sends a different `siteCode`, or `null` while a site is stored, returns `400`. Sending the stored value is accepted. For a customer with an owning site, a different `preferredSite`, or `null`, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
       operationId: PUT-customer-tenant-update-customer
       requestBody:
         content:
@@ -233,6 +264,8 @@ paths:
           $ref: '#/components/responses/404_customer'
       description: |
         Updates a specified customer profile.
+
+        The owning site, `siteCode`, cannot be changed. In every tenant, a request that sends a different `siteCode`, or `null` while a site is stored, returns `400`. Sending the stored value is accepted. For a customer with an owning site, a different `preferredSite`, or `null`, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
       operationId: PATCH-customer-tenant-update-customer
       requestBody:
         content:
@@ -859,6 +892,8 @@ paths:
 
         To avoid indefinite storage of potentially sensitive legacy password hashes, importing customers with `legacyAuth` requires an active password migration retention configuration for the tenant.
 
+        Each item follows the `siteCode` and `preferredSite` rules of [Creating a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#post-customer-tenant-customers). When the tenant's `customerAccountScope` is `SITE`, every item needs a `siteCode`. When the scope is `TENANT`, do not send `siteCode`. An item that breaks these rules gets the `400` status at its position in the response.
+
         Response for a particular customer is returned at the same position (index) at which that customer is located in the request body.
       security:
         - OAuth2:
@@ -899,6 +934,17 @@ paths:
                         hash: tBRzNZ+h9FRRm8K1qzDz3aWMgyTlgBihHviEdr+9T82BEODJakLPogHkhkGKF4FGzrhFWMYh6aZ6g5XNN1pmrg==
                         context:
                           originalUid: '15TE2000007AE9TOUEILLE 61359'
+              Import into a site (SITE scope):
+                value:
+                  - contactEmail: john.doe@emporix.com
+                    firstName: John
+                    lastName: Doe
+                    preferredLanguage: en_US
+                    preferredCurrency: EUR
+                    siteCode: main
+                    account:
+                      email: john.doe@emporix.com
+                      passwordHash: '1:10000:abcdefgh:ijklmnop'
       responses:
         '207':
           description: Multi-Status
@@ -939,6 +985,9 @@ components:
             Customer account unique identifier generated by an external identity provider.
 
             **Note**: This field is only applicable if the user has been registered through social login.
+        siteCode:
+          type: string
+          description: Owning site of the account. Set only for an account created when the tenant's `customerAccountScope` is `SITE`.
     Address:
       type: object
       description: Customer address information.
@@ -1080,7 +1129,7 @@ components:
 
         **Value at creation**: The service sets the restriction in the following order:
         1. The value sent in the request
-        2. The customer's `preferredSite`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`
+        2. The customer's `preferredSite`, if `enableSyncBetweenRestrictionsAndSiteCodes` is set to `true`. In `SITE` scope, the `preferredSite` equals the owning site, `siteCode`
         3. No restriction
 
         Customer sign-up ignores a restriction sent in the request. Customers created through social login or token exchange get no restriction. The restriction does not change when the `preferredSite` changes later.
@@ -1121,7 +1170,21 @@ components:
         preferredSite:
           type: string
           default: main
-          description: Customer preferred site.
+          description: |-
+            Customer preferred site.
+
+            For a customer with an owning site, `preferredSite` always equals `siteCode`. On create, an omitted value is set to the owning site. A different value, or `null` in an update, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
+        siteCode:
+          type: string
+          description: |-
+            Owning site of the customer. The field is set only when the customer is created, and it depends on the tenant's `customerAccountScope`:
+            * `SITE` – the field is required and must be an existing site.
+            * `TENANT` – do not send the field. A request with `siteCode` returns `400`.
+
+            The owning site cannot be changed. An update that sends a different value, or `null` while a site is stored, returns `400`. Sending the stored value is accepted.
+
+            The field is returned only for a customer with an owning site.
+          example: main
         type:
           type: string
           description: 'User type. Supported values are: `CUSTOMER` and `CONTACT`. If the field is empty then the user is considered as a customer.'
@@ -1628,6 +1691,12 @@ components:
                 message: Customer not Found
                 details:
                   - message: "Couldn't find a customer with customerNumber '{customerNumber}'"
+    503_service_unavailable:
+      description: The tenant configuration `customerAccountScope` or the site settings cannot be read. Retry the request later.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
     AssistedBuyingLogin:
       description: ''
       content:
@@ -1685,7 +1754,7 @@ components:
       name: q
       in: query
       description: |
-        A standard query parameter used to search for specific values.
+        A standard query parameter used to search for specific values. To find customers by owning site, use `siteCode:{siteCode}`. To find customers without an owning site, use `siteCode:null`.
       schema:
         type: string
         example: 'contactEmail:{email}'

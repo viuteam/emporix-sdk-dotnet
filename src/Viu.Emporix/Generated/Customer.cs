@@ -47,6 +47,12 @@ namespace Viu.Emporix.CustomerModels
         [System.Text.Json.Serialization.JsonPropertyName("providerId")]
         public string? ProviderId { get; set; } = default!;
 
+        /// <summary>
+        /// Owning site of the account. Set only for an account created when the tenant's `customerAccountScope` is `SITE`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string? SiteCode { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -372,10 +378,18 @@ namespace Viu.Emporix.CustomerModels
         public string? PreferredCurrency { get; set; } = "USD";
 
         /// <summary>
-        /// Customer preferred site.
+        /// Customer preferred site. For a customer with an owning site, it always equals `siteCode`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("preferredSite")]
         public string? PreferredSite { get; set; } = "main";
+
+        /// <summary>
+        /// Owning site of the customer, set when the customer is created in a tenant whose `customerAccountScope` is `SITE`. It cannot be changed.
+        /// <br/>
+        /// <br/>The field is returned only for a customer with an owning site.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string? SiteCode { get; set; } = default!;
 
         /// <summary>
         /// List of accounts associated with the customer profile.
@@ -464,6 +478,8 @@ namespace Viu.Emporix.CustomerModels
 
         /// <summary>
         /// Customer preferred site.
+        /// <br/>
+        /// <br/>For a customer with an owning site, `preferredSite` always equals `siteCode`. On signup, an omitted value is set to the owning site. A different value, or `null` in an update, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("preferredSite")]
         public string? PreferredSite { get; set; } = "main";
@@ -560,6 +576,8 @@ namespace Viu.Emporix.CustomerModels
 
         /// <summary>
         /// If customer details are provided, the `contactEmail` value has to be the same as in the `email` property of the contact.
+        /// <br/>
+        /// <br/>Do not send `siteCode` in `customerDetails`. In every tenant, a request with this field returns `400`. Use the top-level `siteCode` instead.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("customerDetails")]
         public CustomerUpdateDto? CustomerDetails { get; set; } = default!;
@@ -569,9 +587,19 @@ namespace Viu.Emporix.CustomerModels
 
         /// <summary>
         /// Customer email and password used for separate login credentials to the frontend. Use these if you want to log in with a different email than the main contact email.
+        /// <br/>
+        /// <br/>A `siteCode` in `signup` is ignored. The account is created on the site of the top-level `siteCode`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("signup")]
         public PasswordAuthentication? Signup { get; set; } = default!;
+
+        /// <summary>
+        /// Owning site of the new customer. The field depends on the tenant's `customerAccountScope`:
+        /// <br/>* `SITE` – the field is required and must be an existing site.
+        /// <br/>* `TENANT` – do not send the field. A request with `siteCode` returns `400`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string? SiteCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -749,6 +777,12 @@ namespace Viu.Emporix.CustomerModels
         [System.Text.Json.Serialization.JsonPropertyName("contactEmail")]
         public string? ContactEmail { get; set; } = default!;
 
+        /// <summary>
+        /// Owning site of the customer. It cannot be changed. You can send the stored value, but a different value, or `null` while a site is stored, returns `400`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string? SiteCode { get; set; } = default!;
+
     }
 
     /// <summary>
@@ -846,6 +880,14 @@ namespace Viu.Emporix.CustomerModels
         [System.Text.Json.Serialization.JsonPropertyName("password")]
         public string Password { get; set; } = default!;
 
+        /// <summary>
+        /// Owning site of the account to log in to. Required when the tenant's `customerAccountScope` is `SITE`. Do not send it when the scope is `TENANT`.
+        /// <br/>
+        /// <br/>In the `signup` object of a signup request, this field is ignored.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string? SiteCode { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -895,7 +937,9 @@ namespace Viu.Emporix.CustomerModels
         public string Email { get; set; } = default!;
 
         /// <summary>
-        /// Site from which password reset request was sent
+        /// Site from which the password reset request was sent. The reset link in the email uses the redirect URL configured for this site when it exists.
+        /// <br/>
+        /// <br/>When the tenant's `customerAccountScope` is `SITE`, the field is required and selects the account of the email address on that site.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("site")]
         public string? Site { get; set; } = default!;
@@ -947,6 +991,12 @@ namespace Viu.Emporix.CustomerModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("email")]
         public string Email { get; set; } = default!;
+
+        /// <summary>
+        /// Owning site of the customer. Required when the tenant's `customerAccountScope` is `SITE`. Do not send it when the scope is `TENANT`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string? SiteCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1043,6 +1093,12 @@ namespace Viu.Emporix.CustomerModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("legalEntityId")]
         public string? LegalEntityId { get; set; } = default!;
+
+        /// <summary>
+        /// Site of the customer's access token. For a customer with an owning site, it is the owning site. For a token without a site, it is an empty string.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string? SiteCode { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

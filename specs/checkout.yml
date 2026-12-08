@@ -122,6 +122,16 @@ paths:
          * Creates an order
          * Handles the payment
          * Closes the cart
+
+        **Note**: If the customer's access token has a site and the cart or quote is on another site, the checkout is rejected with `403` and the message `Checkout site does not match the customer's site.` For a quote checkout, this check runs before the customer and approval checks. For a cart checkout, a `401` from the customer or approval checks can be returned instead of the `403`.
+
+        **Note**: If the `allowAnonymousCheckoutWithExistingCustomerEmail` tenant configuration is `false`, a guest checkout is rejected with `400` when the guest's email address belongs to a customer. The following customers are checked, depending on the tenant's `customerAccountScope` configuration:
+        * `TENANT` – customers with no owning site
+        * `SITE` – customers whose owning site is the site of the cart
+
+        If `customerAccountScope` has a value other than `TENANT` or `SITE`, such a guest checkout is rejected with `400` and the message `Configuration 'customerAccountScope' must be exactly TENANT or SITE.`
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. To learn how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
       operationId: POST-checkout-trigger-checkout
       requestBody:
         content:
@@ -624,7 +634,10 @@ components:
               - status
               - type
     trait_restricted_403:
-      description: Authorization token's scopes do not match scopes required by the endpoint.
+      description: |-
+        The request is forbidden for one of the following reasons:
+        * The authorization token's scopes do not match the scopes required by the endpoint.
+        * The cart or quote is on a site other than the site of the customer's access token.
       content:
         application/json:
           schema:

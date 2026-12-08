@@ -256,7 +256,7 @@ paths:
         '204':
           description: Customer segment was successfully updated.
         '400':
-          $ref: '#/components/responses/Common_response_BadRequest_400'
+          $ref: '#/components/responses/SiteChange_response_BadRequest_400'
         '401':
           $ref: '#/components/responses/Common_response_Unauthorized_401'
         '403':
@@ -268,6 +268,8 @@ paths:
       description: |
 
         Performs the `UPSERT` operation. If a segment with specified ID exists in the system, then it is updated. If it doesn't exist, a new customer segment is created.
+
+        If the request changes the `siteCode` of an existing segment, every assigned customer with an owning site must belong to the new site. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If an assigned customer belongs to another site, the request fails with the `400` status code. Customers without an owning site do not block the change. If the assigned customers cannot be retrieved from the Customer Service, the request also fails with the `400` status code.
       security:
         - OAuth2:
             - customersegment.segment_manage
@@ -308,7 +310,7 @@ paths:
         '204':
           description: Customer segment was successfully updated.
         '400':
-          $ref: '#/components/responses/Common_response_BadRequest_400'
+          $ref: '#/components/responses/SiteChange_response_BadRequest_400'
         '401':
           $ref: '#/components/responses/Common_response_Unauthorized_401'
         '403':
@@ -322,6 +324,8 @@ paths:
         Performs partial update of a segment.
 
         The patch request consists of set of operation, that should be defined according to [RFC-6902](https://datatracker.ietf.org/doc/html/rfc6902) standard.
+
+        If the request changes the `siteCode` of the segment, every assigned customer with an owning site must belong to the new site. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If an assigned customer belongs to another site, the request fails with the `400` status code. Customers without an owning site do not block the change. If the assigned customers cannot be retrieved from the Customer Service, the request also fails with the `400` status code.
 
       security:
         - OAuth2:
@@ -404,6 +408,8 @@ paths:
         Performs the `UPSERT` operation for multiple customer segments. If a segment with specified ID exists in the system, then it is updated. If it doesn't exist, a new customer segment is created.
 
         The maximum batch size is 200.
+
+        If an item changes the `siteCode` of an existing segment, every assigned customer with an owning site must belong to the new site. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If an assigned customer belongs to another site, the item gets the `400` status code in the multi-status response, and the other items are processed.
 
       security:
         - OAuth2:
@@ -660,6 +666,8 @@ paths:
       description: |
 
         Performs `UPSERT` operation. Updates a customer assigned to a customer segment. A new customer assignment is created if it's not present in the system.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the segment has a `siteCode` and the customer has an owning site that differs from it, the request fails with the `400` status code. Customers without an owning site and segments without a site are not restricted.
       security:
         - OAuth2:
             - customersegment.segment_manage
@@ -677,7 +685,7 @@ paths:
         '204':
           description: Customer assignment was successfully updated.
         '400':
-          $ref: '#/components/responses/Common_response_BadRequest_400'
+          $ref: '#/components/responses/CustomerSite_response_BadRequest_400'
         '401':
           $ref: '#/components/responses/Common_response_Unauthorized_401'
         '403':
@@ -755,6 +763,8 @@ paths:
       description: |
 
         Performs `UPSERT` operation. Updates a customer assigned to a customer segment. A new customer assignment is created if it's not present in the system.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the segment has a `siteCode` and the customer has an owning site that differs from it, the request fails with the `400` status code. Customers without an owning site and segments without a site are not restricted.
       security:
         - OAuth2:
             - customersegment.segment_manage
@@ -772,7 +782,7 @@ paths:
         '204':
           description: Customer assignment was successfully updated.
         '400':
-          $ref: '#/components/responses/Common_response_BadRequest_400'
+          $ref: '#/components/responses/CustomerSite_response_BadRequest_400'
         '401':
           $ref: '#/components/responses/Common_response_Unauthorized_401'
         '403':
@@ -809,6 +819,8 @@ paths:
       description: |
 
         Performs `UPSERT` operation. Updates multiple customer assignments to a customer segment. The maximum batch size is 200.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the segment has a `siteCode` and a customer has an owning site that differs from it, that item gets the `400` status code in the multi-status response, and the other items are processed. Customers without an owning site and segments without a site are not restricted.
 
       security:
         - OAuth2:
@@ -1856,6 +1868,39 @@ components:
           examples:
             Validation Error:
               $ref: '#/components/examples/Response_BadRequest_400'
+    SiteChange_response_BadRequest_400:
+      description: 'Bad request due to validation, incorrect parameters, or a site change that conflicts with an assigned customer.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            Validation Error:
+              $ref: '#/components/examples/Response_BadRequest_400'
+            Assigned customer of another site:
+              value:
+                code: 400
+                status: Bad Request
+                message: Cannot change siteCode of segment='628cd20c6e8b2432b6346ca6' to 'dealer_a' on tenant='mytenant', because assigned customer='18249883' belongs to site='main'.
+            Customers not retrieved:
+              value:
+                code: 400
+                status: Bad Request
+                message: Failed to retrieve customers for tenant='mytenant'.
+    CustomerSite_response_BadRequest_400:
+      description: 'Bad request due to validation, incorrect parameters, or a customer that belongs to another site than the segment.'
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          examples:
+            Validation Error:
+              $ref: '#/components/examples/Response_BadRequest_400'
+            Customer of another site:
+              value:
+                code: 400
+                status: Bad Request
+                message: Cannot assign customer='18249883' to segment='628cd20c6e8b2432b6346ca6' on tenant='mytenant', because the customer belongs to site='dealer_a' and the segment to site='main'.
     Common_response_Unauthorized_401:
       description: Unauthorized
       content:

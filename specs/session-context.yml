@@ -39,12 +39,21 @@ paths:
         Recommended for performing calls on the management side.
 
         **Note**: To update a session context, you need to provide its current `metadata.version` value in the request body.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the `customerId` in the request body identifies a customer with an owning site, the following rules keep the session on that site:
+
+        * If `siteCode` is missing or blank, the owning site is stored as `siteCode`. With `upsert=true`, a missing `currency` or `targetLocation` is then taken from the settings of the owning site.
+        * If `siteCode` differs from the owning site, the request fails with the `400` status code, and the session context is neither created nor updated. In a standard update, a `metadata.version` that does not match the stored session context results in the `404` status code instead.
+
+        Anonymous sessions and sessions of customers without an owning site are not affected by these rules.
       parameters:
         - $ref: '#/components/parameters/query_upsert'
         - $ref: '#/components/parameters/header_saas-token'
       responses:
         '204':
           $ref: '#/components/responses/204_update_session'
+        '400':
+          $ref: '#/components/responses/400_site_mismatch'
         '404':
           $ref: '#/components/responses/404_session'
         '500':
@@ -141,9 +150,13 @@ paths:
         **Note**: To update a session context, you need to provide its current `metadata.version` value in the request body.
 
         **Note**: Only specific fields can be updated this way, and the rest is ignored. The fields allowed to be updated: `siteCode`, `currency`, `targetLocation`, `language`, `context`.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. If the request body contains `siteCode` and the session context belongs to a customer with an owning site that differs from it, the request fails with the `400` status code, and the session context is not updated. If the request body does not contain `siteCode`, the site is not checked.
       responses:
         '204':
           $ref: '#/components/responses/204_update_session'
+        '400':
+          $ref: '#/components/responses/400_site_mismatch'
         '404':
           $ref: '#/components/responses/404_session'
         '500':
@@ -448,6 +461,24 @@ components:
             $ref: '#/components/schemas/SessionContext_GET'
     204_update_session:
       description: The request was successful. The session context has been updated.
+    400_site_mismatch:
+      description: The request is invalid, for example because the `siteCode` in the request body is not the owning site of the session customer.
+      content:
+        application/json:
+          schema:
+            allOf:
+              - type: object
+                properties:
+                  sessionId:
+                    type: string
+                    description: Unique identifier of the session.
+              - $ref: '#/components/schemas/ErrorMessage'
+          examples:
+            Site mismatch:
+              value:
+                sessionId: 62528895-b561-4518-bfdc-2cbf52a07845
+                code: 400
+                message: siteCode dealer_a does not match the owning site main of the session customer.
     404_session:
       description: A session context with the provided ID was not found.
       content:

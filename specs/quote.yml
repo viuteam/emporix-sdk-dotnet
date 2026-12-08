@@ -246,6 +246,17 @@ paths:
       description: |
         Generates a new quote, which can be created either manually using a complete quote definition that includes items, or by copying the details from cart.
 
+        When a manual quote definition contains `customerEmail` and no `customerId`, the customer is found according to the tenant's `customerAccountScope` configuration, which is `TENANT` unless changed. A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site.
+
+        The following values of `customerAccountScope` define which customer matches the email address:
+
+        * `TENANT` – the customer with that email address and without an owning site
+        * `SITE` – the customer with that email address whose owning site is the `siteCode` of the quote
+
+        If no customer matches, the request fails with the `400` status code. If `customerAccountScope` has a value other than `TENANT` or `SITE`, the request also fails with the `400` status code.
+
+        A customer with an owning site can be the customer of a quote only for that site. This applies to a customer identified by `customerId` or `customerEmail`, and to the customer of the cart when you create a quote from a cart. If the owning site differs from the `siteCode` of the quote, the request fails with the `400` status code and the quote is not created. A customer without an owning site can be the customer of a quote for any site.
+
         When you provide `legalEntityId` in a manual quote definition and the quote has a billing address, the legal entity must be assigned to that billing address; otherwise, the request fails with the `400` status code. The company name is filled in from the legal entity. A quote created from a cart copies the `legalEntityId` of the cart.
 
         When you provide `legalEntityId`, you can omit `billingAddressId` and `shippingAddressId`, or send them empty or as `null`. Send both or neither. Without the addresses, the quote is calculated as net only (no tax and gross values), and it cannot be set to `OPEN` or `ACCEPTED` until both addresses are set.
@@ -386,7 +397,34 @@ paths:
                   value:
                     id: e241dc9e-a3f6-4573-bb01-a8ae21d2d4ae
         '400':
-          $ref: '#/components/responses/Bad_request_400_cl'
+          description: Bad Request
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              examples:
+                Customer not found by email:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: Customer with email 's.muller@emporix.com' has not been found.
+                Invalid customer account scope:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: Configuration 'customerAccountScope' must be exactly TENANT or SITE for tenant 'saasdev2'.
+                Customer of another site:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: Customer '9tt954309b06d46d3cf19fe' belongs to site 'dealer_a' and cannot be the customer of a quote for site 'main'.
+                Unsupported content language:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: Language header validation failed
+                    details:
+                      - 'Following languages are not supported: ''ru'''
         '401':
           $ref: '#/components/responses/Unathorized_401'
         '403':
@@ -1005,6 +1043,8 @@ paths:
           - `add` - adding an item to the items list
           - `remove` - removing an item from the items list
           - `replace` - replacing an item with given ID with new definition which may contain custom price proposal or defined price
+
+        The `/customerId` path changes the customer of the quote. A customer with an owning site can be the customer of a quote only for that site. A customer has an owning site when the customer's `siteCode` is set. If the owning site differs from the `siteCode` of the quote, the request fails with the `400` status code and the quote keeps its customer.
 
         After events are saved, some of the information is retrieved in the async way from other services: full price definition is based on the provided price ID, and the full product name is based on the provided product ID.
 
@@ -2547,7 +2587,7 @@ components:
               additionalProperties: true
         customerEmail:
           type: string
-          description: The contact email that identifies the customer. Either this attribute or the `customerId` attribute is mandatory for the quote creation request.
+          description: The contact email that identifies the customer. Either this attribute or the `customerId` attribute is mandatory for the quote creation request. Which customer matches the email address depends on the tenant's `customerAccountScope` configuration. For details, see the description of the quote creation endpoint.
       required:
         - customerId
         - siteCode

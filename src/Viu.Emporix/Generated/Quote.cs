@@ -722,7 +722,7 @@ namespace Viu.Emporix.QuoteModels
         public Metadata4? Metadata { get; set; } = default!;
 
         /// <summary>
-        /// The contact email that identifies the customer. Either this attribute or the `customerId` attribute is mandatory for the quote creation request.
+        /// The contact email that identifies the customer. Either this attribute or the `customerId` attribute is mandatory for the quote creation request. Which customer matches the email address depends on the tenant's `customerAccountScope` configuration. For details, see the description of the quote creation endpoint.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("customerEmail")]
         public string? CustomerEmail { get; set; } = default!;
@@ -983,33 +983,6 @@ namespace Viu.Emporix.QuoteModels
 
         [System.Text.Json.Serialization.JsonPropertyName("fault")]
         public Fault? Fault { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Response3
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("code")]
-        public int? Code { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string? Status { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("message")]
-        public string? Message { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("details")]
-        public System.Collections.Generic.ICollection<string>? Details { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

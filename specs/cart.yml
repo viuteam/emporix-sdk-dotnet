@@ -52,6 +52,12 @@ paths:
         Creates a new cart. When a cart is created, its status is set to `open`.
 
         **Note**: A customer can have multiple carts opened, but they have to be of a different type. The cart type is specified in the payload in the `type` property. It allows for different types of carts, such as shopping carts and wishlists.
+
+        **Note**: Every cart is assigned to a site. The cart's customer is the logged-in customer, or the customer from `customerId` when you call the endpoint with the `cart.cart_manage` scope. The site is set in the following way:
+        * If the customer has an owning site, an omitted or empty `siteCode` is set to that site. Any other `siteCode` is rejected with `400` and the message `Provided siteCode: '{siteCode}' does not match the customer site: '{owningSite}'.`
+        * If there is no customer, or the customer has no owning site, an omitted `siteCode` is set to the tenant's default site.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site. To learn how a customer gets an owning site, see [How to manage site-scoped customer accounts](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-management/customer-management-tutorial#how-to-manage-site-scoped-customer-accounts).
         ***
         ### Additional scopes information
 
@@ -831,7 +837,7 @@ paths:
         '401':
           $ref: '#/components/responses/trait_401'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -840,6 +846,12 @@ paths:
         Retrieves cart details based on the store's site code and criteria such as session ID or customer ID. 
 
         As a response only one cart is returned, so all required criteria needs to be provided to fetch the unique cart. Uniqueness of the cart is defined by combination of `siteCode`, `type`, `legalEntityId` and  (`sessionId` or `customerId`).
+
+        **Note**: The following rules apply to the site of the cart:
+        * If `create` is set to `true` and the customer has an owning site, a cart is created only on that site. If `siteCode` names another site, no cart is created and the endpoint returns `404`.
+        * If the cart that matches the criteria is on a site other than the site of the customer's access token, the endpoint returns `403`. This check does not apply to callers with the `cart.cart_manage` scope.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site.
       operationId: GET-cart-retrieve-cart-by-criteria
       security:
         - CustomerAccessToken: []
@@ -867,11 +879,13 @@ paths:
             type: string
           in: query
           name: siteCode
-          required: true
+          required: false
           description: |
             Site unique identifier. A site is a specific shop. 
 
             If the tenant owns only one shop, the value should be set to `main`.
+
+            **Note**: If you omit `siteCode`, the customer's owning site is used. If there is no customer, or the customer has no owning site, the tenant's default site is used.
         - schema:
             type: string
           in: query
@@ -2314,7 +2328,7 @@ paths:
         '400':
           $ref: '#/components/responses/trait_400'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -2360,7 +2374,7 @@ paths:
         '400':
           $ref: '#/components/responses/trait_400'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '409':
@@ -2369,6 +2383,14 @@ paths:
           $ref: '#/components/responses/trait_500'
       description: |-
         Updates specified cart details.
+
+        **Note**: This endpoint does not change the site of the cart. A `siteCode` in the request body is ignored. To move a cart to another site, use the [Changing a cart site](https://developer.emporix.io/api-documentation/api-guides/checkout/cart/api-reference/carts#post-cart-tenant-carts-cartid-changesite) endpoint.
+
+        If the cart's customer has an owning site, the update is rejected with `400` in the following cases:
+        * The cart is on a site other than the customer's owning site.
+        * A caller with the `cart.cart_manage` scope changes `customerId` to a customer whose owning site differs from the site of the cart.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site.
       operationId: PUT-cart-update-cart
       requestBody:
         content:
@@ -2418,7 +2440,7 @@ paths:
         '400':
           $ref: '#/components/responses/trait_400'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -2749,7 +2771,7 @@ paths:
         '400':
           $ref: '#/components/responses/trait_400'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -2763,6 +2785,10 @@ paths:
         * Payment
 
         In case the new site uses a different currency, the endpoint sends a price match request to the Price Service. This ensures that items in cart display correct prices in the new site's currency.
+
+        **Note**: If the cart's customer has an owning site, the cart cannot be moved to another site. A `siteCode` that differs from the customer's owning site is rejected with `400`, and the site of the cart does not change.
+
+        A customer has an owning site when the customer's `siteCode` is set. Customers created while the tenant's `customerAccountScope` is set to `SITE` have an owning site.
       operationId: POST-cart-change-cart-site
       requestBody:
         content:
@@ -2794,7 +2820,7 @@ paths:
         '400':
           $ref: '#/components/responses/trait_400'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -2851,7 +2877,7 @@ paths:
         '400':
           $ref: '#/components/responses/trait_400'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -2860,6 +2886,8 @@ paths:
         Merges a list of anonymous carts with the specified customer cart.
 
         **Note**: The cart specified in the path parameter must belong to a logged in customer. Carts listed in the request body must belong to anonymous customers.
+
+        **Note**: If the cart in the path or any cart in the request body is on a site other than the site of the customer's access token, the endpoint returns `403`. This check does not apply to callers with the `cart.cart_manage` scope. After the merge, the cart in the path keeps its site.
       operationId: POST-cart-merge-carts
       requestBody:
         content:
@@ -3267,7 +3295,7 @@ paths:
         '400':
           $ref: '#/components/responses/trait_400'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -3307,7 +3335,7 @@ paths:
         '401':
           $ref: '#/components/responses/trait_401'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '409':
@@ -3444,7 +3472,7 @@ paths:
         '401':
           $ref: '#/components/responses/trait_401'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -3671,7 +3699,7 @@ paths:
         '401':
           $ref: '#/components/responses/trait_401'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -3697,7 +3725,7 @@ paths:
         '401':
           $ref: '#/components/responses/trait_401'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '409':
@@ -3776,7 +3804,7 @@ paths:
         '401':
           $ref: '#/components/responses/trait_401'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -3829,7 +3857,7 @@ paths:
         '401':
           $ref: '#/components/responses/trait_401'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '409':
@@ -3911,7 +3939,7 @@ paths:
         '401':
           $ref: '#/components/responses/trait_401'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -3950,7 +3978,7 @@ paths:
                 items:
                   $ref: '#/components/schemas/discountResponse'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -3972,7 +4000,7 @@ paths:
         '401':
           $ref: '#/components/responses/trait_401'
         '403':
-          $ref: '#/components/responses/trait_403'
+          $ref: '#/components/responses/trait_siteAware_403'
         '404':
           $ref: '#/components/responses/trait_notFound_404'
         '500':
@@ -4805,6 +4833,8 @@ components:
             Site unique identifier. A site is a specific shop.
 
             If the tenant owns only one shop, the value should be set to `main`.
+
+            If the customer has an owning site, `siteCode` must be that site or be omitted. An omitted `siteCode` is set to the customer's owning site or, if there is none, to the tenant's default site.
         type:
           type: string
           description: 'Cart type. You can use this field if your store offers different types of carts, such as shopping carts and wishlists.'
@@ -6881,6 +6911,26 @@ components:
                 status: Forbidden
                 code: 403
                 message: User not authorized.
+    trait_siteAware_403:
+      description: |-
+        The request is forbidden for one of the following reasons:
+        * The authorization token's scopes do not match the scopes required by the endpoint.
+        * The cart is on a site other than the site of the customer's access token. For the merge endpoint, this applies to the cart in the path and to every cart in the request body. This check does not apply to callers with the `cart.cart_manage` scope.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+          examples:
+            insufficient_permissions:
+              value:
+                status: Forbidden
+                code: 403
+                message: User not authorized.
+            cart_on_another_site:
+              value:
+                status: Forbidden
+                code: 403
+                message: You don't have permission to do this operation.
     trait_notFound_404:
       description: The requested resource does not exist.
       content:
