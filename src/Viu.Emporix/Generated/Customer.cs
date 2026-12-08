@@ -381,7 +381,7 @@ namespace Viu.Emporix.CustomerModels
         /// Customer preferred site. For a customer with an owning site, it always equals `siteCode`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("preferredSite")]
-        public string? PreferredSite { get; set; } = "main";
+        public string? PreferredSite { get; set; } = default!;
 
         /// <summary>
         /// Owning site of the customer, set when the customer is created in a tenant whose `customerAccountScope` is `SITE`. It cannot be changed.
@@ -482,7 +482,7 @@ namespace Viu.Emporix.CustomerModels
         /// <br/>For a customer with an owning site, `preferredSite` always equals `siteCode`. On signup, an omitted value is set to the owning site. A different value, or `null` in an update, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("preferredSite")]
-        public string? PreferredSite { get; set; } = "main";
+        public string? PreferredSite { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("b2b")]
         public B2BCreate? B2b { get; set; } = default!;

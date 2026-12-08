@@ -1543,7 +1543,6 @@ components:
           description: 'Customer''s preferred currency, compliant with the ISO 4217 standard.'
         preferredSite:
           type: string
-          default: main
           description: Customer preferred site. For a customer with an owning site, it always equals `siteCode`.
         siteCode:
           type: string
@@ -1607,7 +1606,6 @@ components:
           maxLength: 3
         preferredSite:
           type: string
-          default: main
           description: |-
             Customer preferred site.
 

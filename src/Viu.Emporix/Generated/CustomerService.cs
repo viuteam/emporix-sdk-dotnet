@@ -311,7 +311,7 @@ namespace Viu.Emporix.CustomerServiceModels
         /// <br/>For a customer with an owning site, `preferredSite` always equals `siteCode`. On create, an omitted value is set to the owning site. A different value, or `null` in an update, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("preferredSite")]
-        public string? PreferredSite { get; set; } = "main";
+        public string? PreferredSite { get; set; } = default!;
 
         /// <summary>
         /// Owning site of the customer. The field is set only when the customer is created, and it depends on the tenant's `customerAccountScope`:

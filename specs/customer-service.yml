@@ -1169,7 +1169,6 @@ components:
           maxLength: 3
         preferredSite:
           type: string
-          default: main
           description: |-
             Customer preferred site.
 
