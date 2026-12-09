@@ -109,6 +109,10 @@ internal static partial class SpecPatches
                         "agentCollaboration",
                         "      items:\n        type: object\n        properties:\n          agentId:\n            type: string\n            description: Identifier of the agent.\n          description:\n            type: string\n            description: Description of the agent collaboration.",
                         "      items:\n        type: object\n        title: agentCollaboration\n        properties:\n          agentId:\n            type: string\n            description: Identifier of the agent.\n          description:\n            type: string\n            description: Description of the agent collaboration.")),
+
+                DropDiscriminators(
+                    "RagEmporixEmbeddingConfigRequest, RagEmporixEmbeddingConfigResponse, "
+                    + "LlmConfigRequest, LlmConfigResponse, AgentTrigger and ChatArtifact"),
             ],
             ["category"] =
             [
@@ -396,6 +400,8 @@ internal static partial class SpecPatches
                         "webhookConfigListItem",
                         "            type: array\n            items:\n              allOf:",
                         "            type: array\n            items:\n              title: webhookConfigListItem\n              allOf:")),
+
+                DropDiscriminators("WebhookConfigUpdate and WebhookConfigCreation"),
             ],
         };
 
@@ -521,4 +527,47 @@ internal static partial class SpecPatches
         => yaml => yaml.Contains(find, StringComparison.Ordinal)
             ? yaml.Replace(find, replace, StringComparison.Ordinal)
             : null;
+
+    /// <summary>
+    /// Removes every <c>discriminator</c> block from a specification.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// On 2026-12-09 Emporix rewrote its provider and trigger unions as one base
+    /// schema carrying every property plus a <c>discriminator</c> whose mapping
+    /// points at subtypes that only tighten <c>required</c> or narrow one
+    /// property. NSwag turns a discriminator into
+    /// <c>[JsonInheritanceConverter]</c>, a reflection-based converter the JSON
+    /// source generator rejects with <c>SYSLIB1223</c>, and drops the
+    /// discriminator property itself from the base class — the build fails, and
+    /// even if it did not, a caller could no longer set <c>provider</c>.
+    /// </para>
+    /// <para>
+    /// Without the block the base schema is an ordinary object with the
+    /// discriminator as a plain property, which is exactly what goes over the
+    /// wire. Nothing is invented and nothing is lost: every property the
+    /// subtypes name is already declared on the base.
+    /// </para>
+    /// </remarks>
+    private static SpecPatch DropDiscriminators(string schemas)
+        => new(
+            $"upstream: {schemas} declare a discriminator. NSwag turns it into a "
+            + "reflection-based JsonInheritanceConverter the JSON source generator rejects, "
+            + "and removes the discriminator property from the base class. Without the "
+            + "discriminator each base schema is a plain object that carries the "
+            + "discriminator as an ordinary property, which is what the API sends.",
+            yaml =>
+            {
+                string next = DiscriminatorBlock().Replace(yaml, string.Empty);
+                return next == yaml ? null : next;
+            });
+
+    /// <summary>
+    /// A <c>discriminator</c> mapping with its property name and every mapping
+    /// entry, at whatever depth it sits.
+    /// </summary>
+    [GeneratedRegex(
+        @"^(?<indent>[ ]+)discriminator:\n\k<indent>  propertyName: \w+\n\k<indent>  mapping:\n(?:\k<indent>    [^\n]+\n)+",
+        RegexOptions.Multiline)]
+    private static partial Regex DiscriminatorBlock();
 }

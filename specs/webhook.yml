@@ -1458,12 +1458,6 @@ components:
           $ref: '#/components/schemas/WebhookProviderConfiguration'
       required:
         - provider
-      discriminator:
-        propertyName: provider
-        mapping:
-          SVIX_SHARED: '#/components/schemas/SvixSharedWebhookConfigUpdate'
-          SVIX: '#/components/schemas/SvixWebhookConfigUpdate'
-          HTTP: '#/components/schemas/HttpWebhookConfigUpdate'
     SvixSharedWebhookConfigUpdate:
       allOf:
         - $ref: '#/components/schemas/WebhookConfigUpdate'
@@ -1504,12 +1498,6 @@ components:
       required:
         - provider
         - code
-      discriminator:
-        propertyName: provider
-        mapping:
-          SVIX_SHARED: '#/components/schemas/SvixSharedWebhookConfigCreation'
-          SVIX: '#/components/schemas/SvixWebhookConfigCreation'
-          HTTP: '#/components/schemas/HttpWebhookConfigCreation'
     SvixSharedWebhookConfigCreation:
       allOf:
         - $ref: '#/components/schemas/WebhookConfigCreation'

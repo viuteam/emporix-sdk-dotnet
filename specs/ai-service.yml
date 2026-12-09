@@ -2599,12 +2599,6 @@ components:
           description: Token that holds the API key. Required when `provider` is `openai` or `self_hosted_ollama`.
       required:
         - provider
-      discriminator:
-        propertyName: provider
-        mapping:
-          emporix_openai: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfigRequest'
-          openai: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigRequest'
-          self_hosted_ollama: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest'
     EmporixOpenAiRagEmporixEmbeddingNativeToolConfigRequest:
       description: Embedding configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI embeddings. No other property is needed.
       allOf:
@@ -2654,12 +2648,6 @@ components:
           description: Token that holds the API key. Present when `provider` is `openai` or `self_hosted_ollama`.
       required:
         - provider
-      discriminator:
-        propertyName: provider
-        mapping:
-          emporix_openai: '#/components/schemas/EmporixOpenAiRagEmporixEmbeddingNativeToolConfigResponse'
-          openai: '#/components/schemas/OpenAiRagEmporixEmbeddingNativeToolConfigResponse'
-          self_hosted_ollama: '#/components/schemas/SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse'
     EmporixOpenAiRagEmporixEmbeddingNativeToolConfigResponse:
       description: Embedding configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI embeddings. No other property is needed.
       allOf:
@@ -3494,15 +3482,6 @@ components:
       required:
         - model
         - provider
-      discriminator:
-        propertyName: provider
-        mapping:
-          emporix_openai: '#/components/schemas/EmporixOpenAiLlmRequest'
-          openai: '#/components/schemas/OpenAiLlmRequest'
-          google: '#/components/schemas/GoogleLlmRequest'
-          anthropic: '#/components/schemas/AnthropicLlmRequest'
-          self_hosted_ollama: '#/components/schemas/SelfHostedOllamaLlmRequest'
-          self_hosted_vllm: '#/components/schemas/SelfHostedVllmLlmRequest'
     EmporixOpenAiLlmRequest:
       description: LLM configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI token. The token usage is limited. `token` is not used.
       allOf:
@@ -3583,15 +3562,6 @@ components:
       required:
         - model
         - provider
-      discriminator:
-        propertyName: provider
-        mapping:
-          emporix_openai: '#/components/schemas/EmporixOpenAiLlmResponse'
-          openai: '#/components/schemas/OpenAiLlmResponse'
-          google: '#/components/schemas/GoogleLlmResponse'
-          anthropic: '#/components/schemas/AnthropicLlmResponse'
-          self_hosted_ollama: '#/components/schemas/SelfHostedOllamaLlmResponse'
-          self_hosted_vllm: '#/components/schemas/SelfHostedVllmLlmResponse'
     EmporixOpenAiLlmResponse:
       description: LLM configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI token. The token usage is limited. `token` is not used.
       allOf:
@@ -3985,13 +3955,6 @@ components:
           description: Additional configuration for the trigger. Required when `type` is `commerce_events`.
       required:
         - type
-      discriminator:
-        propertyName: type
-        mapping:
-          endpoint: '#/components/schemas/EndpointAgentTrigger'
-          slack: '#/components/schemas/SlackAgentTrigger'
-          teams: '#/components/schemas/TeamsAgentTrigger'
-          commerce_events: '#/components/schemas/CommerceEventsAgentTrigger'
     EndpointAgentTrigger:
       description: Trigger that starts the agent from an endpoint call.
       allOf:
@@ -4537,11 +4500,6 @@ components:
         - mimeType
         - size
         - status
-      discriminator:
-        propertyName: status
-        mapping:
-          ready: '#/components/schemas/ChatArtifactReady'
-          failed: '#/components/schemas/ChatArtifactFailed'
     ChatArtifactReady:
       description: A generated file whose bytes are stored. `artifactId` is present.
       allOf:

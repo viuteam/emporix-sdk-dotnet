@@ -889,7 +889,7 @@ namespace Viu.Emporix.QuoteModels
         public PatchOperationPath Path { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public QuoteUpdateValues? Value { get; set; } = default!;
+        public System.Text.Json.JsonElement? Value { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -951,13 +951,13 @@ namespace Viu.Emporix.QuoteModels
         public QuoteHistoryEntryPath? Path { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("newValue")]
-        public QuoteUpdateValues? NewValue { get; set; } = default!;
+        public System.Text.Json.JsonElement? NewValue { get; set; } = default!;
 
         /// <summary>
         /// Value before update.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("previousValue")]
-        public QuoteUpdateValues? PreviousValue { get; set; } = default!;
+        public System.Text.Json.JsonElement? PreviousValue { get; set; } = default!;
 
         /// <summary>
         /// ID of the user who modified the item.

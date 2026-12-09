@@ -482,6 +482,107 @@ public class SpecSyncTests
     }
 
     [Fact]
+    public void A_property_pointing_at_a_named_union_is_read_as_a_union()
+    {
+        // The webhook write's configuration since 2026-12-09: the union moved
+        // into a schema of its own, which NSwag emits as an empty class.
+        const string yaml = """
+            components:
+              schemas:
+                WebhookProviderConfiguration:
+                  description: Configuration for the chosen provider.
+                  anyOf:
+                    - $ref: '#/components/schemas/EmptyConfiguration'
+                    - $ref: '#/components/schemas/SvixConfig'
+                    - $ref: '#/components/schemas/HttpConfig'
+                WebhookConfigUpdate:
+                  type: object
+                  properties:
+                    configuration:
+                      $ref: '#/components/schemas/WebhookProviderConfiguration'
+                    provider:
+                      $ref: '#/components/schemas/Provider'
+                AgentMcpServerResponse:
+                  type: object
+                  properties:
+                    mcpServer:
+                      allOf:
+                        - $ref: '#/components/schemas/WebhookProviderConfiguration'
+                        - description: Wrapped to carry a description.
+            """;
+
+        IReadOnlyCollection<string> unions = LocalizedProperties.ReadUnions(yaml);
+
+        Assert.Contains("WebhookConfigUpdate.Configuration", unions);
+        Assert.Contains("AgentMcpServerResponse.McpServer", unions);
+        Assert.DoesNotContain("WebhookConfigUpdate.Provider", unions);
+    }
+
+    [Fact]
+    public void A_named_schema_with_properties_beside_its_union_is_not_a_named_union()
+    {
+        // NSwag generates the properties; retyping the reference would lose them.
+        const string yaml = """
+            components:
+              schemas:
+                SearchRequest:
+                  type: object
+                  properties:
+                    index:
+                      type: string
+                  anyOf:
+                    - $ref: '#/components/schemas/WithQueries'
+                    - $ref: '#/components/schemas/WithFilters'
+                SavedSearch:
+                  type: object
+                  properties:
+                    request:
+                      $ref: '#/components/schemas/SearchRequest'
+            """;
+
+        Assert.Empty(LocalizedProperties.ReadUnions(yaml));
+    }
+
+    [Theory]
+    [InlineData("ai-service")]
+    [InlineData("webhook")]
+    public void A_discriminator_is_removed_and_its_property_kept(string service)
+    {
+        // The shape upstream adopted on 2026-12-09. Kept, the discriminator
+        // becomes a reflection-based converter and the provider property vanishes.
+        const string yaml = """
+            components:
+              schemas:
+                LlmConfigRequest:
+                  type: object
+                  properties:
+                    provider:
+                      $ref: '#/components/schemas/LlmProvider'
+                  required:
+                    - provider
+                  discriminator:
+                    propertyName: provider
+                    mapping:
+                      openai: '#/components/schemas/OpenAiLlmRequest'
+                      google: '#/components/schemas/GoogleLlmRequest'
+                OpenAiLlmRequest:
+                  allOf:
+                    - $ref: '#/components/schemas/LlmConfigRequest'
+
+            """;
+
+        PatchOutcome outcome = SpecPatches.Apply(service, yaml);
+
+        Assert.DoesNotContain("discriminator", outcome.Yaml, StringComparison.Ordinal);
+        Assert.DoesNotContain("mapping", outcome.Yaml, StringComparison.Ordinal);
+        Assert.Contains(
+            "      required:\n        - provider\n    OpenAiLlmRequest:",
+            outcome.Yaml,
+            StringComparison.Ordinal);
+        Assert.Contains("$ref: '#/components/schemas/LlmProvider'", outcome.Yaml, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_union_with_an_array_branch_is_read_as_a_union()
     {
         // The configuration service's value. Generated as «object», it threw on

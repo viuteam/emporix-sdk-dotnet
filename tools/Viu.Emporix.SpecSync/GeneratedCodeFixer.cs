@@ -625,6 +625,38 @@ internal static partial class GeneratedCodeFixer
         };
 
     /// <summary>
+    /// Properties declared with no schema at all, held as raw JSON, by
+    /// specification.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// A property with nothing but a description accepts any JSON value, and
+    /// NSwag types it <c>object</c>. A source-generated context writes an
+    /// <c>object</c> only when the runtime type inside it is registered, so a
+    /// caller's value throws <c>NotSupportedException</c> before a request is
+    /// sent. <c>JsonElement</c> is the honest mapping and what these properties
+    /// were until upstream dropped the union that described them.
+    /// </para>
+    /// <para>
+    /// Listed rather than detected: about two hundred generated properties are
+    /// <c>object</c>, most of them maps declared as <c>type: object</c>, and
+    /// retyping all of them would change every service at once. Each entry here
+    /// was <c>JsonElement</c> before, so pinning it changes nothing for a caller.
+    /// A pin whose property cannot be found is reported like a missed retype.
+    /// </para>
+    /// </remarks>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> RawJsonProperties { get; } =
+        new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal)
+        {
+            // On 2026-12-09 value lost its oneOf of object, string, array and
+            // boolean and kept only a description that lists the same four.
+            ["configuration"] = ["BaseConfiguration.Value"],
+
+            // The same day the tool output lost its oneOf of object and array.
+            ["ai-service"] = ["ChatStreamToolResultData.Output"],
+        };
+
+    /// <summary>
     /// Gives each pinned property's type its pinned name back, and the type that
     /// took the name a name of its own.
     /// </summary>

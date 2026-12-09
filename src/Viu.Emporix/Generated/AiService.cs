@@ -462,13 +462,16 @@ namespace Viu.Emporix.AiServiceModels
     /// <summary>
     /// Embedding model used for indexed entities and the user's query. The value of `provider` determines which other properties apply: `emporix_openai` needs none; `openai` requires `model`, `dimensions` and `token`; `self_hosted_ollama` requires `model`, `dimensions`, `url` and `token`.
     /// </summary>
-    [JsonInheritanceConverter(typeof(RagEmporixEmbeddingConfigRequest), "provider")]
-    [JsonInheritanceAttribute("emporix_openai", typeof(EmporixOpenAiRagEmporixEmbeddingNativeToolConfigRequest))]
-    [JsonInheritanceAttribute("openai", typeof(OpenAiRagEmporixEmbeddingNativeToolConfigRequest))]
-    [JsonInheritanceAttribute("self_hosted_ollama", typeof(SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest))]
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RagEmporixEmbeddingConfigRequest
     {
+
+        /// <summary>
+        /// Provider of the embedding model.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("provider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RagLlmProvider>))]
+        public RagLlmProvider Provider { get; set; } = default!;
 
         /// <summary>
         /// Embedding model to use. An OpenAI model for `openai`, an Ollama model for `self_hosted_ollama`. Required for those providers.
@@ -520,13 +523,16 @@ namespace Viu.Emporix.AiServiceModels
     /// <summary>
     /// Embedding model used for indexed entities and the user's query. The value of `provider` determines which other properties apply: `emporix_openai` returns none; `openai` returns `model` and `dimensions`; `self_hosted_ollama` returns `model`, `dimensions` and `url`. Both can also return `token`.
     /// </summary>
-    [JsonInheritanceConverter(typeof(RagEmporixEmbeddingConfigResponse), "provider")]
-    [JsonInheritanceAttribute("emporix_openai", typeof(EmporixOpenAiRagEmporixEmbeddingNativeToolConfigResponse))]
-    [JsonInheritanceAttribute("openai", typeof(OpenAiRagEmporixEmbeddingNativeToolConfigResponse))]
-    [JsonInheritanceAttribute("self_hosted_ollama", typeof(SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse))]
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RagEmporixEmbeddingConfigResponse
     {
+
+        /// <summary>
+        /// Provider of the embedding model.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("provider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RagLlmProvider>))]
+        public RagLlmProvider Provider { get; set; } = default!;
 
         /// <summary>
         /// Embedding model to use. An OpenAI model for `openai`, an Ollama model for `self_hosted_ollama`. Required for those providers.
@@ -1735,7 +1741,7 @@ namespace Viu.Emporix.AiServiceModels
         public McpServerType Type { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mcpServer")]
-        public CustomMcpServerResponse? McpServer { get; set; } = default!;
+        public System.Text.Json.JsonElement? McpServer { get; set; } = default!;
 
         /// <summary>
         /// Present for `predefined` attachments.
@@ -1838,13 +1844,6 @@ namespace Viu.Emporix.AiServiceModels
     /// <summary>
     /// LLM used by the agent. The value of `provider` determines which other properties apply: `openai`, `google` and `anthropic` require `token`; `self_hosted_ollama` and `self_hosted_vllm` require `selfHostedParams` and may set `baseProvider`.
     /// </summary>
-    [JsonInheritanceConverter(typeof(LlmConfigRequest), "provider")]
-    [JsonInheritanceAttribute("emporix_openai", typeof(EmporixOpenAiLlmRequest))]
-    [JsonInheritanceAttribute("openai", typeof(OpenAiLlmRequest))]
-    [JsonInheritanceAttribute("google", typeof(GoogleLlmRequest))]
-    [JsonInheritanceAttribute("anthropic", typeof(AnthropicLlmRequest))]
-    [JsonInheritanceAttribute("self_hosted_ollama", typeof(SelfHostedOllamaLlmRequest))]
-    [JsonInheritanceAttribute("self_hosted_vllm", typeof(SelfHostedVllmLlmRequest))]
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class LlmConfigRequest
     {
@@ -1873,6 +1872,10 @@ namespace Viu.Emporix.AiServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("additionalParams")]
         public object? AdditionalParams { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("provider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LlmProvider>))]
+        public LlmProvider Provider { get; set; } = default!;
 
         /// <summary>
         /// Token that holds the API key. Required when `provider` is `openai`, `google`, or `anthropic`.
@@ -1928,13 +1931,6 @@ namespace Viu.Emporix.AiServiceModels
     /// <summary>
     /// LLM used by the agent. The value of `provider` determines which other properties apply: `token` is present for `openai`, `google` and `anthropic`; `selfHostedParams` and `baseProvider` for `self_hosted_ollama` and `self_hosted_vllm`.
     /// </summary>
-    [JsonInheritanceConverter(typeof(LlmConfigResponse), "provider")]
-    [JsonInheritanceAttribute("emporix_openai", typeof(EmporixOpenAiLlmResponse))]
-    [JsonInheritanceAttribute("openai", typeof(OpenAiLlmResponse))]
-    [JsonInheritanceAttribute("google", typeof(GoogleLlmResponse))]
-    [JsonInheritanceAttribute("anthropic", typeof(AnthropicLlmResponse))]
-    [JsonInheritanceAttribute("self_hosted_ollama", typeof(SelfHostedOllamaLlmResponse))]
-    [JsonInheritanceAttribute("self_hosted_vllm", typeof(SelfHostedVllmLlmResponse))]
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class LlmConfigResponse
     {
@@ -1963,6 +1959,10 @@ namespace Viu.Emporix.AiServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("additionalParams")]
         public object? AdditionalParams { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("provider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LlmProvider>))]
+        public LlmProvider Provider { get; set; } = default!;
 
         /// <summary>
         /// Token that holds the API key. Present when `provider` is `openai`, `google`, or `anthropic`.
@@ -2556,14 +2556,13 @@ namespace Viu.Emporix.AiServiceModels
     /// <summary>
     /// Trigger that starts the agent. The value of `type` determines whether `config` is needed: it is required when `type` is `commerce_events` and not used for the other types.
     /// </summary>
-    [JsonInheritanceConverter(typeof(AgentTrigger), "type")]
-    [JsonInheritanceAttribute("endpoint", typeof(EndpointAgentTrigger))]
-    [JsonInheritanceAttribute("slack", typeof(SlackAgentTrigger))]
-    [JsonInheritanceAttribute("teams", typeof(TeamsAgentTrigger))]
-    [JsonInheritanceAttribute("commerce_events", typeof(CommerceEventsAgentTrigger))]
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class AgentTrigger
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TriggerType>))]
+        public TriggerType Type { get; set; } = default!;
 
         /// <summary>
         /// Additional configuration for the trigger. Required when `type` is `commerce_events`.
@@ -3363,12 +3362,13 @@ namespace Viu.Emporix.AiServiceModels
     /// <summary>
     /// Metadata for one generated image or file. The value of `status` determines whether `artifactId` or `errorCode` is present.
     /// </summary>
-    [JsonInheritanceConverter(typeof(ChatArtifact), "status")]
-    [JsonInheritanceAttribute("ready", typeof(ChatArtifactReady))]
-    [JsonInheritanceAttribute("failed", typeof(ChatArtifactFailed))]
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ChatArtifact
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactStatus>))]
+        public ChatArtifactStatus Status { get; set; } = default!;
 
         /// <summary>
         /// Media asset id. Present when `status` is `ready`.
@@ -3699,7 +3699,7 @@ namespace Viu.Emporix.AiServiceModels
         /// Tool output as a JSON object or array.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("output")]
-        public object Output { get; set; } = default!;
+        public System.Text.Json.JsonElement? Output { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -5386,147 +5386,6 @@ namespace Viu.Emporix.AiServiceModels
         [System.Text.Json.Serialization.JsonStringEnumMemberName("ai_generated")]
         Ai_generated = 0,
 
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Interface, AllowMultiple = true)]
-    internal class JsonInheritanceAttribute : System.Attribute
-    {
-        public JsonInheritanceAttribute(string key, System.Type type)
-        {
-            Key = key;
-            Type = type;
-        }
-
-        public string Key { get; }
-
-        public System.Type Type { get; }
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    internal class JsonInheritanceConverterAttribute : System.Text.Json.Serialization.JsonConverterAttribute
-    {
-        public string DiscriminatorName { get; }
-
-        public JsonInheritanceConverterAttribute(System.Type baseType, string discriminatorName = "discriminator")
-            : base(typeof(JsonInheritanceConverter<>).MakeGenericType(baseType))
-        {
-            DiscriminatorName = discriminatorName;
-        }
-    }
-
-    public class JsonInheritanceConverter<TBase> : System.Text.Json.Serialization.JsonConverter<TBase>
-    {
-        private readonly string _discriminatorName;
-
-        public JsonInheritanceConverter()
-        {
-            var attribute = System.Reflection.CustomAttributeExtensions.GetCustomAttribute<JsonInheritanceConverterAttribute>(typeof(TBase));
-            _discriminatorName = attribute?.DiscriminatorName ?? "discriminator";
-        }
-
-        public JsonInheritanceConverter(string discriminatorName)
-        {
-            _discriminatorName = discriminatorName;
-        }
-
-        public string DiscriminatorName { get { return _discriminatorName; } }
-
-        public override TBase Read(ref System.Text.Json.Utf8JsonReader reader, System.Type typeToConvert, System.Text.Json.JsonSerializerOptions options)
-        {
-            var document = System.Text.Json.JsonDocument.ParseValue(ref reader);
-            var hasDiscriminator = document.RootElement.TryGetProperty(_discriminatorName, out var discriminator);
-            var subtype = GetDiscriminatorType(document.RootElement, typeToConvert, hasDiscriminator ? discriminator.GetString() : null);
-
-            var bufferWriter = new System.IO.MemoryStream();
-            using (var writer = new System.Text.Json.Utf8JsonWriter(bufferWriter))
-            {
-                document.RootElement.WriteTo(writer);
-            }
-
-            return (TBase)System.Text.Json.JsonSerializer.Deserialize(bufferWriter.ToArray(), subtype, options);
-        }
-
-        public override void Write(System.Text.Json.Utf8JsonWriter writer, TBase value, System.Text.Json.JsonSerializerOptions options)
-        {
-            if (value != null)
-            {
-                writer.WriteStartObject();
-                writer.WriteString(_discriminatorName, GetDiscriminatorValue(value.GetType()));
-
-                var bytes = System.Text.Json.JsonSerializer.SerializeToUtf8Bytes((object)value, options);
-                var document = System.Text.Json.JsonDocument.Parse(bytes);
-                foreach (var property in document.RootElement.EnumerateObject())
-                {
-                    property.WriteTo(writer);
-                }
-
-                writer.WriteEndObject();
-            }
-            else
-            {
-                writer.WriteNullValue();
-            }
-        }
-
-        public string GetDiscriminatorValue(System.Type type)
-        {
-            var jsonInheritanceAttributeDiscriminator = GetSubtypeDiscriminator(type);
-            if (jsonInheritanceAttributeDiscriminator != null)
-            {
-                return jsonInheritanceAttributeDiscriminator;
-            }
-
-            return type.Name;
-        }
-
-        protected System.Type GetDiscriminatorType(System.Text.Json.JsonElement jObject, System.Type objectType, string discriminatorValue)
-        {
-            if (discriminatorValue != null)
-            {
-                var jsonInheritanceAttributeSubtype = GetObjectSubtype(objectType, discriminatorValue);
-                if (jsonInheritanceAttributeSubtype != null)
-                {
-                    return jsonInheritanceAttributeSubtype;
-                }
-
-                if (objectType.Name == discriminatorValue)
-                {
-                    return objectType;
-                }
-
-                var typeName = objectType.Namespace + "." + discriminatorValue;
-                var subtype = System.Reflection.IntrospectionExtensions.GetTypeInfo(objectType).Assembly.GetType(typeName);
-                if (subtype != null)
-                {
-                    return subtype;
-                }
-            }
-
-            throw new System.InvalidOperationException("Could not find subtype of '" + objectType.Name + "' with discriminator '" + discriminatorValue + "'.");
-        }
-
-        private System.Type GetObjectSubtype(System.Type baseType, string discriminatorValue)
-        {
-            foreach (var attribute in System.Reflection.CustomAttributeExtensions.GetCustomAttributes<JsonInheritanceAttribute>(System.Reflection.IntrospectionExtensions.GetTypeInfo(baseType), true))
-            {
-                if (attribute.Key == discriminatorValue)
-                    return attribute.Type;
-            }
-
-            return null;
-        }
-
-        private string GetSubtypeDiscriminator(System.Type objectType)
-        {
-            foreach (var attribute in System.Reflection.CustomAttributeExtensions.GetCustomAttributes<JsonInheritanceAttribute>(System.Reflection.IntrospectionExtensions.GetTypeInfo(objectType), true))
-            {
-                if (attribute.Type == objectType)
-                    return attribute.Key;
-            }
-
-            return null;
-        }
     }
 
 

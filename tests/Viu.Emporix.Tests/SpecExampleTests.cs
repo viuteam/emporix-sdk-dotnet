@@ -132,7 +132,7 @@ public class SpecExampleTests
             HttpStatusCode.OK,
             """{"code":"svix_shared","provider":"SVIX_SHARED","active":true}""");
 
-        IReadOnlyList<WebhookModels.WebhookConfigListItem> all =
+        IReadOnlyList<WebhookModels.WebhookConfig> all =
             await new WebhookService(Http(list), Options()).ListAsync();
         WebhookModels.WebhookConfig? shared =
             await new WebhookService(Http(one), Options()).GetAsync("svix_shared");
@@ -140,5 +140,49 @@ public class SpecExampleTests
         Assert.Equal(["svix_shared", "http"], all.Select(c => c.Code));
         Assert.Equal(WebhookModels.Provider.SVIX_SHARED, shared?.Provider);
         Assert.True(shared?.Active);
+    }
+
+    [Fact]
+    public async Task A_quote_history_entry_with_a_plain_value_reads()
+    {
+        // The specification's own example for a /validTo change. Typed as the
+        // empty class NSwag made of the value union, a string here threw.
+        StubHttpMessageHandler handler = new(
+            HttpStatusCode.OK,
+            """
+            [{"id":"6447b45cac0475131f3a6263","op":"REPLACE","path":"/validTo",
+              "newValue":"2025-04-02T13:06:15.280Z","previousValue":"2023-04-02T13:06:15.280Z",
+              "userId":"612ji52309521897214"},
+             {"id":"6447b45cac0475131f3a6262","op":"REPLACE","path":"/status",
+              "newValue":{"value":"OPEN"},"previousValue":{"value":"AWAITING"},
+              "userId":"612ji52309521897214"}]
+            """);
+
+        IReadOnlyList<QuoteModels.QuoteHistoryEntry> history =
+            await new QuoteService(Http(handler), Options()).GetHistoryAsync("q1");
+
+        Assert.Equal("2025-04-02T13:06:15.280Z", history[0].NewValue?.GetString());
+        Assert.Equal("OPEN", history[1].NewValue?.GetProperty("value").GetString());
+    }
+
+    [Fact]
+    public async Task A_webhook_configuration_is_written_with_its_provider_and_configuration()
+    {
+        // Since 2026-12-09 the specification declares provider through a
+        // discriminator. Generated from that, provider was no property at all.
+        StubHttpMessageHandler handler = new(HttpStatusCode.Created, "{}");
+
+        await new WebhookService(Http(handler), Options()).CreateAsync(
+            new WebhookModels.WebhookConfigCreation
+            {
+                Code = "svix",
+                Provider = WebhookModels.Provider.SVIX,
+                Active = true,
+                Configuration = JsonDocument.Parse("""{"apiKey":"Bearer k"}""").RootElement,
+            });
+
+        using JsonDocument body = JsonDocument.Parse(Assert.Single(handler.RequestBodies));
+        Assert.Equal("SVIX", body.RootElement.GetProperty("provider").GetString());
+        Assert.Equal("Bearer k", body.RootElement.GetProperty("configuration").GetProperty("apiKey").GetString());
     }
 }
