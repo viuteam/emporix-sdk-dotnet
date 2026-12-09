@@ -343,7 +343,7 @@ Viu.Emporix.CurrentCartQuery.Create.init -> void
 Viu.Emporix.CurrentCartQuery.CurrentCartQuery() -> void
 Viu.Emporix.CurrentCartQuery.LegalEntityId.get -> string?
 Viu.Emporix.CurrentCartQuery.LegalEntityId.init -> void
-Viu.Emporix.CurrentCartQuery.SiteCode.get -> string!
+Viu.Emporix.CurrentCartQuery.SiteCode.get -> string?
 Viu.Emporix.CurrentCartQuery.SiteCode.init -> void
 Viu.Emporix.CurrentCartQuery.Type.get -> string?
 Viu.Emporix.CurrentCartQuery.Type.init -> void
@@ -401,6 +401,8 @@ Viu.Emporix.CustomerLogin.Email.get -> string!
 Viu.Emporix.CustomerLogin.Email.init -> void
 Viu.Emporix.CustomerLogin.Password.get -> string!
 Viu.Emporix.CustomerLogin.Password.init -> void
+Viu.Emporix.CustomerLogin.SiteCode.get -> string?
+Viu.Emporix.CustomerLogin.SiteCode.init -> void
 Viu.Emporix.CustomerService
 Viu.Emporix.CustomerService.Addresses.get -> Viu.Emporix.CustomerAddressOperations!
 Viu.Emporix.CustomerService.ChangeEmailAsync(Viu.Emporix.CustomerModels.ChangeEmailRequestDto! request, Viu.Emporix.AuthContext auth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
@@ -408,14 +410,14 @@ Viu.Emporix.CustomerService.ChangePasswordAsync(string! currentPassword, string!
 Viu.Emporix.CustomerService.ConfirmEmailChangeAsync(string! token, Viu.Emporix.AuthContext auth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Viu.Emporix.CustomerService.ConfirmPasswordResetAsync(string! token, string! newPassword, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Viu.Emporix.CustomerService.ConfirmSignUpAsync(string! token, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Viu.Emporix.CustomerService.ExchangeTokenAsync(string! subjectAccessToken, string? config = null, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerSession!>!
+Viu.Emporix.CustomerService.ExchangeTokenAsync(string! subjectAccessToken, string? config = null, string? siteCode = null, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerSession!>!
 Viu.Emporix.CustomerService.GetMeAsync(Viu.Emporix.AuthContext auth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerModels.Customer?>!
 Viu.Emporix.CustomerService.LoginAsync(Viu.Emporix.CustomerLogin! credentials, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerSession!>!
 Viu.Emporix.CustomerService.LogoutAsync(Viu.Emporix.AuthContext auth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Viu.Emporix.CustomerService.RefreshSessionAsync(string! refreshToken, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerSession!>!
-Viu.Emporix.CustomerService.RequestPasswordResetAsync(string! email, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Viu.Emporix.CustomerService.ResendActivationAsync(string! email, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
-Viu.Emporix.CustomerService.SignUpAsync(Viu.Emporix.CustomerModels.Customer! customer, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerModels.Customer?>!
+Viu.Emporix.CustomerService.RequestPasswordResetAsync(string! email, string? site = null, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Viu.Emporix.CustomerService.ResendActivationAsync(string! email, string? siteCode = null, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
+Viu.Emporix.CustomerService.SignUpAsync(Viu.Emporix.CustomerModels.CustomerSignup! signup, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerModels.Customer?>!
 Viu.Emporix.CustomerService.SocialLoginAsync(string! providerToken, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerSession!>!
 Viu.Emporix.CustomerService.UpdateMeAsync(Viu.Emporix.CustomerModels.Customer! customer, Viu.Emporix.AuthContext auth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerModels.Customer?>!
 Viu.Emporix.CustomerService.ValidateTokenAsync(Viu.Emporix.AuthContext auth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerModels.ValidateTokenResponse?>!
