@@ -40,10 +40,10 @@ namespace Viu.Emporix.ConfigurationModels
         public string Key { get; set; } = default!;
 
         /// <summary>
-        /// Configuration value. It can be any valid JSON object.
+        /// Configuration value. It can be a JSON object, a string, a boolean, or an array of objects.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public System.Text.Json.JsonElement? Value { get; set; } = default!;
+        public object Value { get; set; } = default!;
 
         /// <summary>
         /// Configuration version.

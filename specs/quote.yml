@@ -1917,14 +1917,15 @@ components:
       type: array
       description: Quote item ID.
       items:
-        title: quoteItemReplacement
-        allOf:
-          - $ref: '#/components/schemas/QuoteItemUpdate'
-          - type: object
-            properties:
-              itemId:
-                type: string
-                description: ID of the item. It's generated automatically when it's not provided.
+        $ref: '#/components/schemas/QuoteItemReplacement'
+    QuoteItemReplacement:
+      allOf:
+        - $ref: '#/components/schemas/QuoteItemUpdate'
+        - type: object
+          properties:
+            itemId:
+              type: string
+              description: ID of the item. It's generated automatically when it's not provided.
     AddressResponse:
       type: object
       properties:
@@ -2635,56 +2636,58 @@ components:
       type: array
       description: List of item IDs.
       items:
-        type: object
-        title: quoteItemReference
-        properties:
-          itemId:
-            type: string
-            description: ID of the item.
+        $ref: '#/components/schemas/QuoteItemReference'
+    QuoteItemReference:
+      type: object
+      properties:
+        itemId:
+          type: string
+          description: ID of the item.
     QuoteUpdateRequest:
       type: array
       description: Quote update operation list.
       items:
-        type: object
-        title: patchOperation
-        properties:
-          op:
-            type: string
-            enum:
-              - ADD
-              - REMOVE
-              - REPLACE
-          path:
-            type: string
-            description: |-
-              JSON Pointer path of the quote field to update. The `/companyName` value is deprecated; use `/legalEntityId` instead.
-            enum:
-              - /status
-              - /validTo
-              - /comment
-              - /billingAddressId
-              - /shippingAddressId
-              - /companyName
-              - /legalEntityId
-              - /customerId
-              - /shipping
-              - /restriction
-              - /customerReference
-              - /customerComment
-              - /items
-              - '/items/{itemId}'
-              - '/items/{itemId}/price'
-              - '/items/{itemId}/mixins/{mixinsPath}'
-              - '/items/{itemId}/metadata/mixins/{mixinsPath}'
-              - '/items/{itemId}/product/mixins/{mixinsPath}'
-              - '/items/{itemId}/product/metadata/mixins/{mixinsPath}'
-              - '/mixins/{mixinsPath}'
-              - '/metadata/{mixinsPath}'
-          value:
-            $ref: '#/components/schemas/QuoteUpdateValues'
-        required:
-          - op
-          - path
+        $ref: '#/components/schemas/PatchOperation'
+    PatchOperation:
+      type: object
+      properties:
+        op:
+          type: string
+          enum:
+            - ADD
+            - REMOVE
+            - REPLACE
+        path:
+          type: string
+          description: |-
+            JSON Pointer path of the quote field to update. The `/companyName` value is deprecated; use `/legalEntityId` instead.
+          enum:
+            - /status
+            - /validTo
+            - /comment
+            - /billingAddressId
+            - /shippingAddressId
+            - /companyName
+            - /legalEntityId
+            - /customerId
+            - /shipping
+            - /restriction
+            - /customerReference
+            - /customerComment
+            - /items
+            - '/items/{itemId}'
+            - '/items/{itemId}/price'
+            - '/items/{itemId}/mixins/{mixinsPath}'
+            - '/items/{itemId}/metadata/mixins/{mixinsPath}'
+            - '/items/{itemId}/product/mixins/{mixinsPath}'
+            - '/items/{itemId}/product/metadata/mixins/{mixinsPath}'
+            - '/mixins/{mixinsPath}'
+            - '/metadata/{mixinsPath}'
+        value:
+          $ref: '#/components/schemas/QuoteUpdateValues'
+      required:
+        - op
+        - path
     QuoteUpdateValues:
       anyOf:
         - $ref: '#/components/schemas/QuoteItemUpdate'
@@ -2701,77 +2704,78 @@ components:
       type: array
       description: Quote update operation list.
       items:
-        type: object
-        title: quoteHistoryEntry
-        properties:
-          id:
-            description: The unique ID of the audit log.
-            type: string
-          op:
-            description: operation type
-            enum:
-              - ADD
-              - REMOVE
-              - REPLACE
-              - CREATE
-            type: string
-          path:
-            description: Path that indicates on which element the update has been executed.
-            enum:
-              - /quote
-              - /status
-              - /validTo
-              - /comment
-              - /billingAddressId
-              - /shippingAddressId
-              - /companyName
-              - /legalEntityId
-              - /customerId
-              - /shipping
-              - /restriction
-              - /customerReference
-              - /customerComment
-              - /items
-              - '/items/{itemId}'
-              - '/items/{itemId}/price'
-              - '/items/{itemId}/mixins/{mixinsPath}'
-              - '/items/{itemId}/metadata/mixins/{mixinsPath}'
-              - '/items/{itemId}/product/mixins/{mixinsPath}'
-              - '/items/{itemId}/product/metadata/mixins/{mixinsPath}'
-              - '/mixins/{mixinsPath}'
-              - '/metadata/{mixinsPath}'
-            type: string
-          newValue:
-            allOf:
-              - $ref: '#/components/schemas/QuoteUpdateValues'
-              - type: object
-                description: New value after the update.
-          previousValue:
-            allOf:
-              - $ref: '#/components/schemas/QuoteUpdateValues'
-              - type: object
-                description: Value before update.
-            description: Value before update.
-          userId:
-            type: string
-            description: ID of the user who modified the item.
-          userFirstName:
-            type: string
-            description: First name of the user who modified the item.
-          userLastName:
-            type: string
-            description: Last name of the user who modified the item.
-          userType:
-            enum:
-              - EMPLOYEE
-              - CUSTOMER
-              - SYSTEM
-            type: string
-          restriction:
-            $ref: '#/components/schemas/Restriction'
-          modifiedAt:
-            type: string
-            description: Modification date.
+        $ref: '#/components/schemas/QuoteHistoryEntry'
+    QuoteHistoryEntry:
+      type: object
+      properties:
+        id:
+          description: The unique ID of the audit log.
+          type: string
+        op:
+          description: operation type
+          enum:
+            - ADD
+            - REMOVE
+            - REPLACE
+            - CREATE
+          type: string
+        path:
+          description: Path that indicates on which element the update has been executed.
+          enum:
+            - /quote
+            - /status
+            - /validTo
+            - /comment
+            - /billingAddressId
+            - /shippingAddressId
+            - /companyName
+            - /legalEntityId
+            - /customerId
+            - /shipping
+            - /restriction
+            - /customerReference
+            - /customerComment
+            - /items
+            - '/items/{itemId}'
+            - '/items/{itemId}/price'
+            - '/items/{itemId}/mixins/{mixinsPath}'
+            - '/items/{itemId}/metadata/mixins/{mixinsPath}'
+            - '/items/{itemId}/product/mixins/{mixinsPath}'
+            - '/items/{itemId}/product/metadata/mixins/{mixinsPath}'
+            - '/mixins/{mixinsPath}'
+            - '/metadata/{mixinsPath}'
+          type: string
+        newValue:
+          allOf:
+            - $ref: '#/components/schemas/QuoteUpdateValues'
+            - type: object
+              description: New value after the update.
+        previousValue:
+          allOf:
+            - $ref: '#/components/schemas/QuoteUpdateValues'
+            - type: object
+              description: Value before update.
+          description: Value before update.
+        userId:
+          type: string
+          description: ID of the user who modified the item.
+        userFirstName:
+          type: string
+          description: First name of the user who modified the item.
+        userLastName:
+          type: string
+          description: Last name of the user who modified the item.
+        userType:
+          enum:
+            - EMPLOYEE
+            - CUSTOMER
+            - SYSTEM
+          type: string
+        restriction:
+          $ref: '#/components/schemas/Restriction'
+        modifiedAt:
+          type: string
+          description: Modification date.
     QuoteCreateFromCartRequest:
       type: object
       description: This schema includes the attributes that are required to be provided when creating a quote from the cart.

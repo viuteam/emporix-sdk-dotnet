@@ -265,6 +265,18 @@ namespace Viu.Emporix.QuoteModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class QuoteItemReplacement : QuoteItemUpdate
+    {
+
+        /// <summary>
+        /// ID of the item. It's generated automatically when it's not provided.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
+        public string? ItemId { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class AddressResponse
     {
 
@@ -831,93 +843,33 @@ namespace Viu.Emporix.QuoteModels
 
     }
 
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class QuoteItemReference
+    {
+
+        /// <summary>
+        /// ID of the item.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
+        public string? ItemId { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     /// <summary>
     /// Quote update operation list.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class QuoteUpdateRequest : System.Collections.ObjectModel.Collection<PatchOperation>
     {
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class QuoteUpdateValues
-    {
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    /// <summary>
-    /// Quote update operation list.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class QuoteHistory : System.Collections.ObjectModel.Collection<QuoteHistoryEntry>
-    {
-
-    }
-
-    /// <summary>
-    /// This schema includes the attributes that are required to be provided when creating a quote from the cart.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class QuoteCreateFromCartRequest
-    {
-
-        /// <summary>
-        /// ID of the cart from which the new quote should be created.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("cartId")]
-        public string CartId { get; set; } = default!;
-
-        /// <summary>
-        /// The employee ID for which the new quote is created. By default, the employeeId is taken from the configuration, but in case the 'employeeId' property is provided, the employeeId from the request is assigned to the quote. Only user of EMPLOYEE type can assign employee to the quote.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("employeeId")]
-        public string? EmployeeId { get; set; } = default!;
-
-        /// <summary>
-        /// For B2B customers, it represents the location which should specify the billing address. For B2C customers, it represents identifier of customer's billing address.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("billingAddressId")]
-        public string? BillingAddressId { get; set; } = default!;
-
-        /// <summary>
-        /// For B2B customers, it represents the location which should specify the shipping address. For B2C customers, it represents identifier of customer's shipping address.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("shippingAddressId")]
-        public string? ShippingAddressId { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("shipping")]
-        public QuoteShippingRequest? Shipping { get; set; } = default!;
-
-        /// <summary>
-        /// Customer-provided reference stored on the quote.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("customerReference")]
-        public string? CustomerReference { get; set; } = default!;
-
-        /// <summary>
-        /// Customer-provided comment stored on the quote.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("customerComment")]
-        public string? CustomerComment { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
 
     }
 
@@ -951,20 +903,8 @@ namespace Viu.Emporix.QuoteModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Response
+    public partial class QuoteUpdateValues
     {
-
-        [System.Text.Json.Serialization.JsonPropertyName("code")]
-        public int? Code { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string? Status { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("message")]
-        public string? Message { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("details")]
-        public System.Collections.Generic.ICollection<string>? Details { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -977,21 +917,12 @@ namespace Viu.Emporix.QuoteModels
 
     }
 
+    /// <summary>
+    /// Quote update operation list.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Response2
+    public partial class QuoteHistory : System.Collections.ObjectModel.Collection<QuoteHistoryEntry>
     {
-
-        [System.Text.Json.Serialization.JsonPropertyName("fault")]
-        public Fault? Fault { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
 
     }
 
@@ -1058,6 +989,108 @@ namespace Viu.Emporix.QuoteModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("modifiedAt")]
         public string? ModifiedAt { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// This schema includes the attributes that are required to be provided when creating a quote from the cart.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class QuoteCreateFromCartRequest
+    {
+
+        /// <summary>
+        /// ID of the cart from which the new quote should be created.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("cartId")]
+        public string CartId { get; set; } = default!;
+
+        /// <summary>
+        /// The employee ID for which the new quote is created. By default, the employeeId is taken from the configuration, but in case the 'employeeId' property is provided, the employeeId from the request is assigned to the quote. Only user of EMPLOYEE type can assign employee to the quote.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("employeeId")]
+        public string? EmployeeId { get; set; } = default!;
+
+        /// <summary>
+        /// For B2B customers, it represents the location which should specify the billing address. For B2C customers, it represents identifier of customer's billing address.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("billingAddressId")]
+        public string? BillingAddressId { get; set; } = default!;
+
+        /// <summary>
+        /// For B2B customers, it represents the location which should specify the shipping address. For B2C customers, it represents identifier of customer's shipping address.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("shippingAddressId")]
+        public string? ShippingAddressId { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("shipping")]
+        public QuoteShippingRequest? Shipping { get; set; } = default!;
+
+        /// <summary>
+        /// Customer-provided reference stored on the quote.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("customerReference")]
+        public string? CustomerReference { get; set; } = default!;
+
+        /// <summary>
+        /// Customer-provided comment stored on the quote.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("customerComment")]
+        public string? CustomerComment { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class Response
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public int? Code { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string? Status { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("details")]
+        public System.Collections.Generic.ICollection<string>? Details { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class Response2
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("fault")]
+        public Fault? Fault { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1184,18 +1217,6 @@ namespace Viu.Emporix.QuoteModels
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
             set { _additionalProperties = value; }
         }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class QuoteItemReplacement : QuoteItemUpdate
-    {
-
-        /// <summary>
-        /// ID of the item. It's generated automatically when it's not provided.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
-        public string? ItemId { get; set; } = default!;
 
     }
 
@@ -1745,27 +1766,6 @@ namespace Viu.Emporix.QuoteModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class QuoteItemReference
-    {
-
-        /// <summary>
-        /// ID of the item.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
-        public string? ItemId { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationOp>))]
     public enum PatchOperationOp
     {
@@ -1869,27 +1869,6 @@ namespace Viu.Emporix.QuoteModels
         [System.Runtime.Serialization.EnumMember(Value = @"/metadata/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/metadata/{mixinsPath}")]
         _metadata__mixinsPath_ = 20,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Fault
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("faultstring")]
-        public string? Faultstring { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("detail")]
-        public Detail? Detail { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
 
     }
 
@@ -2022,6 +2001,27 @@ namespace Viu.Emporix.QuoteModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"SYSTEM")]
         SYSTEM = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class Fault
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("faultstring")]
+        public string? Faultstring { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("detail")]
+        public Detail? Detail { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 

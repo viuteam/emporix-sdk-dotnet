@@ -2496,18 +2496,19 @@ components:
       type: array
       description: 'List of bundled products'
       items:
-        type: object
-        title: bundledProduct
-        properties:
-          productId:
-            type: string
-            description: Identifier of the bundled product.
-          amount:
-            type: integer
-            description: Amount of bundled products. Must be a positive number.
-        required:
-          - productId
-          - amount
+        $ref: '#/components/schemas/bundledProduct'
+    bundledProduct:
+      type: object
+      properties:
+        productId:
+          type: string
+          description: Identifier of the bundled product.
+        amount:
+          type: integer
+          description: Amount of bundled products. Must be a positive number.
+      required:
+        - productId
+        - amount
     value:
       type: object
       properties:
@@ -2554,23 +2555,24 @@ components:
     salePricesData:
       type: array
       items:
-        description: Mixins of the `salePricesData`.
-        title: salePrice
-        properties:
-          salePricesAmount:
-            type: number
-            description: The sale price for the product.
-          salePriceStart:
-            type: string
-            format: date-time
-            description: The start date of the sale price.
-          salePriceEnd:
-            type: string
-            format: date-time
-            description: The end date of the sale price.
-          enabled:
-            type: boolean
-            description: Marks the enabled sale price. Only one price should be marked.
+        $ref: '#/components/schemas/salePrice'
+    salePrice:
+      description: Mixins of the `salePricesData`.
+      properties:
+        salePricesAmount:
+          type: number
+          description: The sale price for the product.
+        salePriceStart:
+          type: string
+          format: date-time
+          description: The start date of the sale price.
+        salePriceEnd:
+          type: string
+          format: date-time
+          description: The end date of the sale price.
+        enabled:
+          type: boolean
+          description: Marks the enabled sale price. At most one sale price can be enabled.
     productCustomAttributes:
       type: object
       description: Mixins of the `productCustomAttributes`.
@@ -2810,36 +2812,37 @@ components:
       uniqueItems: false
       description: Media files attached to the product.
       items:
-        type: object
-        additionalProperties: false
-        title: productMediaFile
-        properties:
-          id:
+        $ref: '#/components/schemas/productMediaFile'
+    productMediaFile:
+      type: object
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+        yrn:
+          $ref: '#/components/schemas/YRN'
+        contentType:
+          type: string
+        createdAt:
+          type: string
+        uploadLink:
+          type: string
+        url:
+          type: string
+        cloudinaryUrl:
+          type: string
+        uncommittedMedia:
+          type: boolean
+        tags:
+          type: array
+          items:
             type: string
-          yrn:
-            $ref: '#/components/schemas/YRN'
-          contentType:
-            type: string
-          createdAt:
-            type: string
-          uploadLink:
-            type: string
-          url:
-            type: string
-          cloudinaryUrl:
-            type: string
-          uncommittedMedia:
-            type: boolean
-          tags:
-            type: array
-            items:
-              type: string
-          customAttributes:
-            type: object
-          mixins:
-            type: object
-            additionalProperties: true
-            description: Custom media attributes.
+        customAttributes:
+          type: object
+        mixins:
+          type: object
+          additionalProperties: true
+          description: Custom media attributes.
     productCore:
       type: object
       properties:

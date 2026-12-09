@@ -1589,57 +1589,7 @@ paths:
               schema:
                 type: array
                 items:
-                  title: bulkResponseEntry
-                  description: Schema for API bulk response.
-                  example:
-                    id: '123456789'
-                    index: 0
-                    code: 400
-                    status: BAD_REQUEST
-                    errorCodes:
-                      - DELIVERY-TIME-404001
-                    message: 'There are validation problems, see details section for more information'
-                    type: validation_violation
-                    details:
-                      - siteCode cannot be null
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      description: Identifier of the delivery time
-                    index:
-                      minimum: 0
-                      description: Index of the creating entity
-                      type: integer
-                    code:
-                      minimum: 100
-                      maximum: 599
-                      description: 'original HTTP error code, should be consistent with the response HTTP code'
-                      type: integer
-                    status:
-                      description: original HTTP error status name
-                      type: string
-                    errorCodes:
-                      type: array
-                      items:
-                        type: string
-                        description: The error code which specify the problem
-                      description: Error codes in case validation problems
-                    message:
-                      description: descriptive error message for debugging
-                      type: string
-                    details:
-                      description: list of problems causing this error
-                      type: array
-                      items:
-                        title: errorDetail
-                        description: schema for specific error cause
-                        type: string
-                  required:
-                    - index
-                    - code
-                    - status
-                    - message
+                  $ref: '#/components/schemas/BulkResponseEntry'
         '401':
           $ref: '#/components/responses/unauthorized_401'
         '403':
@@ -2459,20 +2409,21 @@ components:
     Patch:
       type: array
       items:
-        type: object
-        title: patchOperation
-        properties:
-          op:
-            type: string
-            description: 'Indicates an operation which should be done. Available operations: `add`, `remove` and `replace`'
-          path:
-            type: string
-            description: 'Indicates a path for which the value should be applied. For example: `/shippingMethod`, `/cutOffTime/day`'
-          value:
-            description: 'Indicates a value that should be changed or added. The value can be of a primitive type, like string, number, boolean or it can be an object or an array.'
-            oneOf:
-              - type: string
-              - type: object
+        $ref: '#/components/schemas/PatchOperation'
+    PatchOperation:
+      type: object
+      properties:
+        op:
+          type: string
+          description: 'Indicates an operation which should be done. Available operations: `add`, `remove` and `replace`'
+        path:
+          type: string
+          description: 'Indicates a path for which the value should be applied. For example: `/shippingMethod`, `/cutOffTime/day`'
+        value:
+          description: 'Indicates a value that should be changed or added. The value can be of a primitive type, like string, number, boolean or it can be an object or an array.'
+          oneOf:
+            - type: string
+            - type: object
     ActualDeliveryWindow:
       title: Actual delivery window
       description: Delivery window is a range of times when the shipment can be delivered to the customers.
@@ -2565,14 +2516,7 @@ components:
         - $ref: '#/components/schemas/BasicDeliveryTime'
         - properties:
             metadata:
-              type: object
-              description: metadata of the document
-              properties:
-                version:
-                  type: number
-                  description: version of the document
-              required:
-                - version
+              $ref: '#/components/schemas/MetadataUpdate'
     SlotCreation:
       title: Slot
       description: ''
@@ -2702,6 +2646,15 @@ components:
         version:
           minimum: 1
           type: integer
+    MetadataUpdate:
+      type: object
+      description: Metadata of the document.
+      properties:
+        version:
+          type: number
+          description: Version of the document.
+      required:
+        - version
     Sites:
       title: Collection of sites.
       type: array
@@ -2767,6 +2720,58 @@ components:
         id:
           type: string
           description: Created resource’s unique identifier.
+    BulkResponseEntry:
+      title: Bulk response entry
+      description: Schema for API bulk response.
+      example:
+        id: '123456789'
+        index: 0
+        code: 400
+        status: BAD_REQUEST
+        errorCodes:
+          - DELIVERY-TIME-404001
+        message: 'There are validation problems, see details section for more information'
+        type: validation_violation
+        details:
+          - siteCode cannot be null
+      type: object
+      properties:
+        id:
+          type: string
+          description: Identifier of the delivery time
+        index:
+          minimum: 0
+          description: Index of the creating entity
+          type: integer
+        code:
+          minimum: 100
+          maximum: 599
+          description: HTTP status code of the result for this item. It can differ from the status code of the whole response.
+          type: integer
+        status:
+          description: original HTTP error status name
+          type: string
+        errorCodes:
+          type: array
+          items:
+            type: string
+            description: The error code which specify the problem
+          description: Error codes in case validation problems
+        message:
+          description: descriptive error message for debugging
+          type: string
+        details:
+          description: list of problems causing this error
+          type: array
+          items:
+            title: errorDetail
+            description: schema for specific error cause
+            type: string
+      required:
+        - index
+        - code
+        - status
+        - message
     Methods:
       title: Collection of shipping methods
       type: array
@@ -3076,7 +3081,7 @@ components:
         status:
           minimum: 100
           maximum: 599
-          description: 'original HTTP error code, should be consistent with the response HTTP code'
+          description: HTTP status code of the result for this item. It can differ from the status code of the whole response.
           type: integer
         type:
           pattern: '[a-z]+[a-z_]*[a-z]+'

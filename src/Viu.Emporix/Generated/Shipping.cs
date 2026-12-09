@@ -41,6 +41,39 @@ namespace Viu.Emporix.ShippingModels
 
     }
 
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class PatchOperation
+    {
+
+        /// <summary>
+        /// Indicates an operation which should be done. Available operations: `add`, `remove` and `replace`
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("op")]
+        public string? Op { get; set; } = default!;
+
+        /// <summary>
+        /// Indicates a path for which the value should be applied. For example: `/shippingMethod`, `/cutOffTime/day`
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        public string? Path { get; set; } = default!;
+
+        /// <summary>
+        /// Indicates a value that should be changed or added. The value can be of a primitive type, like string, number, boolean or it can be an object or an array.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public string? Value { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     /// <summary>
     /// Delivery window is a range of times when the shipment can be delivered to the customers.
     /// </summary>
@@ -94,7 +127,7 @@ namespace Viu.Emporix.ShippingModels
         public string? SlotId { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
-        public MetaData? MetadataCased { get; set; } = default!;
+        public MetaData? Metadata { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -184,7 +217,7 @@ namespace Viu.Emporix.ShippingModels
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
-        public MetaData? MetadataCased { get; set; } = default!;
+        public MetaData? Metadata { get; set; } = default!;
 
     }
 
@@ -192,11 +225,8 @@ namespace Viu.Emporix.ShippingModels
     public partial class UpdateDeliveryTime : BasicDeliveryTime
     {
 
-        /// <summary>
-        /// metadata of the document
-        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
-        public MetadataCased? MetadataCased { get; set; } = default!;
+        public MetadataUpdate? Metadata { get; set; } = default!;
 
     }
 
@@ -437,6 +467,30 @@ namespace Viu.Emporix.ShippingModels
 
     }
 
+    /// <summary>
+    /// Metadata of the document.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MetadataUpdate
+    {
+
+        /// <summary>
+        /// Version of the document.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("version")]
+        public double Version { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Sites : System.Collections.ObjectModel.Collection<Site>
     {
@@ -466,7 +520,7 @@ namespace Viu.Emporix.ShippingModels
         public System.Collections.Generic.ICollection<ZoneWithActualDeliveryWindows>? Zones { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
-        public MetaData? MetadataCased { get; set; } = default!;
+        public MetaData? Metadata { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -545,6 +599,66 @@ namespace Viu.Emporix.ShippingModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public string? Id { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// Schema for API bulk response.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BulkResponseEntry
+    {
+
+        /// <summary>
+        /// Identifier of the delivery time
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
+
+        /// <summary>
+        /// Index of the creating entity
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("index")]
+        public int Index { get; set; } = default!;
+
+        /// <summary>
+        /// HTTP status code of the result for this item. It can differ from the status code of the whole response.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public int Code { get; set; } = default!;
+
+        /// <summary>
+        /// original HTTP error status name
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string Status { get; set; } = default!;
+
+        /// <summary>
+        /// Error codes in case validation problems
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("errorCodes")]
+        public System.Collections.Generic.ICollection<string>? ErrorCodes { get; set; } = default!;
+
+        /// <summary>
+        /// descriptive error message for debugging
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string Message { get; set; } = default!;
+
+        /// <summary>
+        /// list of problems causing this error
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("details")]
+        public System.Collections.Generic.ICollection<string>? Details { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1096,7 +1210,7 @@ namespace Viu.Emporix.ShippingModels
     {
 
         /// <summary>
-        /// original HTTP error code, should be consistent with the response HTTP code
+        /// HTTP status code of the result for this item. It can differ from the status code of the whole response.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("status")]
         public int Status { get; set; } = default!;
@@ -1130,39 +1244,6 @@ namespace Viu.Emporix.ShippingModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("details")]
         public System.Collections.Generic.ICollection<Details>? Details { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PatchOperation
-    {
-
-        /// <summary>
-        /// Indicates an operation which should be done. Available operations: `add`, `remove` and `replace`
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("op")]
-        public string? Op { get; set; } = default!;
-
-        /// <summary>
-        /// Indicates a path for which the value should be applied. For example: `/shippingMethod`, `/cutOffTime/day`
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("path")]
-        public string? Path { get; set; } = default!;
-
-        /// <summary>
-        /// Indicates a value that should be changed or added. The value can be of a primitive type, like string, number, boolean or it can be an object or an array.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public string? Value { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1214,93 +1295,12 @@ namespace Viu.Emporix.ShippingModels
 
     }
 
-    /// <summary>
-    /// Schema for API bulk response.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class BulkResponseEntry
-    {
-
-        /// <summary>
-        /// Identifier of the delivery time
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public string? Id { get; set; } = default!;
-
-        /// <summary>
-        /// Index of the creating entity
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("index")]
-        public int Index { get; set; } = default!;
-
-        /// <summary>
-        /// original HTTP error code, should be consistent with the response HTTP code
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("code")]
-        public int Code { get; set; } = default!;
-
-        /// <summary>
-        /// original HTTP error status name
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string Status { get; set; } = default!;
-
-        /// <summary>
-        /// Error codes in case validation problems
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("errorCodes")]
-        public System.Collections.Generic.ICollection<string>? ErrorCodes { get; set; } = default!;
-
-        /// <summary>
-        /// descriptive error message for debugging
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("message")]
-        public string Message { get; set; } = default!;
-
-        /// <summary>
-        /// list of problems causing this error
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("details")]
-        public System.Collections.Generic.ICollection<string>? Details { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Response3
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public string? Id { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class MetadataCased
-    {
-
-        /// <summary>
-        /// version of the document
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("version")]
-        public double Version { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

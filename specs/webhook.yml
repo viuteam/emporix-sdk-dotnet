@@ -1016,6 +1016,19 @@ components:
         provider:
           $ref: '#/components/schemas/Provider'
           description: Indicates which provider should be used.
+    WebhookConfig:
+      allOf:
+        - $ref: '#/components/schemas/AbstractWebhookConfig'
+        - type: object
+          properties:
+            code:
+              $ref: '#/components/schemas/ConfigCode'
+            configuration:
+              $ref: '#/components/schemas/ConfigurationGet'
+            suspendedAt:
+              $ref: '#/components/schemas/ConfigSuspendedAt'
+            deliveryStatus:
+              $ref: '#/components/schemas/DeliveryStatus'
     EmptyConfiguration:
       type: object
       description: SVIX_SHARED config
@@ -1097,12 +1110,6 @@ components:
         eventsConfiguration:
           $ref: '#/components/schemas/EventsConfiguration'
       description: HTTP config
-    Configuration:
-      type: object
-      oneOf:
-        - $ref: '#/components/schemas/EmptyConfiguration'
-        - $ref: '#/components/schemas/SvixConfig'
-        - $ref: '#/components/schemas/HttpConfig'
     WebhookConfigPartialUpdates:
       type: array
       items:
@@ -1425,25 +1432,105 @@ components:
         * `SVIX` – `svix`
         * `SVIX_SHARED` – `svix_shared`
         * `HTTP` – `http`
+    WebhookProviderConfiguration:
+      description: |-
+        Configuration for the chosen `provider`:
+
+        * `SVIX_SHARED` – empty object
+        * `SVIX` – Svix configuration
+        * `HTTP` – HTTP configuration
+      anyOf:
+        - $ref: '#/components/schemas/EmptyConfiguration'
+        - $ref: '#/components/schemas/SvixConfig'
+        - $ref: '#/components/schemas/HttpConfig'
     WebhookConfigUpdate:
-      allOf:
-        - $ref: '#/components/schemas/AbstractWebhookConfig'
-        - type: object
-          required:
-            - provider
-          properties:
-            configuration:
-              $ref: '#/components/schemas/Configuration'
-    WebhookConfigCreation:
+      type: object
+      description: Webhook configuration. The value of `provider` determines the type of `configuration`.
+      properties:
+        active:
+          type: boolean
+          description: Indicates whether a given configuration is active. Only one configuration can be active at a time.
+        provider:
+          allOf:
+            - $ref: '#/components/schemas/Provider'
+          description: Indicates which provider should be used. Determines the type of `configuration`.
+        configuration:
+          $ref: '#/components/schemas/WebhookProviderConfiguration'
+      required:
+        - provider
+      discriminator:
+        propertyName: provider
+        mapping:
+          SVIX_SHARED: '#/components/schemas/SvixSharedWebhookConfigUpdate'
+          SVIX: '#/components/schemas/SvixWebhookConfigUpdate'
+          HTTP: '#/components/schemas/HttpWebhookConfigUpdate'
+    SvixSharedWebhookConfigUpdate:
       allOf:
         - $ref: '#/components/schemas/WebhookConfigUpdate'
         - type: object
-          required:
-            - code
           properties:
-            code:
-              allOf:
-                - $ref: '#/components/schemas/ConfigCode'
+            configuration:
+              $ref: '#/components/schemas/EmptyConfiguration'
+    SvixWebhookConfigUpdate:
+      allOf:
+        - $ref: '#/components/schemas/WebhookConfigUpdate'
+        - type: object
+          properties:
+            configuration:
+              $ref: '#/components/schemas/SvixConfig'
+    HttpWebhookConfigUpdate:
+      allOf:
+        - $ref: '#/components/schemas/WebhookConfigUpdate'
+        - type: object
+          properties:
+            configuration:
+              $ref: '#/components/schemas/HttpConfig'
+    WebhookConfigCreation:
+      type: object
+      description: Webhook configuration to create. The value of `provider` determines the type of `configuration`.
+      properties:
+        active:
+          type: boolean
+          description: Indicates whether a given configuration is active. Only one configuration can be active at a time.
+        provider:
+          allOf:
+            - $ref: '#/components/schemas/Provider'
+          description: Indicates which provider should be used. Determines the type of `configuration`.
+        code:
+          allOf:
+            - $ref: '#/components/schemas/ConfigCode'
+        configuration:
+          $ref: '#/components/schemas/WebhookProviderConfiguration'
+      required:
+        - provider
+        - code
+      discriminator:
+        propertyName: provider
+        mapping:
+          SVIX_SHARED: '#/components/schemas/SvixSharedWebhookConfigCreation'
+          SVIX: '#/components/schemas/SvixWebhookConfigCreation'
+          HTTP: '#/components/schemas/HttpWebhookConfigCreation'
+    SvixSharedWebhookConfigCreation:
+      allOf:
+        - $ref: '#/components/schemas/WebhookConfigCreation'
+        - type: object
+          properties:
+            configuration:
+              $ref: '#/components/schemas/EmptyConfiguration'
+    SvixWebhookConfigCreation:
+      allOf:
+        - $ref: '#/components/schemas/WebhookConfigCreation'
+        - type: object
+          properties:
+            configuration:
+              $ref: '#/components/schemas/SvixConfig'
+    HttpWebhookConfigCreation:
+      allOf:
+        - $ref: '#/components/schemas/WebhookConfigCreation'
+        - type: object
+          properties:
+            configuration:
+              $ref: '#/components/schemas/HttpConfig'
     WebhookEvent:
       title: Webhook event
       type: object
@@ -1640,19 +1727,7 @@ components:
       content:
         application/json:
           schema:
-            title: webhookConfig
-            allOf:
-              - $ref: '#/components/schemas/AbstractWebhookConfig'
-              - type: object
-                properties:
-                  code:
-                    $ref: '#/components/schemas/ConfigCode'
-                  configuration:
-                    $ref: '#/components/schemas/ConfigurationGet'
-                  suspendedAt:
-                    $ref: '#/components/schemas/ConfigSuspendedAt'
-                  deliveryStatus:
-                    $ref: '#/components/schemas/DeliveryStatus'
+            $ref: '#/components/schemas/WebhookConfig'
           examples:
             WebhookConfigExample:
               $ref: '#/components/examples/WebhookConfigExample'
@@ -1665,19 +1740,7 @@ components:
           schema:
             type: array
             items:
-              title: webhookConfigListItem
-              allOf:
-                - $ref: '#/components/schemas/AbstractWebhookConfig'
-                - type: object
-                  properties:
-                    code:
-                      $ref: '#/components/schemas/ConfigCode'
-                    configuration:
-                      $ref: '#/components/schemas/ConfigurationGet'
-                    suspendedAt:
-                      $ref: '#/components/schemas/ConfigSuspendedAt'
-                    deliveryStatus:
-                      $ref: '#/components/schemas/DeliveryStatus'
+              $ref: '#/components/schemas/WebhookConfig'
           examples:
             WebhookConfigsExample:
               $ref: '#/components/examples/WebhookConfigsExample'

@@ -479,28 +479,29 @@ components:
       type: object
       description: Placeholder definitions used in `preText` and `postText`. Names must start and end with `__`.
       additionalProperties:
-        type: object
-        description: Properties used as placeholders.
-        title: placeholderDefinition
-        properties:
-          required:
-            type: boolean
-            description: Flag indicating whether the placeholder must be resolved when generating an ID.
-          default:
-            type: string
-            description: Replacement used when the placeholder is not set in the request. Used only when `required` is `false`.
-          sitePath:
-            type: string
-            description: Dotted path into the site or site mixins response. Resolved when `siteCode` is provided.
-          arrayLimit:
-            type: integer
-            minimum: 1
-            description: Maximum array elements to include. Defaults to `3`. Ignored for scalars.
-          delimiter:
-            type: string
-            description: Separator for joined array elements. Defaults to `-`. Ignored for scalars.
+        $ref: '#/components/schemas/PlaceholderDefinition'
+    PlaceholderDefinition:
+      type: object
+      description: Properties used as placeholders.
+      properties:
         required:
-          - required
+          type: boolean
+          description: Flag indicating whether the placeholder must be resolved when generating an ID.
+        default:
+          type: string
+          description: Replacement used when the placeholder is not set in the request. Used only when `required` is `false`.
+        sitePath:
+          type: string
+          description: Dotted path into the site or site mixins response. Resolved when `siteCode` is provided.
+        arrayLimit:
+          type: integer
+          minimum: 1
+          description: Maximum array elements to include. Defaults to `3`. Ignored for scalars.
+        delimiter:
+          type: string
+          description: Separator for joined array elements. Defaults to `-`. Ignored for scalars.
+      required:
+        - required
     SequenceSchemaCreate:
       type: object
       properties:
@@ -569,33 +570,35 @@ components:
     SchemaBatchNextIdRequest:
       type: object
       additionalProperties:
-        type: object
-        title: nextIdRequest
-        properties:
-          numberOfIds:
-            type: number
-            minimum: 1
-            description: The number of IDs to create sequentially in one request.
-          sequenceKey:
+        $ref: '#/components/schemas/SchemaBatchNextIdCommand'
+    SchemaBatchNextIdCommand:
+      type: object
+      properties:
+        numberOfIds:
+          type: number
+          minimum: 1
+          description: The number of IDs to create sequentially in one request.
+        sequenceKey:
+          type: string
+          description: The pattern to follow for the nextID.
+        placeholders:
+          additionalProperties:
             type: string
-            description: The pattern to follow for the nextID.
-          placeholders:
-            additionalProperties:
-              type: string
-              description: Additional property used as a placeholder.
-            description: The filler text for values based on certain properties or settings in the system.
+            description: Additional property used as a placeholder.
+          description: The filler text for values based on certain properties or settings in the system.
     SchemaBatchNextIdResponse:
       type: object
       additionalProperties:
-        type: object
-        description: Properties used as placeholders.
-        title: nextIdResult
-        properties:
-          ids:
-            type: array
-            items:
-              type: string
-            description: The sequence ID(s) created according to the selected schema.
+        $ref: '#/components/schemas/SchemaBatchNextIdResult'
+    SchemaBatchNextIdResult:
+      type: object
+      description: IDs created for one sequence schema.
+      properties:
+        ids:
+          type: array
+          items:
+            type: string
+          description: The sequence ID(s) created according to the selected schema.
     error:
       description: Schema for API specified errors.
       type: object

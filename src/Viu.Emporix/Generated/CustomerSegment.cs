@@ -372,6 +372,93 @@ namespace Viu.Emporix.CustomerSegmentModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CategoryTreeNode
+    {
+
+        /// <summary>
+        /// Unique identifier of an existing category.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string Id { get; set; } = default!;
+
+        /// <summary>
+        /// Identifier of the parent category. Present on subcategories.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("parentId")]
+        public string? ParentId { get; set; } = default!;
+
+        /// <summary>
+        /// Unique code of an existing category.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public string Code { get; set; } = default!;
+
+        /// <summary>
+        /// Localized name of the category.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public System.Collections.Generic.IDictionary<string, string> Name { get; set; } = new System.Collections.Generic.Dictionary<string, string>();
+
+        /// <summary>
+        /// Localized description of the category.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("localizedDescription")]
+        public System.Collections.Generic.IDictionary<string, string>? LocalizedDescription { get; set; } = default!;
+
+        /// <summary>
+        /// Localized category name or code without diacritics for the URL.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("localizedSlug")]
+        public System.Collections.Generic.IDictionary<string, string>? LocalizedSlug { get; set; } = default!;
+
+        /// <summary>
+        /// List of external category numbers (ECNs) unique for every category.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ecn")]
+        public System.Collections.Generic.ICollection<string>? Ecn { get; set; } = default!;
+
+        /// <summary>
+        /// Indicates the time frame in which the category is valid.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("validity")]
+        public Validity? Validity { get; set; } = default!;
+
+        /// <summary>
+        /// Category's position, set in relation to the categories on the same level (sharing the same parent) in the tree.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("position")]
+        public int? Position { get; set; } = default!;
+
+        /// <summary>
+        /// Indicates whether the category has been published or not.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("published")]
+        public bool? Published { get; set; } = default!;
+
+        /// <summary>
+        /// Indicates if the category is assigned to any segment.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("isSegmentAssigned")]
+        public bool IsSegmentAssigned { get; set; } = default!;
+
+        /// <summary>
+        /// Subcategories of this category.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("subcategories")]
+        public System.Collections.Generic.ICollection<CategoryTreeNode>? Subcategories { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class MetadataCreate
     {
 
@@ -674,84 +761,6 @@ namespace Viu.Emporix.CustomerSegmentModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class CategoryTreeNode
-    {
-
-        /// <summary>
-        /// Unique identifier of an existing category.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public string Id { get; set; } = default!;
-
-        /// <summary>
-        /// Unique code of an existing category.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("code")]
-        public string Code { get; set; } = default!;
-
-        /// <summary>
-        /// Localized name of the category.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("name")]
-        public System.Collections.Generic.IDictionary<string, string> Name { get; set; } = new System.Collections.Generic.Dictionary<string, string>();
-
-        /// <summary>
-        /// Localized description of the category.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("localizedDescription")]
-        public System.Collections.Generic.IDictionary<string, string>? LocalizedDescription { get; set; } = default!;
-
-        /// <summary>
-        /// Localized category name or code without diacritics for the URL.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("localizedSlug")]
-        public System.Collections.Generic.IDictionary<string, string>? LocalizedSlug { get; set; } = default!;
-
-        /// <summary>
-        /// List of external category numbers (ECNs) unique for every category.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ecn")]
-        public System.Collections.Generic.ICollection<string>? Ecn { get; set; } = default!;
-
-        /// <summary>
-        /// Indicates the time frame in which the category is valid.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("validity")]
-        public Validity? Validity { get; set; } = default!;
-
-        /// <summary>
-        /// Category's position, set in relation to the categories on the same level (sharing the same parent) in the tree.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("position")]
-        public int? Position { get; set; } = default!;
-
-        /// <summary>
-        /// Indicates whether the category has been published or not.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("published")]
-        public bool? Published { get; set; } = default!;
-
-        /// <summary>
-        /// Indicates if the category is assigned to any segment.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("isSegmentAssigned")]
-        public bool IsSegmentAssigned { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("subcategories")]
-        public System.Collections.Generic.ICollection<object>? Subcategories { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class SegmentCore
     {
 
@@ -907,6 +916,27 @@ namespace Viu.Emporix.CustomerSegmentModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class Validity
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("from")]
+        public System.DateTimeOffset? From { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("to")]
+        public System.DateTimeOffset? To { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationOp>))]
     public enum PatchOperationOp
     {
@@ -961,27 +991,6 @@ namespace Viu.Emporix.CustomerSegmentModels
 
         [System.Text.Json.Serialization.JsonPropertyName("detail")]
         public Detail? Detail { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Validity
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("from")]
-        public System.DateTimeOffset? From { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("to")]
-        public System.DateTimeOffset? To { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
