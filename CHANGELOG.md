@@ -9,6 +9,17 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.25.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.24.0...v0.25.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* SignUpAsync takes CustomerSignup. RequestPasswordResetAsync, ResendActivationAsync and ExchangeTokenAsync gain an optional parameter before auth, so code compiled against the old signatures must be rebuilt, and a call that passes auth without its name no longer compiles. CurrentCartQuery.SiteCode is no longer required and is nullable.
+
+### Added
+
+* reach site-scoped customer accounts from the customer and cart facades ([#147](https://github.com/viuteam/emporix-sdk-dotnet/issues/147)) ([372745a](https://github.com/viuteam/emporix-sdk-dotnet/commit/372745adee9f127055f2730567520c0d8b861012))
+
 ## [0.24.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.23.0...v0.24.0) (2026-12-08)
 
 
