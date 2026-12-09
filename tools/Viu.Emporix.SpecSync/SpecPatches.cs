@@ -150,6 +150,9 @@ internal static partial class SpecPatches
                         "    AssetBulkItemList:\n      type: array\n      description: One result for each item in the request, in request order.\n      items:\n        type: object\n",
                         "    AssetBulkItemList:\n      type: array\n      description: One result for each item in the request, in request order.\n      items:\n        type: object\n        title: assetBulkResult\n")),
             ],
+            // Same defect in both customer specifications, so one reason for both.
+            ["customer"] = [PreferredSiteDefault()],
+            ["customer-service"] = [PreferredSiteDefault()],
             ["customer-segment"] =
             [
                 new SpecPatch(
@@ -501,6 +504,19 @@ internal static partial class SpecPatches
         };
 
     /// <summary>Replaces every occurrence; <see langword="null"/> when there is none.</summary>
+    private static SpecPatch PreferredSiteDefault()
+        => new(
+            "upstream: preferredSite declares default main, which the generator turns "
+            + "into an initializer, so every signup, create, replace and update body "
+            + "sends preferredSite main whether the caller set it or not. Since "
+            + "customerAccountScope SITE, a customer whose owning site is not main "
+            + "gets 400 for any preferredSite other than its siteCode. Without the "
+            + "default the property stays null, is not sent, and the server fills in "
+            + "the owning site on signup or create.",
+            ReplaceAll(
+                "        preferredSite:\n          type: string\n          default: main\n",
+                "        preferredSite:\n          type: string\n"));
+
     private static Func<string, string?> ReplaceAll(string find, string replace)
         => yaml => yaml.Contains(find, StringComparison.Ordinal)
             ? yaml.Replace(find, replace, StringComparison.Ordinal)

@@ -67,6 +67,19 @@ public sealed class CustomerLogin
     /// <summary>The password.</summary>
     [JsonPropertyName("password")]
     public required string Password { get; init; }
+
+    /// <summary>
+    /// The site whose account to sign in to. Required when the tenant's
+    /// <c>customerAccountScope</c> is <c>SITE</c>; leave it out when it is
+    /// <c>TENANT</c>.
+    /// </summary>
+    /// <remarks>
+    /// Emporix answers <c>401</c> both for a missing site in <c>SITE</c> scope and
+    /// for a site sent in <c>TENANT</c> scope, so a wrong setting here looks
+    /// exactly like a wrong password.
+    /// </remarks>
+    [JsonPropertyName("siteCode")]
+    public string? SiteCode { get; init; }
 }
 
 /// <summary>The body sent when renewing a session.</summary>
@@ -175,18 +188,35 @@ public sealed class CustomerService
             cancellationToken);
 
     /// <summary>Registers a new customer.</summary>
-    /// <param name="customer">The account to create.</param>
+    /// <param name="signup">
+    /// The account to create: email, password, and optionally the profile in
+    /// <see cref="CustomerSignup.CustomerDetails"/>.
+    /// </param>
     /// <param name="auth">What to authorise with; anonymous when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <exception cref="EmporixValidationException">
     /// Emporix rejected the account — most often because the email is already taken.
     /// </exception>
+    /// <remarks>
+    /// <para>
+    /// <see cref="CustomerSignup.SiteCode"/> follows the tenant's
+    /// <c>customerAccountScope</c>: required in <c>SITE</c> scope, where it
+    /// becomes the customer's owning site and cannot be changed later, and
+    /// rejected with <c>400</c> in <c>TENANT</c> scope. Put it on the top level;
+    /// a <c>siteCode</c> inside <see cref="CustomerSignup.CustomerDetails"/> is
+    /// rejected in every tenant.
+    /// </para>
+    /// <para>
+    /// Emporix answers with the new customer's id only, so the returned
+    /// profile carries little more than <see cref="Customer.Id"/>.
+    /// </para>
+    /// </remarks>
     public async Task<Customer?> SignUpAsync(
-        Customer customer,
+        CustomerSignup signup,
         AuthContext auth = default,
         CancellationToken cancellationToken = default)
     {
-        ArgumentNullException.ThrowIfNull(customer);
+        ArgumentNullException.ThrowIfNull(signup);
 
         return await _http.SendAsync(
             new EmporixRequest
@@ -194,7 +224,9 @@ public sealed class CustomerService
                 Method = HttpMethod.Post,
                 Path = $"{BasePath}/signup",
                 Auth = Defaults.Anonymous(auth),
-                Content = EmporixJsonContent.Create(customer, CustomerJsonContext.Default.Customer),
+                // CustomerSignup, not Customer: the profile type has no email
+                // or password, which the specification requires on this body.
+                Content = EmporixJsonContent.Create(signup, CustomerJsonContext.Default.CustomerSignup),
             },
             CustomerJsonContext.Default.Customer,
             cancellationToken).ConfigureAwait(false);
@@ -220,6 +252,13 @@ public sealed class CustomerService
     /// <param name="customer">The new state.</param>
     /// <param name="auth">The customer's own context. Required.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// The owning site, <see cref="Customer.SiteCode"/>, cannot be changed:
+    /// Emporix answers <c>400</c> for a different value. For a customer with an
+    /// owning site, <see cref="Customer.PreferredSite"/> must equal it too. Both
+    /// are left out of the body while they are <see langword="null"/>, which is
+    /// the safe choice.
+    /// </remarks>
     public async Task<Customer?> UpdateMeAsync(
         Customer customer,
         AuthContext auth,
@@ -245,14 +284,26 @@ public sealed class CustomerService
     /// Starts a password reset by sending the customer an email.
     /// </summary>
     /// <param name="email">The account's email address.</param>
+    /// <param name="site">
+    /// The site the request comes from. Required when the tenant's
+    /// <c>customerAccountScope</c> is <c>SITE</c>, where it selects the account
+    /// of <paramref name="email"/> on that site; optional otherwise. In every
+    /// tenant it picks the site's own reset redirect URL when one is configured.
+    /// </param>
     /// <param name="auth">What to authorise with; anonymous when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="EmporixNotFoundException">
+    /// No account exists for the address — on that site, in <c>SITE</c> scope.
+    /// </exception>
     /// <remarks>
-    /// Emporix answers the same way whether or not the address exists, so this
-    /// cannot be used to probe for accounts.
+    /// The specification declares a <c>404</c> for an unknown address, so the
+    /// answer does reveal whether an account exists. In <c>SITE</c> scope a
+    /// missing <paramref name="site"/> is answered with <c>401</c>, not
+    /// <c>400</c>.
     /// </remarks>
     public Task RequestPasswordResetAsync(
         string email,
+        string? site = null,
         AuthContext auth = default,
         CancellationToken cancellationToken = default)
     {
@@ -265,8 +316,8 @@ public sealed class CustomerService
                 Path = $"{BasePath}/password/reset",
                 Auth = Defaults.Anonymous(auth),
                 Content = EmporixJsonContent.Create(
-                    new PasswordResetRequest { Email = email },
-                    CustomerJsonContext.Default.PasswordResetRequest),
+                    new PasswordResetRequestDto { Email = email, Site = site },
+                    CustomerJsonContext.Default.PasswordResetRequestDto),
             },
             cancellationToken);
     }
@@ -300,11 +351,19 @@ public sealed class CustomerService
     /// <summary>Exchanges a token issued elsewhere for an Emporix session.</summary>
     /// <param name="subjectAccessToken">The token to exchange.</param>
     /// <param name="config">The exchange configuration to apply.</param>
+    /// <param name="siteCode">
+    /// The site of the customer account when the tenant's
+    /// <c>customerAccountScope</c> is <c>SITE</c>. Needed only when the selected
+    /// <c>tokenExchange</c> configuration entry has no <c>site_code</c> of its
+    /// own; when sent, it wins over the entry's. Leave it out in <c>TENANT</c>
+    /// scope, where Emporix answers <c>400</c> to it.
+    /// </param>
     /// <param name="auth">What to authorise with; anonymous when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     public Task<CustomerSession> ExchangeTokenAsync(
         string subjectAccessToken,
         string? config = null,
+        string? siteCode = null,
         AuthContext auth = default,
         CancellationToken cancellationToken = default)
     {
@@ -320,6 +379,7 @@ public sealed class CustomerService
             [
                 new("subjectAccessToken", subjectAccessToken),
                 new("config", config),
+                new("siteCode", siteCode),
             ]);
     }
 
@@ -434,6 +494,11 @@ public sealed class CustomerService
 
     /// <summary>Sends the activation mail again.</summary>
     /// <param name="email">The address the sign-up was made with.</param>
+    /// <param name="siteCode">
+    /// The customer's owning site. Required when the tenant's
+    /// <c>customerAccountScope</c> is <c>SITE</c>; leave it out when it is
+    /// <c>TENANT</c>. Emporix answers <c>400</c> to either mistake.
+    /// </param>
     /// <param name="auth">What to authorise with; anonymous when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <remarks>
@@ -442,6 +507,7 @@ public sealed class CustomerService
     /// </remarks>
     public Task ResendActivationAsync(
         string email,
+        string? siteCode = null,
         AuthContext auth = default,
         CancellationToken cancellationToken = default)
     {
@@ -454,7 +520,7 @@ public sealed class CustomerService
                 Path = $"{BasePath}/signup/optin/refresh_token",
                 Auth = Defaults.Anonymous(auth),
                 Content = EmporixJsonContent.Create(
-                    new CustomerModels.RefreshToken { Email = email },
+                    new CustomerModels.RefreshToken { Email = email, SiteCode = siteCode },
                     CustomerJsonContext.Default.RefreshToken),
             },
             cancellationToken);
@@ -631,13 +697,6 @@ public sealed class CustomerService
             : throw new EmporixConfigurationException(
                 "This call acts on behalf of a signed-in customer and requires that "
                 + "customer's own token.");
-}
-
-/// <summary>The body of a password reset request.</summary>
-internal sealed class PasswordResetRequest
-{
-    [JsonPropertyName("email")]
-    public required string Email { get; init; }
 }
 
 /// <summary>The signed-in customer's addresses.</summary>

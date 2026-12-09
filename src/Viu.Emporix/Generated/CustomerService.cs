@@ -47,6 +47,12 @@ namespace Viu.Emporix.CustomerServiceModels
         [System.Text.Json.Serialization.JsonPropertyName("providerId")]
         public string? ProviderId { get; set; } = default!;
 
+        /// <summary>
+        /// Owning site of the account. Set only for an account created when the tenant's `customerAccountScope` is `SITE`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string? SiteCode { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -301,9 +307,23 @@ namespace Viu.Emporix.CustomerServiceModels
 
         /// <summary>
         /// Customer preferred site.
+        /// <br/>
+        /// <br/>For a customer with an owning site, `preferredSite` always equals `siteCode`. On create, an omitted value is set to the owning site. A different value, or `null` in an update, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("preferredSite")]
-        public string? PreferredSite { get; set; } = "main";
+        public string? PreferredSite { get; set; } = default!;
+
+        /// <summary>
+        /// Owning site of the customer. The field is set only when the customer is created, and it depends on the tenant's `customerAccountScope`:
+        /// <br/>* `SITE` – the field is required and must be an existing site.
+        /// <br/>* `TENANT` – do not send the field. A request with `siteCode` returns `400`.
+        /// <br/>
+        /// <br/>The owning site cannot be changed. An update that sends a different value, or `null` while a site is stored, returns `400`. Sending the stored value is accepted.
+        /// <br/>
+        /// <br/>The field is returned only for a customer with an owning site.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
+        public string? SiteCode { get; set; } = default!;
 
         /// <summary>
         /// User type. Supported values are: `CUSTOMER` and `CONTACT`. If the field is empty then the user is considered as a customer.

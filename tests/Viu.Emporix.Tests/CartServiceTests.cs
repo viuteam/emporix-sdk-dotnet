@@ -126,6 +126,19 @@ public class CartServiceTests
         Assert.Equal("/cart/acme/carts?siteCode=main", Uri(handler));
     }
 
+    [Fact]
+    public async Task The_site_may_be_left_to_emporix()
+    {
+        // Optional since site-scoped customer accounts: Emporix then uses the
+        // customer's owning site, or the tenant's default site.
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, """{"id":"c1"}""");
+        CartService carts = Create(handler);
+
+        await carts.GetCurrentAsync(new CurrentCartQuery { Create = true }, Shopper);
+
+        Assert.Equal("/cart/acme/carts?create=true", Uri(handler));
+    }
+
     // ---------- Items ----------
 
     [Fact]

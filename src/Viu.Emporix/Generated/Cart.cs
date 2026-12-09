@@ -908,6 +908,8 @@ namespace Viu.Emporix.CartModels
         /// Site unique identifier. A site is a specific shop.
         /// <br/>
         /// <br/>If the tenant owns only one shop, the value should be set to `main`.
+        /// <br/>
+        /// <br/>If the customer has an owning site, `siteCode` must be that site or be omitted. An omitted `siteCode` is set to the customer's owning site or, if there is none, to the tenant's default site.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("siteCode")]
         public string? SiteCode { get; set; } = "default";

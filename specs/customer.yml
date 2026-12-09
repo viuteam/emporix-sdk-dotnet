@@ -8,6 +8,12 @@ info:
     email: documentation@emporix.com
   description: |
     Customer Service (customer-managed) allows you to create, manage, and delete customer profiles. It allows you to generate relevant access tokens to log in an anonymous or registered customers on a storefront.
+
+    The tenant configuration key `customerAccountScope` decides how customer accounts are identified. Every tenant has the key, set to `TENANT` unless changed. The key takes one of the following values:
+    * `TENANT` – one email address identifies one customer account in the whole tenant.
+    * `SITE` – one email address can have a separate customer account on each site. Signup, login, password reset, and account activation link resend requests must include the site. Social login and token exchange requests take the site from the `site_code` of the selected configuration entry, or from the `siteCode` query parameter. Each new customer gets an owning site, `siteCode`, which cannot be changed.
+
+    When `customerAccountScope` holds a value other than `TENANT` or `SITE`, the requests listed above return `400`. When the configuration cannot be read, the signup, login, password reset, and account activation link resend requests return `503`. A changed value can take up to one hour to take effect. For more information, see [Customer account scope](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/configuration-service-tutorial#customer-account-scope).
 servers:
   - url: 'https://api.emporix.io'
 tags:
@@ -185,8 +191,18 @@ paths:
           $ref: '#/components/responses/403_forbidden'
         '409':
           $ref: '#/components/responses/409_conflict'
+        '503':
+          $ref: '#/components/responses/503_service_unavailable'
       description: |-
         Creates a new customer account.
+
+        The top-level `siteCode` field depends on the tenant's `customerAccountScope`:
+        * `SITE` – `siteCode` is required and must be an existing site. It becomes the customer's owning site. The same email address can have one account on each site, so the request returns `409` only for an email address that already has an account on that site. A missing or unknown `siteCode` returns `400`. When the site settings cannot be read, the request returns `503`.
+        * `TENANT` – do not send `siteCode`. A request with `siteCode` returns `400`.
+
+        For a customer with an owning site, `customerDetails.preferredSite` defaults to the owning site, and a different value returns `400`.
+
+        When double opt-in is enabled, the activation link for a customer with an owning site uses the `redirectUrl` of the `customerOptIn.{siteCode}` configuration when it exists, and of `customerOptIn` otherwise.
 
         **Note**: The request needs to be authorized with an anonymous access token.
       operationId: POST-customer-create-customer-account
@@ -265,6 +281,16 @@ paths:
                   signup:
                     email: signup-example@customer.com
                     password: password1234
+              Create account on a site (SITE scope):
+                value:
+                  email: example@customer.com
+                  password: password123
+                  siteCode: main
+                  customerDetails:
+                    firstName: John
+                    lastName: Doe
+                    contactEmail: example@customer.com
+                    preferredSite: main
         required: false
         description: ''
       security:
@@ -298,11 +324,17 @@ paths:
           $ref: '#/components/responses/400_bad_request'
         '401':
           $ref: '#/components/responses/401_unauthorized'
+        '503':
+          $ref: '#/components/responses/503_service_unavailable'
       description: |-
-        Logs in a customer and sends an authentication request.  
+        Logs in a customer and sends an authentication request.
         Returns two customer tokens:
           - Customer access token
           - Customer SaaS token
+
+          The `siteCode` field depends on the tenant's `customerAccountScope`:
+          * `SITE` – `siteCode` is required and selects the customer's account on that site. The customer access token carries that site. A missing `siteCode`, or a site where the email address has no account, returns `401`.
+          * `TENANT` – do not send `siteCode`. A request with `siteCode` returns `401`.
 
           **Note**: The request needs to be authorized with an anonymous access token.
       operationId: POST-customer-authenticate-customer
@@ -316,6 +348,11 @@ paths:
                 value:
                   email: customer@customer.com
                   password: password123
+              Request example (SITE scope):
+                value:
+                  email: customer@customer.com
+                  password: password123
+                  siteCode: main
         required: true
       security:
         - AnonymousAccessToken: []
@@ -419,8 +456,8 @@ paths:
     get:
       tags:
         - Authentication and authorization
-      summary: Validate a token
-      description: "Checks whether a token is valid. If the token is invalid, it returns a 401 status code. If the token is valid, it provides the token details."
+      summary: Validating a token
+      description: "Checks whether a token is valid. If the token is invalid, it returns a 401 status code. If the token is valid, it provides the token details, including `siteCode`, the site of the customer's access token."
       operationId: GET-customer-validate-token
       parameters:
         - name: tenant
@@ -456,6 +493,7 @@ paths:
                     sessionId: 415c340b-5996-4112-bb3b-38139a409f93
                     email: customer@example.com
                     legalEntityId: 53ac81fd0cce8b26b36f3492
+                    siteCode: main
         "401":
           description: Unauthorized
       security: 
@@ -470,6 +508,10 @@ paths:
       summary: Exchanging an external access token for an Emporix customer token
       description: |-
         Exchanges an external access token (for example, from an identity provider such as Keycloak) for an Emporix customer access token.
+
+        When the tenant's `customerAccountScope` is `SITE`, the customer account is found or created on the site set in the `site_code` field of the `tokenExchange` configuration entry selected by the `config` parameter. One entry per site is the recommended setup. If you use one entry for several sites, send the site in the `siteCode` query parameter instead. The parameter takes precedence over `site_code`. The customer access token carries that site. When neither the parameter nor the configuration entry provides a site, or the site does not exist, the request returns `400`.
+
+        When the scope is `TENANT`, do not send `siteCode`. A request with the `siteCode` parameter returns `400`. Also leave `site_code` out of the `tokenExchange` configuration entries. `TENANT` scope does not use a site.
 
         **Note**: The request needs to be authorized with an anonymous token.
       operationId: POST-customer-exchange-authtoken
@@ -491,6 +533,14 @@ paths:
           schema:
             type: string
           example: site_PL
+        - name: siteCode
+          in: query
+          description: |
+            Site of the customer account when the tenant's `customerAccountScope` is `SITE`. Required when the selected `tokenExchange` configuration entry has no `site_code`, for example an entry that serves several sites. When sent, it takes precedence over the entry's `site_code`.
+          required: false
+          schema:
+            type: string
+          example: main
         - name: Authorization
           in: header
           description: Anonymous token used to authorize the exchange.
@@ -589,8 +639,19 @@ paths:
           name: code_verifier
           description: Required only if using PKCE (Proof Key for Code Exchange) flow.
           required: false
+        - schema:
+            type: string
+            example: main
+          in: query
+          name: siteCode
+          description: Site of the customer account when the tenant's `customerAccountScope` is `SITE`. Required when the selected `socialLogin` configuration entry has no `site_code`, for example an entry that serves several sites. When sent, it takes precedence over the entry's `site_code`.
+          required: false
       description: |-
         Logs in a customer using an authentication code from Auth0 and retrieves a standard customer token.
+
+        When the tenant's `customerAccountScope` is `SITE`, the customer account is found or created on the site set in the `site_code` field of the `socialLogin` configuration entry selected by the prefix of the OAuth2 `state` parameter in the `{configName}--{randomValue}` format, which the storefront sends when it starts the authentication flow. One entry per site is the recommended setup. If you use one entry for several sites, send the site in the `siteCode` query parameter instead. The parameter takes precedence over `site_code`. The customer access token carries that site. When neither the parameter nor the configuration entry provides a site, or the site does not exist, the request returns `400`.
+
+        When the scope is `TENANT`, do not send `siteCode`. A request with the `siteCode` parameter returns `400`. Also leave `site_code` out of the `socialLogin` configuration entries. `TENANT` scope does not use a site.
       tags:
         - Authentication and authorization
       security:
@@ -608,6 +669,10 @@ paths:
           $ref: '#/components/responses/403_forbidden'
       description: |
         Updates a customer profile.
+
+        The owning site, `siteCode`, cannot be changed. In every tenant, a request that sends a different `siteCode`, or `null` while a site is stored, returns `400`. Sending the stored value is accepted.
+
+        For a customer with an owning site, `preferredSite` always equals `siteCode`. A different `preferredSite` value, or `null`, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
 
         **Note**: The request needs to be authorized with a customer access token.
       operationId: PATCH-customer-update-customer
@@ -691,7 +756,7 @@ paths:
         '403':
           $ref: '#/components/responses/403_forbidden'
       description: |-
-        Retrieves a customer profile.
+        Retrieves a customer profile. The response includes the owning site, `siteCode`, only for a customer that has one.
 
         **Note**: The request needs to be authorized with a customer access token or an anonymous access token. 
       operationId: GET-customer-retrieve-customer-profile
@@ -1073,10 +1138,24 @@ paths:
           $ref: '#/components/responses/401_unauthorized'
         '403':
           $ref: '#/components/responses/403_forbidden'
+        '404':
+          description: No customer account exists for the email address. In `SITE` scope, no account exists for the email address on the site named in `site`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+        '503':
+          $ref: '#/components/responses/503_service_unavailable'
       description: |
         Sends a request to reset a Customer account password. As a result, the customer receives a unique token through email.
 
-        **Note**: The request needs to be authorized with a anonymous access token.
+        The `site` field depends on the tenant's `customerAccountScope`:
+        * `SITE` – `site` is required and selects the account of the email address on that site. A request without `site` returns `401`.
+        * `TENANT` – `site` is optional and does not select the account.
+
+        In every tenant, the reset link in the email uses the redirect URL configured for the site, `customer.passwordreset.redirecturl.{site}`, when it exists, and `customer.passwordreset.redirecturl` otherwise.
+
+        **Note**: The request needs to be authorized with an anonymous access token.
       operationId: POST-customer-request-reset-password
       requestBody:
         content:
@@ -1087,6 +1166,10 @@ paths:
               Request example:
                 value:
                   email: example@customer.com
+              Request example (SITE scope):
+                value:
+                  email: example@customer.com
+                  site: main
         required: false
       security:
         - AnonymousAccessToken: []
@@ -1189,6 +1272,8 @@ paths:
       description: |-
         Creates a customer account using the token obtained through double opt-in.
 
+        When automatic login is enabled, the response contains a customer token. For a customer with an owning site, the customer access token carries the owning site, the same as after a login on that site.
+
         **Note**: The request needs to be authorized with an anonymous access token.
       security:
         - AnonymousAccessToken: []
@@ -1217,6 +1302,8 @@ paths:
           $ref: '#/components/responses/400_bad_request'
         '401':
           $ref: '#/components/responses/401_unauthorized'
+        '503':
+          $ref: '#/components/responses/503_service_unavailable'
       requestBody:
         content:
           application/json:
@@ -1226,9 +1313,17 @@ paths:
               Request example:
                 value:
                   email: example@customer.com
+              Request example (SITE scope):
+                value:
+                  email: example@customer.com
+                  siteCode: main
         required: true
       description: |
         Resends an account activation link to the customer.
+
+        The `siteCode` field depends on the tenant's `customerAccountScope`:
+        * `SITE` – `siteCode` is required and selects the customer on that site. The activation link uses the `redirectUrl` of the `customerOptIn.{siteCode}` configuration when it exists, and of `customerOptIn` otherwise. A request without `siteCode` returns `400`.
+        * `TENANT` – do not send `siteCode`. A request with `siteCode` returns `400`.
 
         **Note**: The request needs to be authorized with an anonymous access token.
       security:
@@ -1252,6 +1347,9 @@ components:
             Customer account unique identifier generated by an external identity provider.
 
             **Note**: This field is only applicable if the user has been registered through social login.
+        siteCode:
+          type: string
+          description: Owning site of the account. Set only for an account created when the tenant's `customerAccountScope` is `SITE`.
     Address:
       type: object
       description: Customer address information.
@@ -1445,8 +1543,13 @@ components:
           description: 'Customer''s preferred currency, compliant with the ISO 4217 standard.'
         preferredSite:
           type: string
-          default: main
-          description: Customer preferred site.
+          description: Customer preferred site. For a customer with an owning site, it always equals `siteCode`.
+        siteCode:
+          type: string
+          description: |-
+            Owning site of the customer, set when the customer is created in a tenant whose `customerAccountScope` is `SITE`. It cannot be changed.
+
+            The field is returned only for a customer with an owning site.
         accounts:
           type: array
           description: List of accounts associated with the customer profile.
@@ -1503,8 +1606,10 @@ components:
           maxLength: 3
         preferredSite:
           type: string
-          default: main
-          description: Customer preferred site.
+          description: |-
+            Customer preferred site.
+
+            For a customer with an owning site, `preferredSite` always equals `siteCode`. On signup, an omitted value is set to the owning site. A different value, or `null` in an update, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
         b2b:
           $ref: '#/components/schemas/B2BCreate'
         metadata:
@@ -1554,12 +1659,25 @@ components:
           description: Customer account password.
         customerDetails:
           $ref: '#/components/schemas/CustomerUpdateDto'
-          description: If customer details are provided, the `contactEmail` value has to be the same as in the `email` property of the contact. 
+          description: |-
+            If customer details are provided, the `contactEmail` value has to be the same as in the `email` property of the contact.
+
+            Do not send `siteCode` in `customerDetails`. In every tenant, a request with this field returns `400`. Use the top-level `siteCode` instead.
         customerAddress:
           $ref: '#/components/schemas/Address'
         signup:
           $ref: '#/components/schemas/PasswordAuthentication'
-          description: Customer email and password used for separate login credentials to the frontend. Use these if you want to log in with a different email than the main contact email.
+          description: |-
+            Customer email and password used for separate login credentials to the frontend. Use these if you want to log in with a different email than the main contact email.
+
+            A `siteCode` in `signup` is ignored. The account is created on the site of the top-level `siteCode`.
+        siteCode:
+          type: string
+          description: |-
+            Owning site of the new customer. The field depends on the tenant's `customerAccountScope`:
+            * `SITE` – the field is required and must be an existing site.
+            * `TENANT` – do not send the field. A request with `siteCode` returns `400`.
+          example: main
       required:
         - email
         - password
@@ -1670,6 +1788,9 @@ components:
             contactEmail:
               type: string
               description: Contact email address. Cannot be unset once a value is present.
+            siteCode:
+              type: string
+              description: Owning site of the customer. It cannot be changed. You can send the stored value, but a different value, or `null` while a site is stored, returns `400`.
     BasicMetadataDto:
       title: DefaultDtoMetadata
       type: object
@@ -1745,6 +1866,13 @@ components:
           minLength: 6
           type: string
           description: Customer account password.
+        siteCode:
+          type: string
+          description: |-
+            Owning site of the account to log in to. Required when the tenant's `customerAccountScope` is `SITE`. Do not send it when the scope is `TENANT`.
+
+            In the `signup` object of a signup request, this field is ignored.
+          example: main
       required:
         - email
         - password
@@ -1768,7 +1896,11 @@ components:
           description: Customer email address.
         site:
           type: string
-          description: Site from which password reset request was sent
+          description: |-
+            Site from which the password reset request was sent. The reset link in the email uses the redirect URL configured for this site when it exists.
+
+            When the tenant's `customerAccountScope` is `SITE`, the field is required and selects the account of the email address on that site.
+          example: main
       required:
         - email
     PasswordUpdate:
@@ -1789,6 +1921,10 @@ components:
         email:
           type: string
           description: Customer email address.
+        siteCode:
+          type: string
+          description: Owning site of the customer. Required when the tenant's `customerAccountScope` is `SITE`. Do not send it when the scope is `TENANT`.
+          example: main
       required:
         - email
     ResourceLocation:
@@ -1832,6 +1968,9 @@ components:
         legalEntityId:
           type: string
           description: Legal Entity ID.
+        siteCode:
+          type: string
+          description: Site of the customer's access token. For a customer with an owning site, it is the owning site. For a token without a site, it is an empty string.
   responses:
     409_conflict:
       description: ''
@@ -1909,6 +2048,12 @@ components:
               type: resource_not_found
               status: 404
               message: 'Address {addressId} of customer {customerNumber} not found.'
+    503_service_unavailable:
+      description: The tenant configuration `customerAccountScope` or the site settings cannot be read. Retry the request later.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
   parameters:
     tenant:
       name: tenant
