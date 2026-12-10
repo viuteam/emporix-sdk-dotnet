@@ -39,6 +39,16 @@ internal sealed class SearchQueryBody
 /// ambiguous.
 /// </para>
 /// </para>
+/// <para>
+/// <b>Every service context registers <see cref="System.Text.Json.JsonElement"/>
+/// and <see cref="System.Text.Json.Nodes.JsonObject"/></b>, whether its models
+/// need them today or not. NSwag types a free-form member such as <c>mixins</c>
+/// as <c>object</c>, so the serializer looks up the value's runtime type here,
+/// and a context without it throws <c>NotSupportedException</c> before the
+/// request leaves. Up to 0.26.0 most contexts lacked it, and
+/// <c>MixinWriter.Values</c> could be read back but never sent.
+/// <c>MixinWriteTests</c> walks every context for it.
+/// </para>
 /// </remarks>
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
@@ -98,6 +108,8 @@ internal sealed class SearchQueryBody
 [JsonSerializable(typeof(List<Viu.Emporix.ProductModels.ProductTemplateResponse>))]
 [JsonSerializable(typeof(Viu.Emporix.ProductModels.ProductTemplateCreation))]
 [JsonSerializable(typeof(Viu.Emporix.ProductModels.ProductTemplateUpdate))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class ProductJsonContext : JsonSerializerContext;
 
 /// <summary>The identifier Emporix returns when a cart is created.</summary>
@@ -137,6 +149,8 @@ public sealed class CartCreated
 [JsonSerializable(typeof(Viu.Emporix.CartModels.ExecuteResponse))]
 [JsonSerializable(typeof(Viu.Emporix.CartModels.CreatedCartItem))]
 [JsonSerializable(typeof(Viu.Emporix.CartModels.AppliedDiscount))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class CartJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the category service. See <see cref="ProductJsonContext"/>.</summary>
@@ -164,6 +178,8 @@ internal sealed partial class CartJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(List<Viu.Emporix.CategoryModels.CategoryBulkPatch>))]
 [JsonSerializable(typeof(Viu.Emporix.CategoryModels.CategoryBulkItemList))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class CategoryJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the brand service. See <see cref="ProductJsonContext"/>.</summary>
@@ -174,6 +190,8 @@ internal sealed partial class CategoryJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(List<Viu.Emporix.BrandServiceModels.BrandResponse>))]
 [JsonSerializable(typeof(Viu.Emporix.BrandServiceModels.Brand))]
 [JsonSerializable(typeof(Viu.Emporix.BrandServiceModels.UpdateBrand))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class BrandJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the label service. See <see cref="ProductJsonContext"/>.</summary>
@@ -184,6 +202,8 @@ internal sealed partial class BrandJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(List<Viu.Emporix.LabelServiceModels.Label>))]
 [JsonSerializable(typeof(Viu.Emporix.LabelServiceModels.LabelCreation))]
 [JsonSerializable(typeof(Viu.Emporix.LabelServiceModels.LabelUpdate))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class LabelJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the catalog service. See <see cref="ProductJsonContext"/>.</summary>
@@ -196,6 +216,8 @@ internal sealed partial class LabelJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.CatalogModels.CreateCatalogResponse))]
 [JsonSerializable(typeof(Viu.Emporix.CatalogModels.UpdateCatalog))]
 [JsonSerializable(typeof(Viu.Emporix.CatalogModels.UpdateCatalogProperties))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class CatalogJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the customer service. See <see cref="ProductJsonContext"/>.</summary>
@@ -218,6 +240,8 @@ internal sealed partial class CatalogJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.CustomerModels.RefreshToken))]
 [JsonSerializable(typeof(Viu.Emporix.CustomerModels.ChangeEmailRequestDto))]
 [JsonSerializable(typeof(Viu.Emporix.CustomerModels.UpdateEmail))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class CustomerJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the price service. See <see cref="ProductJsonContext"/>.</summary>
@@ -250,6 +274,8 @@ internal sealed partial class CustomerJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.PriceModels.PriceListPriceCreation))]
 [JsonSerializable(typeof(List<Viu.Emporix.PriceModels.PriceListPriceCreation>))]
 [JsonSerializable(typeof(Viu.Emporix.PriceModels.PriceListPriceUpdate))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class PriceJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the availability service. See <see cref="ProductJsonContext"/>.</summary>
@@ -266,6 +292,8 @@ internal sealed partial class PriceJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(List<Viu.Emporix.AvailabilityModels.BulkResponse>))]
 [JsonSerializable(typeof(List<Viu.Emporix.AvailabilityChange>))]
 [JsonSerializable(typeof(List<Viu.Emporix.AvailabilityBulkPatch>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class AvailabilityJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the checkout service. See <see cref="ProductJsonContext"/>.</summary>
@@ -275,6 +303,8 @@ internal sealed partial class AvailabilityJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.CheckoutModels.RequestCheckout))]
 [JsonSerializable(typeof(Viu.Emporix.CheckoutModels.ResponseCheckout))]
 [JsonSerializable(typeof(Viu.Emporix.CheckoutModels.RequestFromQuoteCheckout))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class CheckoutJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the order service. See <see cref="ProductJsonContext"/>.</summary>
@@ -297,6 +327,8 @@ internal sealed partial class CheckoutJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.OrderV2Models.OrderSplitRequest))]
 [JsonSerializable(typeof(Viu.Emporix.OrderV2Models.OrderSplitResponse))]
 [JsonSerializable(typeof(Viu.Emporix.OrderV2Models.ResourceLocation))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class OrderJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the media service. See <see cref="ProductJsonContext"/>.</summary>
@@ -320,6 +352,8 @@ internal sealed partial class OrderJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(List<Viu.Emporix.MediaModels.AssetCreateLink>))]
 [JsonSerializable(typeof(Viu.Emporix.MediaModels.AssetBulkItemList))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class MediaJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the tax service. See <see cref="ProductJsonContext"/>.</summary>
@@ -333,6 +367,8 @@ internal sealed partial class MediaJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.TaxServiceModels.TaxUpdate))]
 [JsonSerializable(typeof(Viu.Emporix.TaxServiceModels.TaxCalculationRequest))]
 [JsonSerializable(typeof(Viu.Emporix.TaxServiceModels.TaxCalculationResponse))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class TaxJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the returns service. See <see cref="ProductJsonContext"/>.</summary>
@@ -345,6 +381,8 @@ internal sealed partial class TaxJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.ReturnsModels.UpdateEmployeeReturn))]
 [JsonSerializable(typeof(Viu.Emporix.ReturnsModels.ReturnId))]
 [JsonSerializable(typeof(List<Viu.Emporix.ReturnsModels.PatchOperation>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class ReturnJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the invoice service. See <see cref="ProductJsonContext"/>.</summary>
@@ -354,6 +392,8 @@ internal sealed partial class ReturnJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.InvoiceModels.JobRequest))]
 [JsonSerializable(typeof(Viu.Emporix.InvoiceModels.JobCreationResponse))]
 [JsonSerializable(typeof(Viu.Emporix.InvoiceModels.JobStatusResponse))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class InvoiceJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the coupon service. See <see cref="ProductJsonContext"/>.</summary>
@@ -370,6 +410,8 @@ internal sealed partial class InvoiceJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.CouponModels.RedemptionCreation))]
 [JsonSerializable(typeof(Viu.Emporix.CouponModels.ReferralCoupon))]
 [JsonSerializable(typeof(Viu.Emporix.CouponModels.ResourceLocation))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class CouponJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the fee service. See <see cref="ProductJsonContext"/>.</summary>
@@ -386,6 +428,8 @@ internal sealed partial class CouponJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.FeeModels.ItemYRNs))]
 [JsonSerializable(typeof(Viu.Emporix.FeeModels.SearchItemFee))]
 [JsonSerializable(typeof(Viu.Emporix.FeeModels.SearchItemsFee))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class FeeJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the payment service. See <see cref="ProductJsonContext"/>.</summary>
@@ -408,6 +452,8 @@ internal sealed partial class FeeJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.PaymentModels.CommonPaymentResponse))]
 [JsonSerializable(typeof(Viu.Emporix.PaymentModels.PaymentTransactionResponse))]
 [JsonSerializable(typeof(List<Viu.Emporix.PaymentModels.PaymentTransactionResponse>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class PaymentJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the shipping service. See <see cref="ProductJsonContext"/>.</summary>
@@ -443,6 +489,8 @@ internal sealed partial class PaymentJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.ShippingModels.UpdateDeliveryTime))]
 [JsonSerializable(typeof(Viu.Emporix.ShippingModels.SlotCreation))]
 [JsonSerializable(typeof(List<Viu.Emporix.ShippingModels.SlotCreation>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class ShippingJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for customer management. See <see cref="ProductJsonContext"/>.</summary>
@@ -463,6 +511,8 @@ internal sealed partial class ShippingJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.CustomerManagementModels.LocationUpdate))]
 [JsonSerializable(typeof(Viu.Emporix.CustomerManagementModels.ResourceId))]
 [JsonSerializable(typeof(Viu.Emporix.CustomerManagementModels.QParam))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class LegalEntityJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the quote service. See <see cref="ProductJsonContext"/>.</summary>
@@ -486,6 +536,8 @@ internal sealed partial class LegalEntityJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.QuoteModels.QuoteReasonCreateRequest))]
 [JsonSerializable(typeof(Viu.Emporix.QuoteModels.QuoteReasonUpdateRequest))]
 [JsonSerializable(typeof(Viu.Emporix.QuoteModels.QuoteReasonIdResponse))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class QuoteJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the approval service. See <see cref="ProductJsonContext"/>.</summary>
@@ -503,6 +555,8 @@ internal sealed partial class QuoteJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.ApprovalServiceModels.User))]
 [JsonSerializable(typeof(List<Viu.Emporix.ApprovalServiceModels.User>))]
 [JsonSerializable(typeof(Viu.Emporix.ApprovalServiceModels.CreatedResource))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class ApprovalJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the segment service. See <see cref="ProductJsonContext"/>.</summary>
@@ -531,6 +585,8 @@ internal sealed partial class ApprovalJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(List<Viu.Emporix.CustomerSegmentModels.BulkAssignmentResponse>))]
 [JsonSerializable(typeof(List<Viu.Emporix.CustomerSegmentModels.PatchOperation>))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class SegmentJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for customer administration. See <see cref="ProductJsonContext"/>.</summary>
@@ -551,6 +607,8 @@ internal sealed partial class SegmentJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.CustomerServiceModels.Body))]
 [JsonSerializable(typeof(Viu.Emporix.CustomerServiceModels.PasswordMigrationRetentionConfigRequest))]
 [JsonSerializable(typeof(Viu.Emporix.CustomerServiceModels.PasswordMigrationRetentionConfigResponse))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class CustomerAdminJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the site service. See <see cref="ProductJsonContext"/>.</summary>
@@ -562,6 +620,7 @@ internal sealed partial class CustomerAdminJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(List<string>))]
 [JsonSerializable(typeof(Viu.Emporix.SiteSettingsServiceModels.ResourceLocation))]
 [JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class SiteJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the vendor service. See <see cref="ProductJsonContext"/>.</summary>
@@ -578,6 +637,8 @@ internal sealed partial class SiteJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.VendorServiceModels.LocationUpdate))]
 [JsonSerializable(typeof(Viu.Emporix.VendorServiceModels.ResourceId))]
 [JsonSerializable(typeof(Viu.Emporix.VendorServiceModels.QParam))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class VendorJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the currency service. See <see cref="ProductJsonContext"/>.</summary>
@@ -594,6 +655,8 @@ internal sealed partial class VendorJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.CurrencyServiceModels.ExchangeRateCreationRequest))]
 [JsonSerializable(typeof(Viu.Emporix.CurrencyServiceModels.ExchangeRateUpdateRequest))]
 [JsonSerializable(typeof(Viu.Emporix.CurrencyServiceModels.ExchangeRateResponse))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class CurrencyJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the country service. See <see cref="ProductJsonContext"/>.</summary>
@@ -605,6 +668,8 @@ internal sealed partial class CurrencyJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.CountryServiceModels.CountryUpdate))]
 [JsonSerializable(typeof(Viu.Emporix.CountryServiceModels.Region))]
 [JsonSerializable(typeof(List<Viu.Emporix.CountryServiceModels.Region>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class CountryJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the IAM service. See <see cref="ProductJsonContext"/>.</summary>
@@ -637,6 +702,8 @@ internal sealed partial class CountryJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.IamModels.CustomScopeUpsertRequest))]
 [JsonSerializable(typeof(Viu.Emporix.IamModels.CustomScopeIdResponse))]
 [JsonSerializable(typeof(List<Viu.Emporix.IamModels.TemplateQueryDocument>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class IamJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for tenant configuration. See <see cref="ProductJsonContext"/>.</summary>
@@ -646,6 +713,8 @@ internal sealed partial class IamJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.ConfigurationModels.BaseConfiguration))]
 [JsonSerializable(typeof(List<Viu.Emporix.ConfigurationModels.BaseConfiguration>))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class ConfigurationJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the session context. See <see cref="ProductJsonContext"/>.</summary>
@@ -656,6 +725,8 @@ internal sealed partial class ConfigurationJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.SessionContextModels.SessionContext_PUT))]
 [JsonSerializable(typeof(Viu.Emporix.SessionContextModels.SessionContext_PATCH))]
 [JsonSerializable(typeof(Viu.Emporix.SessionContextModels.ContextAttribute))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class SessionContextJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the webhook service. See <see cref="ProductJsonContext"/>.</summary>
@@ -675,6 +746,7 @@ internal sealed partial class SessionContextJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.WebhookModels.Job))]
 [JsonSerializable(typeof(List<Viu.Emporix.WebhookModels.Job>))]
 [JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class WebhookJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the unit service. See <see cref="ProductJsonContext"/>.</summary>
@@ -690,6 +762,7 @@ internal sealed partial class WebhookJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.UnitHandlingServiceModels.ConversionPayload))]
 [JsonSerializable(typeof(Viu.Emporix.UnitHandlingServiceModels.ConversionResponse))]
 [JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class UnitJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for sequential identifiers. See <see cref="ProductJsonContext"/>.</summary>
@@ -703,6 +776,8 @@ internal sealed partial class UnitJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.SequentialIdModels.NextIdResponse))]
 [JsonSerializable(typeof(Viu.Emporix.SequentialIdModels.SchemaBatchNextIdRequest))]
 [JsonSerializable(typeof(Viu.Emporix.SequentialIdModels.SchemaBatchNextIdResponse))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class SequentialIdJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the schema service. See <see cref="ProductJsonContext"/>.</summary>
@@ -728,6 +803,7 @@ internal sealed partial class SequentialIdJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.SchemaModels.ExportImportResponse))]
 [JsonSerializable(typeof(Viu.Emporix.SchemaModels.IdResponse))]
 [JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class SchemaJsonContext : JsonSerializerContext;
 
 
@@ -760,6 +836,8 @@ internal sealed partial class SchemaJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.ImportServiceModels.FileUploadLimits))]
 [JsonSerializable(typeof(List<string>))]
 [JsonSerializable(typeof(List<Guid>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class ImportJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the indexing service. See <see cref="ProductJsonContext"/>.</summary>
@@ -774,6 +852,8 @@ internal sealed partial class ImportJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.IndexingServiceModels.ReindexRequest))]
 [JsonSerializable(typeof(Viu.Emporix.IndexingServiceModels.ReindexJob))]
 [JsonSerializable(typeof(List<Viu.Emporix.IndexingServiceModels.ReindexJob>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class IndexingJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the search service. See <see cref="ProductJsonContext"/>.</summary>
@@ -816,6 +896,7 @@ internal sealed partial class IndexingJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(decimal[]))]
 [JsonSerializable(typeof(DateTimeOffset[]))]
 [JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class SearchJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the shopping-list service. See <see cref="ProductJsonContext"/>.</summary>
@@ -828,6 +909,8 @@ internal sealed partial class SearchJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.ShoppingListModels.GetShoppingList))]
 [JsonSerializable(typeof(Viu.Emporix.ShoppingListModels.GetShoppingLists))]
 [JsonSerializable(typeof(Viu.Emporix.ShoppingListModels.Response))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class ShoppingListJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the reward-points service. See <see cref="ProductJsonContext"/>.</summary>
@@ -844,6 +927,8 @@ internal sealed partial class ShoppingListJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.RewardPointsModels.RedeemOptionIn))]
 [JsonSerializable(typeof(Viu.Emporix.RewardPointsModels.RedeemCouponOut))]
 [JsonSerializable(typeof(int))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class RewardPointsJsonContext : JsonSerializerContext;
 
 /// <summary>
@@ -914,6 +999,7 @@ internal sealed class AiIdResponse
 [JsonSerializable(typeof(Viu.Emporix.AiServiceModels.DataWithChecksum))]
 [JsonSerializable(typeof(Viu.Emporix.AiServiceModels.ImportResponse))]
 [JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class AiJsonContext : JsonSerializerContext;
 
 /// <summary>Serialization for the RAG indexer. See <see cref="ProductJsonContext"/>.</summary>
@@ -923,6 +1009,8 @@ internal sealed partial class AiJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.AiRagIndexerModels.MetadataFilter))]
 [JsonSerializable(typeof(List<Viu.Emporix.AiRagIndexerModels.MetadataFilter>))]
 [JsonSerializable(typeof(List<string>))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class RagIndexerJsonContext : JsonSerializerContext;
 
 /// <summary>
@@ -944,6 +1032,8 @@ internal sealed partial class CloudFunctionJsonContext : JsonSerializerContext;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(Viu.Emporix.AuditLogsChangelogModels.ChangelogHistoryResponse))]
+[JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class AuditLogJsonContext : JsonSerializerContext;
 
 /// <summary>

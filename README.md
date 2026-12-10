@@ -253,6 +253,17 @@ string q = MixinQuery.For(Mixins.DeliveryOptions)
 await client.Products.SearchAsync(q);
 ```
 
+`Mixins` is typed `object` on the generated models, so the serializer looks up
+the value's runtime type. Assign the `JsonElement` from `MixinWriter.Values` or
+from another entity's `Mixins`, or a `JsonObject`. A class of your own or a
+dictionary throws `NotSupportedException` before the request is sent.
+
+Under the tenant setting `languageSchemaVersion` v1, which is the default, a
+localized text attribute can be stored as a list of `language` and `value`
+pairs. That list passes through `Mixins` unchanged in both directions, but the
+types `emporix-mixins` generates expect the v2 language map, so
+`MixinReader.Read` cannot read it into them.
+
 The condition decides which operators an attribute accepts, so
 `Condition.AtLeast` on a text attribute is a compile error rather than a query
 the backend rejects. `Or` needs `compoundLogicalQuery`, which only some services
