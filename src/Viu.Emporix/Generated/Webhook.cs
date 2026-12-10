@@ -57,6 +57,24 @@ namespace Viu.Emporix.WebhookModels
 
     }
 
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class WebhookConfig : AbstractWebhookConfig
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public string? Code { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public System.Text.Json.JsonElement? Configuration { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("suspendedAt")]
+        public System.DateTimeOffset? SuspendedAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("deliveryStatus")]
+        public DeliveryStatus? DeliveryStatus { get; set; } = default!;
+
+    }
+
     /// <summary>
     /// SVIX config
     /// </summary>
@@ -210,24 +228,6 @@ namespace Viu.Emporix.WebhookModels
 
         [System.Text.Json.Serialization.JsonPropertyName("eventsConfiguration")]
         public EventsConfiguration? EventsConfiguration { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    /// <summary>
-    /// SVIX_SHARED config
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Configuration
-    {
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -639,21 +639,150 @@ namespace Viu.Emporix.WebhookModels
 
     }
 
+    /// <summary>
+    /// Configuration for the chosen `provider`:
+    /// <br/>
+    /// <br/>* `SVIX_SHARED` – empty object
+    /// <br/>* `SVIX` – Svix configuration
+    /// <br/>* `HTTP` – HTTP configuration
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class WebhookConfigUpdate : AbstractWebhookConfig
+    public partial class WebhookProviderConfiguration
     {
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// Webhook configuration. The value of `provider` determines the type of `configuration`.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class WebhookConfigUpdate
+    {
+
+        /// <summary>
+        /// Indicates whether a given configuration is active. Only one configuration can be active at a time.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("active")]
+        public bool? Active { get; set; } = default!;
+
+        /// <summary>
+        /// Indicates which provider should be used. Determines the type of `configuration`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("provider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Provider>))]
+        public Provider Provider { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("configuration")]
         public System.Text.Json.JsonElement? Configuration { get; set; } = default!;
 
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class WebhookConfigCreation : WebhookConfigUpdate
+    public partial class SvixSharedWebhookConfigUpdate : WebhookConfigUpdate
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public object? Configuration { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SvixWebhookConfigUpdate : WebhookConfigUpdate
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public SvixConfig? Configuration { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class HttpWebhookConfigUpdate : WebhookConfigUpdate
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public HttpConfig? Configuration { get; set; } = default!;
+
+    }
+
+    /// <summary>
+    /// Webhook configuration to create. The value of `provider` determines the type of `configuration`.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class WebhookConfigCreation
+    {
+
+        /// <summary>
+        /// Indicates whether a given configuration is active. Only one configuration can be active at a time.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("active")]
+        public bool? Active { get; set; } = default!;
+
+        /// <summary>
+        /// Indicates which provider should be used. Determines the type of `configuration`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("provider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Provider>))]
+        public Provider Provider { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         public string Code { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public System.Text.Json.JsonElement? Configuration { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SvixSharedWebhookConfigCreation : WebhookConfigCreation
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public object? Configuration { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SvixWebhookConfigCreation : WebhookConfigCreation
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public SvixConfig? Configuration { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class HttpWebhookConfigCreation : WebhookConfigCreation
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
+        public HttpConfig? Configuration { get; set; } = default!;
 
     }
 
@@ -1046,42 +1175,6 @@ namespace Viu.Emporix.WebhookModels
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
             set { _additionalProperties = value; }
         }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class WebhookConfigListItem : AbstractWebhookConfig
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("code")]
-        public string? Code { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
-        public System.Text.Json.JsonElement? Configuration { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("suspendedAt")]
-        public System.DateTimeOffset? SuspendedAt { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("deliveryStatus")]
-        public DeliveryStatus? DeliveryStatus { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class WebhookConfig : AbstractWebhookConfig
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("code")]
-        public string? Code { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("configuration")]
-        public System.Text.Json.JsonElement? Configuration { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("suspendedAt")]
-        public System.DateTimeOffset? SuspendedAt { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("deliveryStatus")]
-        public DeliveryStatus? DeliveryStatus { get; set; } = default!;
 
     }
 

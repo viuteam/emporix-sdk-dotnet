@@ -377,6 +377,15 @@ components:
       description: A key-value map, where key is a mixin name and value is a link to the mixin schema. Must be provided together with the corresponding mixin values in the `mixins` object.
       additionalProperties:
         type: string
+    errorDetail:
+      type: object
+      properties:
+        message:
+          type: string
+        messageTemplate:
+          type: string
+        path:
+          type: string
   responses:
     bad_request_400:
       description: Request was syntactically incorrect. Details of the error are included in the response payload.
@@ -385,15 +394,7 @@ components:
           schema:
             type: array
             items:
-              type: object
-              title: errorDetail
-              properties:
-                message:
-                  type: string
-                messageTemplate:
-                  type: string
-                path:
-                  type: string
+              $ref: '#/components/schemas/errorDetail'
             example:
               - message: may not be null
                 path: LabelsResource.post.arg1.name

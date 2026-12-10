@@ -318,27 +318,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                title: fileUploadLimits
-                properties:
-                  maxUploadBytes:
-                    type: integer
-                    format: int64
-                    description: The largest file accepted, in bytes.
-                    example: 9437184
-                  gatewayLimited:
-                    type: boolean
-                    description: >-
-                      Whether `maxUploadBytes` is set by the API gateway in front of the service rather than by
-                      the service itself. A larger file is then refused by the gateway, with the gateway's own
-                      `413` error body, before it reaches the service. Use the connection's file URL for it.
-                    example: true
-                  uploadSupported:
-                    type: boolean
-                    description: >-
-                      False when the environment has nowhere to store an uploaded file. A file URL on the
-                      connection does not help: a fetched file is stored in the same place.
-                    example: true
+                $ref: '#/components/schemas/FileUploadLimits'
               examples:
                 File upload limits response:
                   $ref: '#/components/examples/FileUploadLimits_Example'
@@ -665,23 +645,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                title: streamOrder
-                properties:
-                  order:
-                    type: array
-                    items:
-                      type: string
-                    description: Stream names in the order they run.
-                  prereqs:
-                    type: object
-                    additionalProperties:
-                      type: array
-                      items:
-                        type: string
-                    description: >-
-                      For each stream name, the streams that must run before it. A stream with no
-                      dependencies has an empty list.
+                $ref: '#/components/schemas/StreamOrder'
               examples:
                 Stream order:
                   value:
@@ -3490,6 +3454,44 @@ components:
           description: >-
             Child records that were not imported because their parent could not be found.
           example: 25370
+    StreamOrder:
+      type: object
+      properties:
+        order:
+          type: array
+          items:
+            type: string
+          description: Stream names in the order they run.
+        prereqs:
+          type: object
+          additionalProperties:
+            type: array
+            items:
+              type: string
+          description: >-
+            For each stream name, the streams that must run before it. A stream with no
+            dependencies has an empty list.
+    FileUploadLimits:
+      type: object
+      properties:
+        maxUploadBytes:
+          type: integer
+          format: int64
+          description: The largest file accepted, in bytes.
+          example: 9437184
+        gatewayLimited:
+          type: boolean
+          description: >-
+            Whether `maxUploadBytes` is set by the API gateway in front of the service rather than by
+            the service itself. A larger file is then refused by the gateway, with the gateway's own
+            `413` error body, before it reaches the service. Use the connection's file URL for it.
+          example: true
+        uploadSupported:
+          type: boolean
+          description: >-
+            False when the environment has nowhere to store an uploaded file. A file URL on the
+            connection does not help: a fetched file is stored in the same place.
+          example: true
   responses:
     Unauthorized_401:
       description: Given request is unauthorized - the authorization token is invalid or has expired. Details will be provided in the response payload.

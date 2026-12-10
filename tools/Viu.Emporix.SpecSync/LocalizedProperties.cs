@@ -70,6 +70,7 @@ internal static partial class LocalizedProperties
         // the tax service does. Bailing out here is what let taxClass.name ship
         // typed as a map.
         HashSet<string> localizing = FindLocalizingSchemas(lines);
+        HashSet<string> namedUnions = unions ? FindNamedObjectUnions(lines) : [];
 
         List<string> properties = [];
 
@@ -130,7 +131,10 @@ internal static partial class LocalizedProperties
                 {
                     properties.Add(Join(path));
                 }
-                else if (unions && (IsObjectUnion(lines, i) || IsArrayUnion(lines, i)))
+                else if (unions
+                    && (IsObjectUnion(lines, i)
+                        || IsArrayUnion(lines, i)
+                        || IsReferenceToNamedUnion(lines, i, namedUnions)))
                 {
                     properties.Add(Join(path));
                 }
@@ -367,6 +371,132 @@ internal static partial class LocalizedProperties
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// Decides whether the property at <paramref name="start"/> points at a
+    /// named schema that is a union of object types.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// The same union as <see cref="IsObjectUnion"/>, moved out of the property
+    /// into a schema of its own. NSwag does not resolve that form to a branch:
+    /// it emits a class with nothing but <c>AdditionalProperties</c>, which reads
+    /// every field into an untyped dictionary and can write a branch only as a
+    /// dictionary of <c>object</c> values a source-generated context cannot
+    /// serialise.
+    /// </para>
+    /// <para>
+    /// Found on 2026-12-09, when the webhook service moved the provider-specific
+    /// <c>configuration</c> of a webhook write into
+    /// <c>WebhookProviderConfiguration</c>, an <c>anyOf</c> of the empty, Svix
+    /// and HTTP configurations. Before that the same property was
+    /// <c>JsonElement</c>, and that is what it stays.
+    /// </para>
+    /// </remarks>
+    private static bool IsReferenceToNamedUnion(string[] lines, int start, HashSet<string> namedUnions)
+    {
+        if (namedUnions.Count == 0)
+        {
+            return false;
+        }
+
+        int indent = Indent(lines[start]);
+
+        for (int i = start + 1; i < lines.Length; i++)
+        {
+            string line = lines[i].TrimEnd('\r');
+
+            if (line.Length == 0)
+            {
+                continue;
+            }
+
+            int depth = Indent(line);
+
+            if (depth <= indent)
+            {
+                return false;
+            }
+
+            // Only the property's own reference, or the single member of an
+            // allOf that wraps one to attach a description.
+            string trimmed = line.TrimStart();
+            bool own = depth == indent + 2 || (depth == indent + 4 && trimmed.StartsWith("- ", StringComparison.Ordinal));
+
+            Match reference = SchemaReference().Match(line);
+            if (own && reference.Success)
+            {
+                return namedUnions.Contains(reference.Groups[1].Value);
+            }
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Collects the schemas that are nothing but a <c>oneOf</c> or an
+    /// <c>anyOf</c> of two or more named schemas.
+    /// </summary>
+    /// <remarks>
+    /// A schema with properties of its own beside the union is left out: NSwag
+    /// generates those properties, and retyping the whole thing would lose them.
+    /// </remarks>
+    private static HashSet<string> FindNamedObjectUnions(string[] lines)
+    {
+        HashSet<string> found = [];
+
+        for (int i = 0; i < lines.Length; i++)
+        {
+            Match schemaName = SchemaName().Match(lines[i].TrimEnd('\r'));
+
+            if (!schemaName.Success)
+            {
+                continue;
+            }
+
+            bool union = false;
+            bool inUnion = false;
+            bool properties = false;
+            int refs = 0;
+
+            for (int j = i + 1; j < lines.Length; j++)
+            {
+                string line = lines[j].TrimEnd('\r');
+
+                if (line.Length == 0)
+                {
+                    continue;
+                }
+
+                int depth = Indent(line);
+
+                if (depth <= 4)
+                {
+                    break;
+                }
+
+                string trimmed = line.TrimStart();
+
+                if (depth == 6)
+                {
+                    inUnion = trimmed is "oneOf:" or "anyOf:";
+                    union |= inUnion;
+                    properties |= trimmed == "properties:";
+                }
+                else if (depth == 8 && inUnion && SchemaReference().IsMatch(line))
+                {
+                    refs++;
+                }
+            }
+
+            if (union && !properties && refs >= 2)
+            {
+                found.Add(schemaName.Groups[1].Value);
+            }
+        }
+
+        return found;
     }
 
     private static int Indent(string line)

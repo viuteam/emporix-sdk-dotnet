@@ -46,7 +46,7 @@ public sealed class WebhookService
     /// <summary>Lists the webhook configurations.</summary>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    public async Task<IReadOnlyList<WebhookModels.WebhookConfigListItem>> ListAsync(
+    public async Task<IReadOnlyList<WebhookModels.WebhookConfig>> ListAsync(
         AuthContext auth = default,
         CancellationToken cancellationToken = default)
         => await _http.SendAsync(
@@ -56,7 +56,7 @@ public sealed class WebhookService
                 Path = BasePath,
                 Auth = Defaults.Service(auth),
             },
-            WebhookJsonContext.Default.ListWebhookConfigListItem,
+            WebhookJsonContext.Default.ListWebhookConfig,
             cancellationToken).ConfigureAwait(false) ?? [];
 
     /// <summary>Fetches a webhook configuration.</summary>

@@ -2243,6 +2243,66 @@ namespace Viu.Emporix.ImportServiceModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class StreamOrder
+    {
+
+        /// <summary>
+        /// Stream names in the order they run.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("order")]
+        public System.Collections.Generic.ICollection<string>? Order { get; set; } = default!;
+
+        /// <summary>
+        /// For each stream name, the streams that must run before it. A stream with no dependencies has an empty list.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("prereqs")]
+        public System.Collections.Generic.IDictionary<string, System.Collections.Generic.ICollection<string>>? Prereqs { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FileUploadLimits
+    {
+
+        /// <summary>
+        /// The largest file accepted, in bytes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("maxUploadBytes")]
+        public long? MaxUploadBytes { get; set; } = default!;
+
+        /// <summary>
+        /// Whether `maxUploadBytes` is set by the API gateway in front of the service rather than by the service itself. A larger file is then refused by the gateway, with the gateway's own `413` error body, before it reaches the service. Use the connection's file URL for it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("gatewayLimited")]
+        public bool? GatewayLimited { get; set; } = default!;
+
+        /// <summary>
+        /// False when the environment has nowhere to store an uploaded file. A file URL on the connection does not help: a fetched file is stored in the same place.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("uploadSupported")]
+        public bool? UploadSupported { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Body
     {
 
@@ -2415,66 +2475,6 @@ namespace Viu.Emporix.ImportServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("path")]
         public string? Path { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class FileUploadLimits
-    {
-
-        /// <summary>
-        /// The largest file accepted, in bytes.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("maxUploadBytes")]
-        public long? MaxUploadBytes { get; set; } = default!;
-
-        /// <summary>
-        /// Whether `maxUploadBytes` is set by the API gateway in front of the service rather than by the service itself. A larger file is then refused by the gateway, with the gateway's own `413` error body, before it reaches the service. Use the connection's file URL for it.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("gatewayLimited")]
-        public bool? GatewayLimited { get; set; } = default!;
-
-        /// <summary>
-        /// False when the environment has nowhere to store an uploaded file. A file URL on the connection does not help: a fetched file is stored in the same place.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("uploadSupported")]
-        public bool? UploadSupported { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class StreamOrder
-    {
-
-        /// <summary>
-        /// Stream names in the order they run.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("order")]
-        public System.Collections.Generic.ICollection<string>? Order { get; set; } = default!;
-
-        /// <summary>
-        /// For each stream name, the streams that must run before it. A stream with no dependencies has an empty list.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("prereqs")]
-        public System.Collections.Generic.IDictionary<string, System.Collections.Generic.ICollection<string>>? Prereqs { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

@@ -71,6 +71,54 @@ namespace Viu.Emporix.SequentialIdModels
 
     }
 
+    /// <summary>
+    /// Properties used as placeholders.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class PlaceholderDefinition
+    {
+
+        /// <summary>
+        /// Flag indicating whether the placeholder must be resolved when generating an ID.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("required")]
+        public bool Required { get; set; } = default!;
+
+        /// <summary>
+        /// Replacement used when the placeholder is not set in the request. Used only when `required` is `false`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("default")]
+        public string? Default { get; set; } = default!;
+
+        /// <summary>
+        /// Dotted path into the site or site mixins response. Resolved when `siteCode` is provided.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sitePath")]
+        public string? SitePath { get; set; } = default!;
+
+        /// <summary>
+        /// Maximum array elements to include. Defaults to `3`. Ignored for scalars.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("arrayLimit")]
+        public int? ArrayLimit { get; set; } = default!;
+
+        /// <summary>
+        /// Separator for joined array elements. Defaults to `-`. Ignored for scalars.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("delimiter")]
+        public string? Delimiter { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class SequenceSchemaCreate
     {
@@ -196,14 +244,71 @@ namespace Viu.Emporix.SequentialIdModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SchemaBatchNextIdRequest : System.Collections.Generic.Dictionary<string, NextIdRequest>
+    public partial class SchemaBatchNextIdRequest : System.Collections.Generic.Dictionary<string, SchemaBatchNextIdCommand>
     {
 
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SchemaBatchNextIdResponse : System.Collections.Generic.Dictionary<string, NextIdResult>
+    public partial class SchemaBatchNextIdCommand
     {
+
+        /// <summary>
+        /// The number of IDs to create sequentially in one request.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("numberOfIds")]
+        public double? NumberOfIds { get; set; } = default!;
+
+        /// <summary>
+        /// The pattern to follow for the nextID.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("sequenceKey")]
+        public string? SequenceKey { get; set; } = default!;
+
+        /// <summary>
+        /// The filler text for values based on certain properties or settings in the system.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("placeholders")]
+        public Placeholders3? Placeholders { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SchemaBatchNextIdResponse : System.Collections.Generic.Dictionary<string, SchemaBatchNextIdResult>
+    {
+
+    }
+
+    /// <summary>
+    /// IDs created for one sequence schema.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SchemaBatchNextIdResult
+    {
+
+        /// <summary>
+        /// The sequence ID(s) created according to the selected schema.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("ids")]
+        public System.Collections.Generic.ICollection<string>? Ids { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 
@@ -281,68 +386,11 @@ namespace Viu.Emporix.SequentialIdModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class NextIdRequest
-    {
-
-        /// <summary>
-        /// The number of IDs to create sequentially in one request.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("numberOfIds")]
-        public double? NumberOfIds { get; set; } = default!;
-
-        /// <summary>
-        /// The pattern to follow for the nextID.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sequenceKey")]
-        public string? SequenceKey { get; set; } = default!;
-
-        /// <summary>
-        /// The filler text for values based on certain properties or settings in the system.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("placeholders")]
-        public Placeholders3? Placeholders { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Response
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("fault")]
         public Fault? Fault { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    /// <summary>
-    /// Properties used as placeholders.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class NextIdResult
-    {
-
-        /// <summary>
-        /// The sequence ID(s) created according to the selected schema.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("ids")]
-        public System.Collections.Generic.ICollection<string>? Ids { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -390,42 +438,9 @@ namespace Viu.Emporix.SequentialIdModels
 
     }
 
-    /// <summary>
-    /// Properties used as placeholders.
-    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PlaceholderDefinition
+    public partial class Placeholders2
     {
-
-        /// <summary>
-        /// Flag indicating whether the placeholder must be resolved when generating an ID.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("required")]
-        public bool Required { get; set; } = default!;
-
-        /// <summary>
-        /// Replacement used when the placeholder is not set in the request. Used only when `required` is `false`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("default")]
-        public string? Default { get; set; } = default!;
-
-        /// <summary>
-        /// Dotted path into the site or site mixins response. Resolved when `siteCode` is provided.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("sitePath")]
-        public string? SitePath { get; set; } = default!;
-
-        /// <summary>
-        /// Maximum array elements to include. Defaults to `3`. Ignored for scalars.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("arrayLimit")]
-        public int? ArrayLimit { get; set; } = default!;
-
-        /// <summary>
-        /// Separator for joined array elements. Defaults to `-`. Ignored for scalars.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("delimiter")]
-        public string? Delimiter { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -439,7 +454,7 @@ namespace Viu.Emporix.SequentialIdModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Placeholders2
+    public partial class Placeholders3
     {
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
@@ -462,21 +477,6 @@ namespace Viu.Emporix.SequentialIdModels
 
         [System.Text.Json.Serialization.JsonPropertyName("field")]
         public string? Field { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Placeholders3
-    {
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

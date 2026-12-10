@@ -350,6 +350,33 @@ namespace Viu.Emporix.ProductModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BundledProduct
+    {
+
+        /// <summary>
+        /// Identifier of the bundled product.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("productId")]
+        public string ProductId { get; set; } = default!;
+
+        /// <summary>
+        /// Amount of bundled products. Must be a positive number.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("amount")]
+        public int Amount { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Value
     {
 
@@ -416,6 +443,48 @@ namespace Viu.Emporix.ProductModels
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class SalePricesData : System.Collections.ObjectModel.Collection<SalePrice>
     {
+
+    }
+
+    /// <summary>
+    /// Mixins of the `salePricesData`.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SalePrice
+    {
+
+        /// <summary>
+        /// The sale price for the product.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("salePricesAmount")]
+        public double? SalePricesAmount { get; set; } = default!;
+
+        /// <summary>
+        /// The start date of the sale price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("salePriceStart")]
+        public System.DateTimeOffset? SalePriceStart { get; set; } = default!;
+
+        /// <summary>
+        /// The end date of the sale price.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("salePriceEnd")]
+        public System.DateTimeOffset? SalePriceEnd { get; set; } = default!;
+
+        /// <summary>
+        /// Marks the enabled sale price. At most one sale price can be enabled.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enabled")]
+        public bool? Enabled { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 
@@ -627,6 +696,48 @@ namespace Viu.Emporix.ProductModels
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ProductMedia : System.Collections.ObjectModel.Collection<ProductMediaFile>
     {
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ProductMediaFile
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("yrn")]
+        public string? Yrn { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("contentType")]
+        public string? ContentType { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
+        public string? CreatedAt { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("uploadLink")]
+        public string? UploadLink { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("url")]
+        public string? Url { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("cloudinaryUrl")]
+        public string? CloudinaryUrl { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("uncommittedMedia")]
+        public bool? UncommittedMedia { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("tags")]
+        public System.Collections.Generic.ICollection<string>? Tags { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("customAttributes")]
+        public object? CustomAttributes { get; set; } = default!;
+
+        /// <summary>
+        /// Custom media attributes.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
+        public object? Mixins { get; set; } = default!;
 
     }
 
@@ -2209,75 +2320,6 @@ namespace Viu.Emporix.ProductModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class BundledProduct
-    {
-
-        /// <summary>
-        /// Identifier of the bundled product.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("productId")]
-        public string ProductId { get; set; } = default!;
-
-        /// <summary>
-        /// Amount of bundled products. Must be a positive number.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("amount")]
-        public int Amount { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    /// <summary>
-    /// Mixins of the `salePricesData`.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SalePrice
-    {
-
-        /// <summary>
-        /// The sale price for the product.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("salePricesAmount")]
-        public double? SalePricesAmount { get; set; } = default!;
-
-        /// <summary>
-        /// The start date of the sale price.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("salePriceStart")]
-        public System.DateTimeOffset? SalePriceStart { get; set; } = default!;
-
-        /// <summary>
-        /// The end date of the sale price.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("salePriceEnd")]
-        public System.DateTimeOffset? SalePriceEnd { get; set; } = default!;
-
-        /// <summary>
-        /// Marks the enabled sale price. Only one price should be marked.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("enabled")]
-        public bool? Enabled { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class UnitPricingMeasure
     {
 
@@ -2457,48 +2499,6 @@ namespace Viu.Emporix.ProductModels
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
             set { _additionalProperties = value; }
         }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class ProductMediaFile
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public string? Id { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("yrn")]
-        public string? Yrn { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("contentType")]
-        public string? ContentType { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
-        public string? CreatedAt { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("uploadLink")]
-        public string? UploadLink { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("url")]
-        public string? Url { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("cloudinaryUrl")]
-        public string? CloudinaryUrl { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("uncommittedMedia")]
-        public bool? UncommittedMedia { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("tags")]
-        public System.Collections.Generic.ICollection<string>? Tags { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("customAttributes")]
-        public object? CustomAttributes { get; set; } = default!;
-
-        /// <summary>
-        /// Custom media attributes.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("mixins")]
-        public object? Mixins { get; set; } = default!;
 
     }
 

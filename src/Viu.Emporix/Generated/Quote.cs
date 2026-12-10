@@ -265,6 +265,18 @@ namespace Viu.Emporix.QuoteModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class QuoteItemReplacement : QuoteItemUpdate
+    {
+
+        /// <summary>
+        /// ID of the item. It's generated automatically when it's not provided.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
+        public string? ItemId { get; set; } = default!;
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class AddressResponse
     {
 
@@ -831,12 +843,62 @@ namespace Viu.Emporix.QuoteModels
 
     }
 
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class QuoteItemReference
+    {
+
+        /// <summary>
+        /// ID of the item.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
+        public string? ItemId { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     /// <summary>
     /// Quote update operation list.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class QuoteUpdateRequest : System.Collections.ObjectModel.Collection<PatchOperation>
     {
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class PatchOperation
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("op")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationOp>))]
+        public PatchOperationOp Op { get; set; } = default!;
+
+        /// <summary>
+        /// JSON Pointer path of the quote field to update. The `/companyName` value is deprecated; use `/legalEntityId` instead.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationPath>))]
+        public PatchOperationPath Path { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public System.Text.Json.JsonElement? Value { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 
@@ -861,6 +923,81 @@ namespace Viu.Emporix.QuoteModels
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class QuoteHistory : System.Collections.ObjectModel.Collection<QuoteHistoryEntry>
     {
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class QuoteHistoryEntry
+    {
+
+        /// <summary>
+        /// The unique ID of the audit log.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
+
+        /// <summary>
+        /// operation type
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("op")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<QuoteHistoryEntryOp>))]
+        public QuoteHistoryEntryOp? Op { get; set; } = default!;
+
+        /// <summary>
+        /// Path that indicates on which element the update has been executed.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<QuoteHistoryEntryPath>))]
+        public QuoteHistoryEntryPath? Path { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("newValue")]
+        public System.Text.Json.JsonElement? NewValue { get; set; } = default!;
+
+        /// <summary>
+        /// Value before update.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("previousValue")]
+        public System.Text.Json.JsonElement? PreviousValue { get; set; } = default!;
+
+        /// <summary>
+        /// ID of the user who modified the item.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("userId")]
+        public string? UserId { get; set; } = default!;
+
+        /// <summary>
+        /// First name of the user who modified the item.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("userFirstName")]
+        public string? UserFirstName { get; set; } = default!;
+
+        /// <summary>
+        /// Last name of the user who modified the item.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("userLastName")]
+        public string? UserLastName { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("userType")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<QuoteHistoryEntryUserType>))]
+        public QuoteHistoryEntryUserType? UserType { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("restriction")]
+        public string? Restriction { get; set; } = default!;
+
+        /// <summary>
+        /// Modification date.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("modifiedAt")]
+        public string? ModifiedAt { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 
@@ -922,35 +1059,6 @@ namespace Viu.Emporix.QuoteModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PatchOperation
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("op")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationOp>))]
-        public PatchOperationOp Op { get; set; } = default!;
-
-        /// <summary>
-        /// JSON Pointer path of the quote field to update. The `/companyName` value is deprecated; use `/legalEntityId` instead.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("path")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationPath>))]
-        public PatchOperationPath Path { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public QuoteUpdateValues? Value { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Response
     {
 
@@ -983,81 +1091,6 @@ namespace Viu.Emporix.QuoteModels
 
         [System.Text.Json.Serialization.JsonPropertyName("fault")]
         public Fault? Fault { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class QuoteHistoryEntry
-    {
-
-        /// <summary>
-        /// The unique ID of the audit log.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public string? Id { get; set; } = default!;
-
-        /// <summary>
-        /// operation type
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("op")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<QuoteHistoryEntryOp>))]
-        public QuoteHistoryEntryOp? Op { get; set; } = default!;
-
-        /// <summary>
-        /// Path that indicates on which element the update has been executed.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("path")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<QuoteHistoryEntryPath>))]
-        public QuoteHistoryEntryPath? Path { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("newValue")]
-        public QuoteUpdateValues? NewValue { get; set; } = default!;
-
-        /// <summary>
-        /// Value before update.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("previousValue")]
-        public QuoteUpdateValues? PreviousValue { get; set; } = default!;
-
-        /// <summary>
-        /// ID of the user who modified the item.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("userId")]
-        public string? UserId { get; set; } = default!;
-
-        /// <summary>
-        /// First name of the user who modified the item.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("userFirstName")]
-        public string? UserFirstName { get; set; } = default!;
-
-        /// <summary>
-        /// Last name of the user who modified the item.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("userLastName")]
-        public string? UserLastName { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("userType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<QuoteHistoryEntryUserType>))]
-        public QuoteHistoryEntryUserType? UserType { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("restriction")]
-        public string? Restriction { get; set; } = default!;
-
-        /// <summary>
-        /// Modification date.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("modifiedAt")]
-        public string? ModifiedAt { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1184,18 +1217,6 @@ namespace Viu.Emporix.QuoteModels
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
             set { _additionalProperties = value; }
         }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class QuoteItemReplacement : QuoteItemUpdate
-    {
-
-        /// <summary>
-        /// ID of the item. It's generated automatically when it's not provided.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
-        public string? ItemId { get; set; } = default!;
 
     }
 
@@ -1745,27 +1766,6 @@ namespace Viu.Emporix.QuoteModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class QuoteItemReference
-    {
-
-        /// <summary>
-        /// ID of the item.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("itemId")]
-        public string? ItemId { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationOp>))]
     public enum PatchOperationOp
     {
@@ -1869,27 +1869,6 @@ namespace Viu.Emporix.QuoteModels
         [System.Runtime.Serialization.EnumMember(Value = @"/metadata/{mixinsPath}")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("/metadata/{mixinsPath}")]
         _metadata__mixinsPath_ = 20,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Fault
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("faultstring")]
-        public string? Faultstring { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("detail")]
-        public Detail? Detail { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
 
     }
 
@@ -2022,6 +2001,27 @@ namespace Viu.Emporix.QuoteModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"SYSTEM")]
         SYSTEM = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class Fault
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("faultstring")]
+        public string? Faultstring { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("detail")]
+        public Detail? Detail { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 

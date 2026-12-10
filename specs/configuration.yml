@@ -777,14 +777,7 @@ components:
           description: Configuration key.
           minLength: 1
         value:
-          description: Configuration value. It can be any valid JSON object.
-          oneOf:
-            - type: object
-            - type: string
-            - type: array
-              items:
-                type: object
-            - type: boolean
+          description: Configuration value. It can be a JSON object, a string, a boolean, or an array of objects.
         version:
           type: integer
           description: Configuration version.

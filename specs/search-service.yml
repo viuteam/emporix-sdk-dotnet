@@ -29,7 +29,7 @@ paths:
 
         Searches documents of one type. The `search.search_read` scope is required.
 
-        For a direct search, the body names an index and supplies queries, a filter, or both. A list of queries matches when any query matches. An `and` group matches when every query matches. An `or` group matches when any query matches. Filters narrow the matches. The response is a JSON array of matching documents. When `fields` is omitted, each document also includes `_score`.
+        For a direct search, the body names an index and supplies queries, a filter, or both. `queries` is an `and` group, an `or` group, or one query. An `and` group matches when every query matches. An `or` group matches when any query matches. The API also accepts an array of queries as shorthand for an `or` group. Filters narrow the matches. The response is a JSON array of matching documents. When `fields` is omitted, each document also includes `_score`.
 
         When the body contains `searchQueryId`, the request runs a saved search. `query` is required. The saved search supplies the index, the filters, and the query shape. `query` replaces the text of every search term. A saved search that contains only filters keeps those filters.
 
@@ -1862,11 +1862,11 @@ components:
       description: |-
         Search criteria. Provide `queries`, `filters`, or both. `index` is always required. Unknown properties are ignored. Use `SavedSearchCall` instead when the body contains `searchQueryId`.
 
-        A list of queries matches when any query matches. An `and` group matches when every query matches. An `or` group matches when any query matches. Filters narrow those matches and do not change the score.
+        An `and` group matches when every query matches. An `or` group matches when any query matches. Filters narrow those matches and do not change the score.
       properties:
         queries:
           description: |-
-            Queries to match. Use an array as shorthand for an `or` group, or an `and` group, an `or` group, or one query.
+            Queries to match: an `and` group, an `or` group, or one query. The API also accepts an array of query nodes as shorthand for an `or` group.
 
             `name` is localized. The search uses the field path as sent. It does not expand `name` with the `Accept-Language` value.
           allOf:
@@ -1929,7 +1929,7 @@ components:
           description: Id of the search index this saved search uses.
           example: vehicles
         queries:
-          description: Queries stored with the saved search. A list is stored as one `or` group. A single query object is stored unchanged.
+          description: Queries stored with the saved search, as an `and` group, an `or` group, or one query. The query node is stored unchanged. The API also accepts an array of query nodes as shorthand for an `or` group, and stores it as one `or` group.
           allOf:
             - $ref: '#/components/schemas/QueryNode'
         filters:
@@ -2029,7 +2029,7 @@ components:
           type: number
           minimum: 0
           exclusiveMinimum: true
-          description: Score multiplier for matches on this field. The default is 1.
+          description: Score multiplier for matches on this field. When omitted, the service uses 1. Allowed only on a query, not on an `and` or `or` group.
           example: 2
         fuzzy:
           $ref: '#/components/schemas/Fuzzy'
@@ -2208,9 +2208,9 @@ components:
       value:
         index: custom-entities
         queries:
-          - type: TEXT
-            query: diesel engine
-            field: name.en
+          type: TEXT
+          query: diesel engine
+          field: name.en
         filters:
           field: status
           operator: EQ
@@ -2220,24 +2220,24 @@ components:
       value:
         index: custom-entities
         queries:
-          - type: TEXT
-            query: diesel
-            field: name.en
-            fuzzy:
-              enabled: true
-              maxEdits: 1
+          type: TEXT
+          query: diesel
+          field: name.en
+          fuzzy:
+            enabled: true
+            maxEdits: 1
     fuzzyTwoEditsRequest:
       summary: Text search that allows two edits
       value:
         index: custom-entities
         queries:
-          - type: TEXT
-            query: diesel engine
-            field: name.en
-            boost: 3
-            fuzzy:
-              enabled: true
-              maxEdits: 2
+          type: TEXT
+          query: diesel engine
+          field: name.en
+          boost: 3
+          fuzzy:
+            enabled: true
+            maxEdits: 2
         filters:
           field: status
           operator: NEQ
@@ -2247,25 +2247,27 @@ components:
       value:
         index: custom-entities
         queries:
-          - type: TEXT
-            query: diesel
-            field: name.en
-            boost: 5
-          - type: TEXT
-            query: diesel
-            field: brand
-            boost: 1
+          or:
+            - type: TEXT
+              query: diesel
+              field: name.en
+              boost: 5
+            - type: TEXT
+              query: diesel
+              field: brand
+              boost: 1
     severalQueriesRequest:
       summary: Different query text on different fields
       value:
         index: custom-entities
         queries:
-          - type: TEXT
-            query: red
-            field: name.en
-          - type: WILDCARD
-            query: 'SKU-*'
-            field: code
+          or:
+            - type: TEXT
+              query: red
+              field: name.en
+            - type: WILDCARD
+              query: 'SKU-*'
+              field: code
     andQueriesRequest:
       summary: Both queries must match
       value:
@@ -2283,25 +2285,25 @@ components:
       value:
         index: custom-entities
         queries:
-          - type: PHRASE
-            query: diesel engine
-            field: name.en
+          type: PHRASE
+          query: diesel engine
+          field: name.en
     autocompleteSearchRequest:
       summary: Autocomplete search
       value:
         index: custom-entities
         queries:
-          - type: AUTOCOMPLETE
-            query: dies
-            field: name.en
+          type: AUTOCOMPLETE
+          query: dies
+          field: name.en
     wildcardSearchRequest:
       summary: Wildcard search
       value:
         index: custom-entities
         queries:
-          - type: WILDCARD
-            query: '*iese*'
-            field: name.en
+          type: WILDCARD
+          query: '*iese*'
+          field: name.en
     filterSearchRequest:
       summary: Filter without a text query
       value:
@@ -2337,9 +2339,9 @@ components:
       value:
         index: custom-entities
         queries:
-          - type: TEXT
-            query: engine
-            field: name.en
+          type: TEXT
+          query: engine
+          field: name.en
         filters:
           field: status
           operator: IN
@@ -2359,9 +2361,9 @@ components:
       value:
         index: custom-entities
         queries:
-          - type: TEXT
-            query: diesel
-            field: name.en
+          type: TEXT
+          query: diesel
+          field: name.en
         filters:
           and:
             - field: horsepower

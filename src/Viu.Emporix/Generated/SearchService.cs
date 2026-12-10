@@ -533,14 +533,14 @@ namespace Viu.Emporix.SearchServiceModels
     /// <summary>
     /// Search criteria. Provide `queries`, `filters`, or both. `index` is always required. Unknown properties are ignored. Use `SavedSearchCall` instead when the body contains `searchQueryId`.
     /// <br/>
-    /// <br/>A list of queries matches when any query matches. An `and` group matches when every query matches. An `or` group matches when any query matches. Filters narrow those matches and do not change the score.
+    /// <br/>An `and` group matches when every query matches. An `or` group matches when any query matches. Filters narrow those matches and do not change the score.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class SearchRequest
     {
 
         /// <summary>
-        /// Queries to match. Use an array as shorthand for an `or` group, or an `and` group, an `or` group, or one query.
+        /// Queries to match: an `and` group, an `or` group, or one query. The API also accepts an array of query nodes as shorthand for an `or` group.
         /// <br/>
         /// <br/>`name` is localized. The search uses the field path as sent. It does not expand `name` with the `Accept-Language` value.
         /// </summary>
@@ -629,7 +629,7 @@ namespace Viu.Emporix.SearchServiceModels
         public string Index { get; set; } = default!;
 
         /// <summary>
-        /// Queries stored with the saved search. A list is stored as one `or` group. A single query object is stored unchanged.
+        /// Queries stored with the saved search, as an `and` group, an `or` group, or one query. The query node is stored unchanged. The API also accepts an array of query nodes as shorthand for an `or` group, and stores it as one `or` group.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("queries")]
         public QueryNode? Queries { get; set; } = default!;
@@ -792,7 +792,7 @@ namespace Viu.Emporix.SearchServiceModels
         public string? Field { get; set; } = default!;
 
         /// <summary>
-        /// Score multiplier for matches on this field. The default is 1.
+        /// Score multiplier for matches on this field. When omitted, the service uses 1. Allowed only on a query, not on an `and` or `or` group.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("boost")]
         public double? Boost { get; set; } = default!;

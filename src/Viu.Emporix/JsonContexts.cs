@@ -663,7 +663,7 @@ internal sealed partial class SessionContextJsonContext : JsonSerializerContext;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(Viu.Emporix.WebhookModels.WebhookConfig))]
-[JsonSerializable(typeof(List<Viu.Emporix.WebhookModels.WebhookConfigListItem>))]
+[JsonSerializable(typeof(List<Viu.Emporix.WebhookModels.WebhookConfig>))]
 [JsonSerializable(typeof(Viu.Emporix.WebhookModels.WebhookConfigCreation))]
 [JsonSerializable(typeof(Viu.Emporix.WebhookModels.WebhookConfigUpdate))]
 [JsonSerializable(typeof(List<Viu.Emporix.WebhookModels.WebhookConfigPartialUpdate>))]

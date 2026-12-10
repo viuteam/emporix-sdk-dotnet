@@ -165,12 +165,15 @@ namespace Viu.Emporix.AiServiceModels
 
     }
 
-    /// <summary>
-    /// The full response representing OAuth. If the `expand=oauth` is **not** used, then only `id` field is returned, otherwise all fields are returned.
-    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class IdResponse
     {
+
+        /// <summary>
+        /// Identifier of the resource.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -301,7 +304,7 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("token")]
-        public System.Text.Json.JsonElement? Token { get; set; } = default!;
+        public ExpandedTokenResponse? Token { get; set; } = default!;
 
     }
 
@@ -382,7 +385,7 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("token")]
-        public System.Text.Json.JsonElement? Token { get; set; } = default!;
+        public ExpandedTokenResponse? Token { get; set; } = default!;
 
     }
 
@@ -456,108 +459,43 @@ namespace Viu.Emporix.AiServiceModels
 
     }
 
+    /// <summary>
+    /// Embedding model used for indexed entities and the user's query. The value of `provider` determines which other properties apply: `emporix_openai` needs none; `openai` requires `model`, `dimensions` and `token`; `self_hosted_ollama` requires `model`, `dimensions`, `url` and `token`.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class EmporixOpenAiRagEmporixEmbeddingNativeToolConfig
+    public partial class RagEmporixEmbeddingConfigRequest
     {
 
         /// <summary>
-        /// For this type, it should be set to 'emporix_openai'.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("provider")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RagLlmProvider>))]
-        public RagLlmProvider Provider { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class OpenAiRagEmporixEmbeddingNativeToolConfig
-    {
-
-        /// <summary>
-        /// For this type, it should be set to 'emporix_openai'.
+        /// Provider of the embedding model.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("provider")]
         [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RagLlmProvider>))]
         public RagLlmProvider Provider { get; set; } = default!;
 
         /// <summary>
-        /// OpenAI LLM model to be used for generating embeddings for indexed products and user's input query.
+        /// Embedding model to use. An OpenAI model for `openai`, an Ollama model for `self_hosted_ollama`. Required for those providers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("model")]
-        public string Model { get; set; } = default!;
+        public string? Model { get; set; } = default!;
 
         /// <summary>
-        /// Number of dimensions of embedding.
+        /// Number of dimensions of embedding. Required when `provider` is `openai` or `self_hosted_ollama`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("dimensions")]
-        public int Dimensions { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class OpenAiRagEmporixEmbeddingNativeToolConfigRequest : OpenAiRagEmporixEmbeddingNativeToolConfig
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("token")]
-        public IdWrapperRequest Token { get; set; } = new IdWrapperRequest();
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class OpenAiRagEmporixEmbeddingNativeToolConfigResponse : OpenAiRagEmporixEmbeddingNativeToolConfig
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("token")]
-        public System.Text.Json.JsonElement? Token { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SelfHostedOllamaRagEmporixEmbeddingNativeToolConfig
-    {
+        public int? Dimensions { get; set; } = default!;
 
         /// <summary>
-        /// For this type, it should be set to 'self_hosted_ollama'.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("provider")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RagLlmProvider>))]
-        public RagLlmProvider Provider { get; set; } = default!;
-
-        /// <summary>
-        /// Ollama LLM model to be used for generating embeddings for indexed products and user's input query.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("model")]
-        public string Model { get; set; } = default!;
-
-        /// <summary>
-        /// Number of dimensions of embedding.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("dimensions")]
-        public int Dimensions { get; set; } = default!;
-
-        /// <summary>
-        /// Base URL where Ollama is hosted.
+        /// Base URL where Ollama is hosted. Required when `provider` is `self_hosted_ollama`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("url")]
-        public string Url { get; set; } = default!;
+        public string? Url { get; set; } = default!;
+
+        /// <summary>
+        /// Token that holds the API key. Required when `provider` is `openai` or `self_hosted_ollama`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("token")]
+        public IdWrapperRequest? Token { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -570,23 +508,78 @@ namespace Viu.Emporix.AiServiceModels
 
     }
 
+    /// <summary>
+    /// Embedding configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI embeddings. No other property is needed.
+    /// </summary>
+
+    /// <summary>
+    /// Embedding configuration when `provider` is `openai`. OpenAI embeddings with your own API key in `token`.
+    /// </summary>
+
+    /// <summary>
+    /// Embedding configuration when `provider` is `self_hosted_ollama`. Embeddings from your own Ollama instance at `url`.
+    /// </summary>
+
+    /// <summary>
+    /// Embedding model used for indexed entities and the user's query. The value of `provider` determines which other properties apply: `emporix_openai` returns none; `openai` returns `model` and `dimensions`; `self_hosted_ollama` returns `model`, `dimensions` and `url`. Both can also return `token`.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigRequest : SelfHostedOllamaRagEmporixEmbeddingNativeToolConfig
+    public partial class RagEmporixEmbeddingConfigResponse
     {
 
+        /// <summary>
+        /// Provider of the embedding model.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("provider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<RagLlmProvider>))]
+        public RagLlmProvider Provider { get; set; } = default!;
+
+        /// <summary>
+        /// Embedding model to use. An OpenAI model for `openai`, an Ollama model for `self_hosted_ollama`. Required for those providers.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("model")]
+        public string? Model { get; set; } = default!;
+
+        /// <summary>
+        /// Number of dimensions of embedding. Required when `provider` is `openai` or `self_hosted_ollama`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("dimensions")]
+        public int? Dimensions { get; set; } = default!;
+
+        /// <summary>
+        /// Base URL where Ollama is hosted. Required when `provider` is `self_hosted_ollama`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("url")]
+        public string? Url { get; set; } = default!;
+
+        /// <summary>
+        /// Token that holds the API key. Present when `provider` is `openai` or `self_hosted_ollama`.
+        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("token")]
-        public IdWrapperRequest Token { get; set; } = new IdWrapperRequest();
+        public ExpandedTokenResponse? Token { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SelfHostedOllamaRagEmporixEmbeddingNativeToolConfigResponse : SelfHostedOllamaRagEmporixEmbeddingNativeToolConfig
-    {
+    /// <summary>
+    /// Embedding configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI embeddings. No other property is needed.
+    /// </summary>
 
-        [System.Text.Json.Serialization.JsonPropertyName("token")]
-        public System.Text.Json.JsonElement? Token { get; set; } = default!;
+    /// <summary>
+    /// Embedding configuration when `provider` is `openai`. OpenAI embeddings with your own API key in `token`.
+    /// </summary>
 
-    }
+    /// <summary>
+    /// Embedding configuration when `provider` is `self_hosted_ollama`. Embeddings from your own Ollama instance at `url`.
+    /// </summary>
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RagEmporixNativeToolConfig
@@ -637,7 +630,7 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("embeddingConfig")]
-        public System.Text.Json.JsonElement? EmbeddingConfig { get; set; } = default!;
+        public RagEmporixEmbeddingConfigRequest EmbeddingConfig { get; set; } = new RagEmporixEmbeddingConfigRequest();
 
     }
 
@@ -646,7 +639,7 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("embeddingConfig")]
-        public System.Text.Json.JsonElement? EmbeddingConfig { get; set; } = default!;
+        public RagEmporixEmbeddingConfigResponse? EmbeddingConfig { get; set; } = default!;
 
     }
 
@@ -1183,7 +1176,7 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("authorizationHeaderToken")]
-        public System.Text.Json.JsonElement? AuthorizationHeaderToken { get; set; } = default!;
+        public ExpandedTokenResponse? AuthorizationHeaderToken { get; set; } = default!;
 
     }
 
@@ -1748,7 +1741,7 @@ namespace Viu.Emporix.AiServiceModels
         public McpServerType Type { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mcpServer")]
-        public CustomMcpServerResponse? McpServer { get; set; } = default!;
+        public System.Text.Json.JsonElement? McpServer { get; set; } = default!;
 
         /// <summary>
         /// Present for `predefined` attachments.
@@ -1791,8 +1784,68 @@ namespace Viu.Emporix.AiServiceModels
 
     }
 
+    /// <summary>
+    /// Type of the LLM provider:
+    /// <br/>
+    /// <br/>* `emporix_openai` – OpenAI token provided by Emporix. The token usage is limited.
+    /// <br/>* `openai`, `google`, `anthropic` – your own API key, sent in `token`.
+    /// <br/>* `self_hosted_ollama`, `self_hosted_vllm` – your own LLM endpoint, set in `selfHostedParams`.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class BaseLlm
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LlmProvider>))]
+    public enum LlmProvider
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"emporix_openai")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("emporix_openai")]
+        Emporix_openai = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"openai")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("openai")]
+        Openai = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"google")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("google")]
+        Google = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"anthropic")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("anthropic")]
+        Anthropic = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"self_hosted_ollama")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("self_hosted_ollama")]
+        Self_hosted_ollama = 4,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"self_hosted_vllm")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("self_hosted_vllm")]
+        Self_hosted_vllm = 5,
+
+    }
+
+    /// <summary>
+    /// Optional. Indicates which cloud LLM provider API the self-hosted endpoint is compatible with (OPENAI, GOOGLE, or ANTHROPIC). Applies when `provider` is `self_hosted_ollama` or `self_hosted_vllm`. Used to select the correct request/response conventions for that backend. Ignored for other providers.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LlmBaseProvider>))]
+    public enum LlmBaseProvider
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"ANTHROPIC")]
+        ANTHROPIC = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"GOOGLE")]
+        GOOGLE = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"OPENAI")]
+        OPENAI = 2,
+
+    }
+
+    /// <summary>
+    /// LLM used by the agent. The value of `provider` determines which other properties apply: `openai`, `google` and `anthropic` require `token`; `self_hosted_ollama` and `self_hosted_vllm` require `selfHostedParams` and may set `baseProvider`.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class LlmConfigRequest
     {
 
         /// <summary>
@@ -1820,6 +1873,26 @@ namespace Viu.Emporix.AiServiceModels
         [System.Text.Json.Serialization.JsonPropertyName("additionalParams")]
         public object? AdditionalParams { get; set; } = default!;
 
+        [System.Text.Json.Serialization.JsonPropertyName("provider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LlmProvider>))]
+        public LlmProvider Provider { get; set; } = default!;
+
+        /// <summary>
+        /// Token that holds the API key. Required when `provider` is `openai`, `google`, or `anthropic`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("token")]
+        public IdWrapperRequest? Token { get; set; } = default!;
+
+        /// <summary>
+        /// Connection to the self-hosted LLM. Required when `provider` is `self_hosted_ollama` or `self_hosted_vllm`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("selfHostedParams")]
+        public SelfHostedParamsRequest? SelfHostedParams { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("baseProvider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<LlmBaseProvider>))]
+        public LlmBaseProvider? BaseProvider { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -1831,18 +1904,116 @@ namespace Viu.Emporix.AiServiceModels
 
     }
 
+    /// <summary>
+    /// LLM configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI token. The token usage is limited. `token` is not used.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `openai`. OpenAI with your own API key in `token`.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `google`. Google with your own API key in `token`.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `anthropic`. Anthropic with your own API key in `token`.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `self_hosted_ollama`. Your own Ollama endpoint, set in `selfHostedParams`.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `self_hosted_vllm`. Your own vLLM endpoint, set in `selfHostedParams`.
+    /// </summary>
+
+    /// <summary>
+    /// LLM used by the agent. The value of `provider` determines which other properties apply: `token` is present for `openai`, `google` and `anthropic`; `selfHostedParams` and `baseProvider` for `self_hosted_ollama` and `self_hosted_vllm`.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class EmporixLlm : BaseLlm
+    public partial class LlmConfigResponse
     {
 
         /// <summary>
-        /// Type of the LLM Provider. The `emporix_openai` allows using the OpenAI token provided by Emporix. The token usage is limited. When using this provider `apiKey` property can be omitted.
+        /// The exact name of the model.
         /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("model")]
+        public string Model { get; set; } = default!;
+
+        /// <summary>
+        /// Value between 0.1 and 1.0 (inclusive), in steps of 0.1. The lower value the more creative (but less stable) the model is.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("temperature")]
+        public float? Temperature { get; set; } = default!;
+
+        /// <summary>
+        /// The limit of tokens which agent can burn during one request session.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("maxTokens")]
+        public int? MaxTokens { get; set; } = default!;
+
+        /// <summary>
+        /// Optional JSON object of extra model parameters. Use it to pass provider-specific options, for example reasoning settings.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("additionalParams")]
+        public object? AdditionalParams { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("provider")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EmporixLlmProvider>))]
-        public EmporixLlmProvider Provider { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LlmProvider>))]
+        public LlmProvider Provider { get; set; } = default!;
+
+        /// <summary>
+        /// Token that holds the API key. Present when `provider` is `openai`, `google`, or `anthropic`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("token")]
+        public ExpandedTokenResponse? Token { get; set; } = default!;
+
+        /// <summary>
+        /// Connection to the self-hosted LLM. Present when `provider` is `self_hosted_ollama` or `self_hosted_vllm`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("selfHostedParams")]
+        public SelfHostedParamsResponse? SelfHostedParams { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("baseProvider")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<LlmBaseProvider>))]
+        public LlmBaseProvider? BaseProvider { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
+
+    /// <summary>
+    /// LLM configuration when `provider` is `emporix_openai`. Emporix-provided OpenAI token. The token usage is limited. `token` is not used.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `openai`. OpenAI with your own API key in `token`.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `google`. Google with your own API key in `token`.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `anthropic`. Anthropic with your own API key in `token`.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `self_hosted_ollama`. Your own Ollama endpoint, set in `selfHostedParams`.
+    /// </summary>
+
+    /// <summary>
+    /// LLM configuration when `provider` is `self_hosted_vllm`. Your own vLLM endpoint, set in `selfHostedParams`.
+    /// </summary>
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class SelfHostedParams
@@ -1923,48 +2094,10 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("authorizationHeaderToken")]
-        public System.Text.Json.JsonElement? AuthorizationHeaderToken { get; set; } = default!;
+        public ExpandedTokenResponse? AuthorizationHeaderToken { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("oauth")]
-        public System.Text.Json.JsonElement? Oauth { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SelfHostedLlm : BaseLlm
-    {
-
-        /// <summary>
-        /// Type of the LLM Provider. The self-hosted LLM allows you to provide your own LLMs. When using this providers, the `selfHostedParams.url` property cannot be omitted.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("provider")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SelfHostedLlmProvider>))]
-        public SelfHostedLlmProvider Provider { get; set; } = default!;
-
-        /// <summary>
-        /// Optional. Indicates which cloud LLM provider API the self-hosted endpoint is compatible with (OPENAI, GOOGLE, or ANTHROPIC). Applies when provider is self_hosted_ollama or self_hosted_vllm. Used to select the correct request/response conventions for that backend. Ignored for non–self-hosted providers.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("baseProvider")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<SelfHostedLlmBaseProvider>))]
-        public SelfHostedLlmBaseProvider? BaseProvider { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SelfHostedLlmRequest : SelfHostedLlm
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("selfHostedParams")]
-        public SelfHostedParamsRequest SelfHostedParams { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SelfHostedLlmResponse : SelfHostedLlm
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("selfHostedParams")]
-        public SelfHostedParamsResponse? SelfHostedParams { get; set; } = default!;
+        public OAuthResponse? Oauth { get; set; } = default!;
 
     }
 
@@ -2054,34 +2187,6 @@ namespace Viu.Emporix.AiServiceModels
 
     }
 
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class ApiKeyLlm : BaseLlm
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("provider")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ApiKeyLlmProvider>))]
-        public ApiKeyLlmProvider Provider { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class ApiKeyLlmRequest : ApiKeyLlm
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("token")]
-        public IdWrapperRequest Token { get; set; } = new IdWrapperRequest();
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class ApiKeyLlmResponse : ApiKeyLlm
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("token")]
-        public System.Text.Json.JsonElement? Token { get; set; } = default!;
-
-    }
-
     /// <summary>
     /// OAuth 2.0 client-credentials settings for authenticating with a self-hosted LLM backend.
     /// </summary>
@@ -2093,20 +2198,20 @@ namespace Viu.Emporix.AiServiceModels
         /// Token endpoint URL of the OAuth 2.0 authorization server used to request an access token.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("url")]
-        public System.Uri Url { get; set; } = default!;
+        public System.Uri? Url { get; set; } = default!;
 
         /// <summary>
         /// OAuth 2.0 client identifier registered with the authorization server.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("clientId")]
-        public string ClientId { get; set; } = default!;
+        public string? ClientId { get; set; } = default!;
 
         /// <summary>
         /// OAuth 2.0 grant type used to obtain an access token. Currently only `client_credentials` is supported.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("grantType")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OAuthGrantType>))]
-        public OAuthGrantType GrantType { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<OAuthGrantType>))]
+        public OAuthGrantType? GrantType { get; set; } = default!;
 
         /// <summary>
         /// Optional space-separated list of scopes to request for the access token.
@@ -2154,7 +2259,7 @@ namespace Viu.Emporix.AiServiceModels
         public string? Id { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("clientSecretToken")]
-        public System.Text.Json.JsonElement? ClientSecretToken { get; set; } = default!;
+        public ExpandedTokenResponse? ClientSecretToken { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public MetadataResponse? Metadata { get; set; } = default!;
@@ -2270,7 +2375,37 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     /// <summary>
-    /// Type of the trigger. When `slack` or `teams` is selected, the agent must have exactly one matching enabled Slack or Teams native tool assigned.
+    /// Agent to which the calling agent can hand off its task.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AgentCollaboration
+    {
+
+        /// <summary>
+        /// Identifier of the agent.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("agentId")]
+        public string? AgentId { get; set; } = default!;
+
+        /// <summary>
+        /// Description of the agent collaboration.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("description")]
+        public string? Description { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// Type of the trigger. When `slack` or `teams` is selected, the agent must have exactly one matching enabled Slack or Teams native tool assigned. `commerce_events` starts the agent when a matching Commerce Event occurs.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TriggerType>))]
@@ -2289,19 +2424,9 @@ namespace Viu.Emporix.AiServiceModels
         [System.Text.Json.Serialization.JsonStringEnumMemberName("teams")]
         Teams = 2,
 
-    }
-
-    /// <summary>
-    /// Type of the trigger.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<CommerceEventsTriggerType>))]
-    public enum CommerceEventsTriggerType
-    {
-
         [System.Runtime.Serialization.EnumMember(Value = @"commerce_events")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("commerce_events")]
-        Commerce_events = 0,
+        Commerce_events = 3,
 
     }
 
@@ -2428,9 +2553,71 @@ namespace Viu.Emporix.AiServiceModels
 
     }
 
+    /// <summary>
+    /// Trigger that starts the agent. The value of `type` determines whether `config` is needed: it is required when `type` is `commerce_events` and not used for the other types.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class AgentTrigger
     {
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<TriggerType>))]
+        public TriggerType Type { get; set; } = default!;
+
+        /// <summary>
+        /// Additional configuration for the trigger. Required when `type` is `commerce_events`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("config")]
+        public CommerceEventsTriggerConfig? Config { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// Trigger that starts the agent from an endpoint call.
+    /// </summary>
+
+    /// <summary>
+    /// Trigger that starts the agent from Slack. The agent must have exactly one enabled Slack native tool assigned.
+    /// </summary>
+
+    /// <summary>
+    /// Trigger that starts the agent from MS Teams. The agent must have exactly one enabled Teams native tool assigned.
+    /// </summary>
+
+    /// <summary>
+    /// Trigger that starts the agent when a matching Commerce Event occurs.
+    /// </summary>
+
+    /// <summary>
+    /// Configuration of a `commerce_events` trigger. Required when `type` is `commerce_events`.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CommerceEventsTriggerConfig
+    {
+
+        /// <summary>
+        /// List of events that trigger the agent.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("events")]
+        public string Events { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("filter")]
+        public System.Text.Json.JsonElement? Filter { get; set; } = default!;
+
+        /// <summary>
+        /// Optional IAM scopes used to obtain an Emporix token when the agent runs from a Commerce Event. When omitted or empty, the agent does not receive `emporix-token`. Each value must be a scope the caller is allowed to grant.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("eventScopes")]
+        public System.Collections.Generic.ICollection<string>? EventScopes { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -2527,7 +2714,7 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("triggers")]
-        public System.Collections.Generic.ICollection<System.Text.Json.JsonElement> Triggers { get; set; } = new System.Collections.ObjectModel.Collection<System.Text.Json.JsonElement>();
+        public System.Collections.Generic.ICollection<AgentTrigger> Triggers { get; set; } = new System.Collections.ObjectModel.Collection<AgentTrigger>();
 
         [System.Text.Json.Serialization.JsonPropertyName("agentCollaborations")]
         public AgentCollaborations? AgentCollaborations { get; set; } = default!;
@@ -2581,7 +2768,7 @@ namespace Viu.Emporix.AiServiceModels
         public System.Collections.Generic.ICollection<NativeToolReferenceRequest>? NativeTools { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("llmConfig")]
-        public System.Text.Json.JsonElement? LlmConfig { get; set; } = default!;
+        public LlmConfigRequest LlmConfig { get; set; } = new LlmConfigRequest();
 
         [System.Text.Json.Serialization.JsonPropertyName("mcpServers")]
         public AgentMcpServersRequest McpServers { get; set; } = new AgentMcpServersRequest();
@@ -2608,7 +2795,7 @@ namespace Viu.Emporix.AiServiceModels
         public AgentNativeToolsResponse? NativeTools { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("llmConfig")]
-        public System.Text.Json.JsonElement? LlmConfig { get; set; } = default!;
+        public LlmConfigResponse? LlmConfig { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mcpServers")]
         public AgentMcpServersResponse? McpServers { get; set; } = default!;
@@ -2658,7 +2845,7 @@ namespace Viu.Emporix.AiServiceModels
         public AgentNativeToolsResponse? NativeTools { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("llmConfig")]
-        public System.Text.Json.JsonElement? LlmConfig { get; set; } = default!;
+        public LlmConfigResponse? LlmConfig { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mcpServers")]
         public AgentMcpServersResponse? McpServers { get; set; } = default!;
@@ -3153,7 +3340,7 @@ namespace Viu.Emporix.AiServiceModels
         /// Generated images and files. Omitted when the reply has none.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("artifacts")]
-        public System.Collections.Generic.ICollection<System.Text.Json.JsonElement>? Artifacts { get; set; } = default!;
+        public System.Collections.Generic.ICollection<ChatArtifact>? Artifacts { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("mixins")]
         public ProvenanceMixins? Mixins { get; set; } = default!;
@@ -3173,36 +3360,25 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     /// <summary>
-    /// Metadata for one generated image or file.
+    /// Metadata for one generated image or file. The value of `status` determines whether `artifactId` or `errorCode` is present.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ChatArtifact
     {
 
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    /// <summary>
-    /// A generated file that was not stored.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class ChatArtifactFailed
-    {
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactStatus>))]
+        public ChatArtifactStatus Status { get; set; } = default!;
 
         /// <summary>
-        /// Generated content type.
+        /// Media asset id. Present when `status` is `ready`.
         /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("artifactId")]
+        public string? ArtifactId { get; set; } = default!;
+
         [System.Text.Json.Serialization.JsonPropertyName("kind")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactFailedKind>))]
-        public ChatArtifactFailedKind Kind { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactKind>))]
+        public ChatArtifactKind Kind { get; set; } = default!;
 
         /// <summary>
         /// File name.
@@ -3223,14 +3399,7 @@ namespace Viu.Emporix.AiServiceModels
         public int Size { get; set; } = default!;
 
         /// <summary>
-        /// `failed`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactFailedStatus>))]
-        public ChatArtifactFailedStatus Status { get; set; } = default!;
-
-        /// <summary>
-        /// Failure code.
+        /// Failure code. Present when `status` is `failed`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("errorCode")]
         public string? ErrorCode { get; set; } = default!;
@@ -3249,6 +3418,50 @@ namespace Viu.Emporix.AiServiceModels
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
             set { _additionalProperties = value; }
         }
+
+    }
+
+    /// <summary>
+    /// A generated file whose bytes are stored. `artifactId` is present.
+    /// </summary>
+
+    /// <summary>
+    /// A generated file that was not stored.
+    /// </summary>
+
+    /// <summary>
+    /// Whether the generated file was stored (`ready`) or not (`failed`).
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactStatus>))]
+    public enum ChatArtifactStatus
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"ready")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("ready")]
+        Ready = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"failed")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("failed")]
+        Failed = 1,
+
+    }
+
+    /// <summary>
+    /// Generated content type.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactKind>))]
+    public enum ChatArtifactKind
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"image")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("image")]
+        Image = 0,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"file")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("file")]
+        File = 1,
 
     }
 
@@ -3925,6 +4138,33 @@ namespace Viu.Emporix.AiServiceModels
 
     }
 
+    /// <summary>
+    /// Partial update operation.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class PatchOperation
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("op")]
+        public string Op { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("path")]
+        public string Path { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public Value? Value { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ExportResponse : DataWithChecksum
     {
@@ -4364,30 +4604,6 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class PatchOperation
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("op")]
-        public string Op { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("path")]
-        public string Path { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("value")]
-        public Value? Value { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Expand2>))]
     public enum Expand2
     {
@@ -4704,48 +4920,6 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<EmporixLlmProvider>))]
-    public enum EmporixLlmProvider
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"emporix_openai")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("emporix_openai")]
-        Emporix_openai = 0,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SelfHostedLlmProvider>))]
-    public enum SelfHostedLlmProvider
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"self_hosted_ollama")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("self_hosted_ollama")]
-        Self_hosted_ollama = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"self_hosted_vllm")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("self_hosted_vllm")]
-        Self_hosted_vllm = 1,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SelfHostedLlmBaseProvider>))]
-    public enum SelfHostedLlmBaseProvider
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"ANTHROPIC")]
-        ANTHROPIC = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"GOOGLE")]
-        GOOGLE = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"OPENAI")]
-        OPENAI = 2,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<OAuthGrantType>))]
     public enum OAuthGrantType
     {
@@ -4753,33 +4927,6 @@ namespace Viu.Emporix.AiServiceModels
         [System.Runtime.Serialization.EnumMember(Value = @"client_credentials")]
         [System.Text.Json.Serialization.JsonStringEnumMemberName("client_credentials")]
         Client_credentials = 0,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class AgentCollaboration
-    {
-
-        /// <summary>
-        /// Identifier of the agent.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("agentId")]
-        public string? AgentId { get; set; } = default!;
-
-        /// <summary>
-        /// Description of the agent collaboration.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("description")]
-        public string? Description { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
 
     }
 
@@ -4992,58 +5139,6 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactKind>))]
-    public enum ChatArtifactKind
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"image")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("image")]
-        Image = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"file")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("file")]
-        File = 1,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactStatus>))]
-    public enum ChatArtifactStatus
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"ready")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("ready")]
-        Ready = 0,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactFailedKind>))]
-    public enum ChatArtifactFailedKind
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"image")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("image")]
-        Image = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"file")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("file")]
-        File = 1,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ChatArtifactFailedStatus>))]
-    public enum ChatArtifactFailedStatus
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"failed")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("failed")]
-        Failed = 0,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Provenance
     {
 
@@ -5124,6 +5219,21 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class Value
+    {
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<ExecutionsResponseGranularity>))]
     public enum ExecutionsResponseGranularity
     {
@@ -5136,21 +5246,6 @@ namespace Viu.Emporix.AiServiceModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"WEEK")]
         WEEK = 2,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Value
-    {
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
 
     }
 

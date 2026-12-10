@@ -88,27 +88,9 @@ internal static partial class SpecPatches
         {
             ["ai-service"] =
             [
-                new SpecPatch(
-                    "upstream: the element schema of the partial-update operation list is "
-                    + "written inline with no title, so the generator has no name for it "
-                    + "and emits Anonymous. A title names it PatchOperation.",
-                    Title(
-                        "patchOperation",
-                        "      description: Partial update operation list.\n      items:\n        type: object\n        properties:",
-                        "      description: Partial update operation list.\n      items:\n        type: object\n        title: patchOperation\n        properties:")),
-
-                // Anchored on the element's own properties, not on the array's
-                // description: upstream reworded that description, the patch
-                // anchored there reported itself stale, and the defect stayed — the
-                // element came out as Anonymous2.
-                new SpecPatch(
-                    "upstream: the element schema of AgentCollaborations is written "
-                    + "inline with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it AgentCollaboration.",
-                    Title(
-                        "agentCollaboration",
-                        "      items:\n        type: object\n        properties:\n          agentId:\n            type: string\n            description: Identifier of the agent.\n          description:\n            type: string\n            description: Description of the agent collaboration.",
-                        "      items:\n        type: object\n        title: agentCollaboration\n        properties:\n          agentId:\n            type: string\n            description: Identifier of the agent.\n          description:\n            type: string\n            description: Description of the agent collaboration.")),
+                DropDiscriminators(
+                    "RagEmporixEmbeddingConfigRequest, RagEmporixEmbeddingConfigResponse, "
+                    + "LlmConfigRequest, LlmConfigResponse, AgentTrigger and ChatArtifact"),
             ],
             ["category"] =
             [
@@ -153,250 +135,7 @@ internal static partial class SpecPatches
             // Same defect in both customer specifications, so one reason for both.
             ["customer"] = [PreferredSiteDefault()],
             ["customer-service"] = [PreferredSiteDefault()],
-            ["customer-segment"] =
-            [
-                new SpecPatch(
-                    "upstream: the element schema of CategoryTreeResponse is written "
-                    + "inline with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it CategoryTreeNode.",
-                    Title(
-                        "categoryTreeNode",
-                        "      items:\n        type: object\n        properties:",
-                        "      items:\n        type: object\n        title: categoryTreeNode\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the object member composed into CommonSegment is written "
-                    + "inline with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it SegmentCore.",
-                    Title(
-                        "segmentCore",
-                        "    CommonSegment:\n      type: object\n      description: |\n\n      allOf:\n        - type: object\n          properties:",
-                        "    CommonSegment:\n      type: object\n      description: |\n\n      allOf:\n        - type: object\n          title: segmentCore\n          properties:")),
-
-                new SpecPatch(
-                    "upstream: the object member composed into ItemAssignmentUpsert is "
-                    + "written inline with no title, so the generator has no name for it "
-                    + "and emits Anonymous. A title names it ItemAssignmentCore.",
-                    Title(
-                        "itemAssignmentCore",
-                        "    ItemAssignmentUpsert:\n      type: object\n      description: |\n\n      allOf:\n        - type: object\n          properties:",
-                        "    ItemAssignmentUpsert:\n      type: object\n      description: |\n\n      allOf:\n        - type: object\n          title: itemAssignmentCore\n          properties:")),
-            ],
-            ["import-service"] =
-            [
-                new SpecPatch(
-                    "upstream: the response of the stream-order read is written inline with "
-                    + "no title, so the generator numbers it — Response2, a name the next "
-                    + "inline response upstream would shift. A title names it StreamOrder.",
-                    Title(
-                        "streamOrder",
-                        "              schema:\n                type: object\n                properties:\n                  order:\n                    type: array\n                    items:\n                      type: string\n                    description: Stream names in the order they run.",
-                        "              schema:\n                type: object\n                title: streamOrder\n                properties:\n                  order:\n                    type: array\n                    items:\n                      type: string\n                    description: Stream names in the order they run.")),
-
-                new SpecPatch(
-                    "upstream: the response of the file upload limits read is written inline "
-                    + "with no title, so the generator numbers it — Response2, which pushed the "
-                    + "next numbered schema to Response3. A title names it FileUploadLimits.",
-                    Title(
-                        "fileUploadLimits",
-                        "              schema:\n                type: object\n                properties:\n                  maxUploadBytes:",
-                        "              schema:\n                type: object\n                title: fileUploadLimits\n                properties:\n                  maxUploadBytes:")),
-            ],
-            ["search-service"] =
-            [
-                new SpecPatch(
-                    "upstream: queries is a oneOf of a list of query nodes and one node. NSwag "
-                    + "keeps the list, and the union rule would turn it into raw JSON. One node "
-                    + "covers both — the specification stores a list as one or group, and a saved "
-                    + "search returns a single node — so queries is narrowed to it on both bodies.",
-                    ReplaceAll(
-                        "          oneOf:\n            - type: array\n              items:\n                $ref: '#/components/schemas/QueryNode'\n            - $ref: '#/components/schemas/QueryNode'",
-                        "          allOf:\n            - $ref: '#/components/schemas/QueryNode'")),
-                new SpecPatch(
-                    "upstream: boost declares default 1, which the generator turns into an "
-                    + "initializer, so every query node would send boost — an and or an or group "
-                    + "too, which the specification forbids combining with a query. Without the "
-                    + "default the property stays null, and the server's own default applies.",
-                    ReplaceAll(
-                        "          exclusiveMinimum: true\n          default: 1\n",
-                        "          exclusiveMinimum: true\n")),
-            ],
-            ["label-service"] =
-            [
-                new SpecPatch(
-                    "upstream: the element schema of the 400 response's details list is "
-                    + "written inline with no title, so the generator has no name for it "
-                    + "and emits Anonymous. A title names it ErrorDetail.",
-                    Title(
-                        "errorDetail",
-                        "            items:\n              type: object\n              properties:",
-                        "            items:\n              type: object\n              title: errorDetail\n              properties:")),
-            ],
-            ["product"] =
-            [
-                new SpecPatch(
-                    "upstream: the element schema of bundledProducts, which is the type a "
-                    + "caller has to name when building a bundle is written inline with no "
-                    + "title, so the generator has no name for it and emits Anonymous. A "
-                    + "title names it BundledProduct.",
-                    Title(
-                        "bundledProduct",
-                        "      items:\n        type: object\n        properties:",
-                        "      items:\n        type: object\n        title: bundledProduct\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the element schema of salePricesData is written inline "
-                    + "with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it SalePrice.",
-                    Title(
-                        "salePrice",
-                        "      items:\n        description: Mixins of the `salePricesData`.\n        properties:",
-                        "      items:\n        description: Mixins of the `salePricesData`.\n        title: salePrice\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the element schema of productMedia is written inline with "
-                    + "no title, so the generator has no name for it and emits Anonymous. A "
-                    + "title names it ProductMediaFile.",
-                    Title(
-                        "productMediaFile",
-                        "        type: object\n        additionalProperties: false\n        properties:",
-                        "        type: object\n        additionalProperties: false\n        title: productMediaFile\n        properties:")),
-            ],
-            ["quote"] =
-            [
-                new SpecPatch(
-                    "upstream: the element schema of QuoteUpdateRequest is written inline "
-                    + "with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it PatchOperation.",
-                    Title(
-                        "patchOperation",
-                        "    QuoteUpdateRequest:\n      type: array\n      description: Quote update operation list.\n      items:\n        type: object\n        properties:",
-                        "    QuoteUpdateRequest:\n      type: array\n      description: Quote update operation list.\n      items:\n        type: object\n        title: patchOperation\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the element schema of QuoteHistory is written inline with "
-                    + "no title, so the generator has no name for it and emits Anonymous. A "
-                    + "title names it QuoteHistoryEntry.",
-                    Title(
-                        "quoteHistoryEntry",
-                        "    QuoteHistory:\n      type: array\n      description: Quote update operation list.\n      items:\n        type: object\n        properties:",
-                        "    QuoteHistory:\n      type: array\n      description: Quote update operation list.\n      items:\n        type: object\n        title: quoteHistoryEntry\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the object member composed into the "
-                    + "QuoteItemsReplaceUpdate element is written inline with no title, so "
-                    + "the generator has no name for it and emits Anonymous. A title names "
-                    + "it QuoteItemReplacement.",
-                    Title(
-                        "quoteItemReplacement",
-                        "      description: Quote item ID.\n      items:\n        allOf:",
-                        "      description: Quote item ID.\n      items:\n        title: quoteItemReplacement\n        allOf:")),
-
-                new SpecPatch(
-                    "upstream: the element schema of QuoteItemIds is written inline with "
-                    + "no title, so the generator has no name for it and emits Anonymous. A "
-                    + "title names it QuoteItemReference.",
-                    Title(
-                        "quoteItemReference",
-                        "      description: List of item IDs.\n      items:\n        type: object\n        properties:",
-                        "      description: List of item IDs.\n      items:\n        type: object\n        title: quoteItemReference\n        properties:")),
-            ],
-            ["schema"] =
-            [
-                new SpecPatch(
-                    "upstream: the object member composed into a schema-update response "
-                    + "element is written inline with no title, so the generator has no "
-                    + "name for it and emits Anonymous. A title names it SchemaReference.",
-                    Title(
-                        "schemaReference",
-                        "              type: array\n              items:\n                allOf:",
-                        "              type: array\n              items:\n                title: schemaReference\n                allOf:")),
-
-                new SpecPatch(
-                    "upstream: the element schema of BulkResponse is written inline with "
-                    + "no title, so the generator has no name for it and emits Anonymous. A "
-                    + "title names it BulkResponseEntry.",
-                    Title(
-                        "bulkResponseEntry",
-                        "      items:\n        type: object\n        properties:",
-                        "      items:\n        type: object\n        title: bulkResponseEntry\n        properties:")),
-            ],
-            ["sequential-id"] =
-            [
-                new SpecPatch(
-                    "upstream: the value schema of SchemaBatchNextIdRequest is written "
-                    + "inline with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it NextIdRequest.",
-                    Title(
-                        "nextIdRequest",
-                        "      additionalProperties:\n        type: object\n        properties:",
-                        "      additionalProperties:\n        type: object\n        title: nextIdRequest\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the value schema of SchemaBatchNextIdResponse is written "
-                    + "inline with no title, so the generator has no name for it and emits "
-                    + "Anonymous. A title names it NextIdResult.",
-                    Title(
-                        "nextIdResult",
-                        "      type: object\n      additionalProperties:\n        type: object\n        description: Properties used as placeholders.\n        properties:",
-                        "      type: object\n      additionalProperties:\n        type: object\n        description: Properties used as placeholders.\n        title: nextIdResult\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the value schema of Placeholders is written inline with no "
-                    + "title, so the generator has no name for it and emits Anonymous. A "
-                    + "title names it PlaceholderDefinition.",
-                    Title(
-                        "placeholderDefinition",
-                        "      description: Placeholder definitions used in `preText` and `postText`. Names must start and end with `__`.\n      additionalProperties:\n        type: object\n        description: Properties used as placeholders.\n        properties:",
-                        "      description: Placeholder definitions used in `preText` and `postText`. Names must start and end with `__`.\n      additionalProperties:\n        type: object\n        description: Properties used as placeholders.\n        title: placeholderDefinition\n        properties:")),
-            ],
-            ["shipping"] =
-            [
-                new SpecPatch(
-                    "upstream: the element schema of Patch is written inline with no "
-                    + "title, so the generator has no name for it and emits Anonymous. A "
-                    + "title names it PatchOperation.",
-                    Title(
-                        "patchOperation",
-                        "      items:\n        type: object\n        properties:",
-                        "      items:\n        type: object\n        title: patchOperation\n        properties:")),
-
-                new SpecPatch(
-                    "upstream: the element schema of a bulk response is titled «bulk "
-                    + "response», which is no valid type name, so the generator ignores it "
-                    + "and emits Anonymous. Replacing the title names it BulkResponseEntry. "
-                    + "This repair used to add a second title instead, which made the file "
-                    + "invalid YAML that only a reader keeping the last duplicate key accepts.",
-                    Title(
-                        "bulkResponseEntry",
-                        "                items:\n                  title: bulk response\n                  description: Schema for API bulk response.",
-                        "                items:\n                  title: bulkResponseEntry\n                  description: Schema for API bulk response.")),
-            ],
-            ["webhook"] =
-            [
-                new SpecPatch(
-                    "upstream: the object member composed into the single webhook-config "
-                    + "response is written inline with no title, so the generator has no "
-                    + "name for it and emits Anonymous. A title names it WebhookConfig. "
-                    + "These two response schemas are structurally identical and collapse "
-                    + "into one anonymous type today; distinct titles keep them apart, "
-                    + "which is what the specification describes.",
-                    Title(
-                        "webhookConfig",
-                        "        application/json:\n          schema:\n            allOf:",
-                        "        application/json:\n          schema:\n            title: webhookConfig\n            allOf:")),
-
-                new SpecPatch(
-                    "upstream: the object member composed into the webhook-config list "
-                    + "response is written inline with no title, so the generator has no "
-                    + "name for it and emits Anonymous. A title names it "
-                    + "WebhookConfigListItem. See the note on webhookConfig: the sibling "
-                    + "response is the same shape.",
-                    Title(
-                        "webhookConfigListItem",
-                        "            type: array\n            items:\n              allOf:",
-                        "            type: array\n            items:\n              title: webhookConfigListItem\n              allOf:")),
-            ],
+            ["webhook"] = [DropDiscriminators("WebhookConfigUpdate and WebhookConfigCreation")],
         };
 
     /// <summary>
@@ -521,4 +260,47 @@ internal static partial class SpecPatches
         => yaml => yaml.Contains(find, StringComparison.Ordinal)
             ? yaml.Replace(find, replace, StringComparison.Ordinal)
             : null;
+
+    /// <summary>
+    /// Removes every <c>discriminator</c> block from a specification.
+    /// </summary>
+    /// <remarks>
+    /// <para>
+    /// On 2026-12-09 Emporix rewrote its provider and trigger unions as one base
+    /// schema carrying every property plus a <c>discriminator</c> whose mapping
+    /// points at subtypes that only tighten <c>required</c> or narrow one
+    /// property. NSwag turns a discriminator into
+    /// <c>[JsonInheritanceConverter]</c>, a reflection-based converter the JSON
+    /// source generator rejects with <c>SYSLIB1223</c>, and drops the
+    /// discriminator property itself from the base class — the build fails, and
+    /// even if it did not, a caller could no longer set <c>provider</c>.
+    /// </para>
+    /// <para>
+    /// Without the block the base schema is an ordinary object with the
+    /// discriminator as a plain property, which is exactly what goes over the
+    /// wire. Nothing is invented and nothing is lost: every property the
+    /// subtypes name is already declared on the base.
+    /// </para>
+    /// </remarks>
+    private static SpecPatch DropDiscriminators(string schemas)
+        => new(
+            $"upstream: {schemas} declare a discriminator. NSwag turns it into a "
+            + "reflection-based JsonInheritanceConverter the JSON source generator rejects, "
+            + "and removes the discriminator property from the base class. Without the "
+            + "discriminator each base schema is a plain object that carries the "
+            + "discriminator as an ordinary property, which is what the API sends.",
+            yaml =>
+            {
+                string next = DiscriminatorBlock().Replace(yaml, string.Empty);
+                return next == yaml ? null : next;
+            });
+
+    /// <summary>
+    /// A <c>discriminator</c> mapping with its property name and every mapping
+    /// entry, at whatever depth it sits.
+    /// </summary>
+    [GeneratedRegex(
+        @"^(?<indent>[ ]+)discriminator:\n\k<indent>  propertyName: \w+\n\k<indent>  mapping:\n(?:\k<indent>    [^\n]+\n)+",
+        RegexOptions.Multiline)]
+    private static partial Regex DiscriminatorBlock();
 }

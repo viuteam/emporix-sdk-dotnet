@@ -332,6 +332,18 @@ paths:
       summary: Retrieving status transitions for an order
       description: |
         Retrieves all possible status transitions for a specific order. To be used by tenant employees.
+
+        Which transitions the endpoint returns depends on the current order status:
+
+        | Current status | Possible transitions |
+        | --- | --- |
+        | `IN_CHECKOUT` | `CREATED`, `DECLINED` |
+        | `CREATED` | `CONFIRMED`, `DECLINED` |
+        | `CONFIRMED` | `SHIPPED`, `COMPLETED`, `DECLINED` |
+        | `SHIPPED` | `COMPLETED` |
+        | `COMPLETED`, `DECLINED` | None |
+
+        A `CONFIRMED` order offers the `SHIPPED` transition whether or not it has shipment data.
       security:
         - OAuth2:
             - order.order_read
@@ -364,6 +376,20 @@ paths:
       summary: Updating order status
       description: |
         Updates the status of a specific order. To be used by tenant employees.
+
+        You can change the status only to one of the transitions available for the order's current status:
+
+        | Current status | Possible transitions |
+        | --- | --- |
+        | `IN_CHECKOUT` | `CREATED`, `DECLINED` |
+        | `CREATED` | `CONFIRMED`, `DECLINED` |
+        | `CONFIRMED` | `SHIPPED`, `COMPLETED`, `DECLINED` |
+        | `SHIPPED` | `COMPLETED` |
+        | `COMPLETED`, `DECLINED` | None |
+
+        A `CONFIRMED` order can change to `SHIPPED` whether or not it has shipment data. To check the transitions available for an order, use the [Retrieving status transitions for an order](https://developer.emporix.io/api-documentation/api-guides/orders/order/api-reference/orders-tenant-managed#get-order-v2-tenant-salesorders-orderid-transitions) endpoint.
+
+        If you send the current status of the order, the order doesn't change and the endpoint returns `204`. If you send a status that isn't an available transition, the endpoint returns `403`.
       security:
         - OAuth2:
             - order.order_update
@@ -710,7 +736,7 @@ paths:
       description: |
         Updates the status of a specific order. To be used by customers on the storefront.
 
-        **Note**: Customers can only change the order status from `CREATED` to `DECLINED`.
+        **Note**: Customers can change the order status only from `CREATED` or `CONFIRMED` to `DECLINED`.
 
         **Note**: If the customer's access token has a site and the order is on another site or has no site, the endpoint returns `403` with the message `Order id {orderId} is not on site {site}.`, where `{site}` is the site of the customer's access token. The order status does not change.
 

@@ -324,6 +324,89 @@ namespace Viu.Emporix.SchemaModels
 
     }
 
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ArrayType
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SchemaAttributeType>))]
+        public SchemaAttributeType Type { get; set; } = default!;
+
+        /// <summary>
+        /// List of available values for the attribute. Only valid for `ENUM` and `REFERENCE` type.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("values")]
+        public System.Collections.Generic.ICollection<SchemaAttributeValue>? Values { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("localized")]
+        public bool? Localized { get; set; } = default!;
+
+        /// <summary>
+        /// Whether each array item accepts `null`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("nullable")]
+        public bool? Nullable { get; set; } = default!;
+
+        /// <summary>
+        /// Object properties for an array whose `arrayType.type` is `OBJECT`.
+        /// <br/>
+        /// <br/>For localized `OBJECT` items, these properties define each language value. None of the nested properties can be localized.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("attributes")]
+        public System.Collections.Generic.ICollection<SchemaAttribute>? Attributes { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class SchemaFileAttributeArrayType
+    {
+
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SchemaAttributeType>))]
+        public SchemaAttributeType Type { get; set; } = default!;
+
+        /// <summary>
+        /// List of available values for `ENUM` or `REFERENCE` array items.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("values")]
+        public System.Collections.Generic.ICollection<SchemaAttributeValue>? Values { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("localized")]
+        public bool? Localized { get; set; } = default!;
+
+        /// <summary>
+        /// Whether each array item accepts `null`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("nullable")]
+        public bool? Nullable { get; set; } = default!;
+
+        /// <summary>
+        /// Nested properties of an `OBJECT` array item.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("attributes")]
+        public System.Collections.Generic.ICollection<SchemaFileAttributeResponse>? Attributes { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     /// <summary>
     /// Schema attribute.
     /// </summary>
@@ -360,7 +443,7 @@ namespace Viu.Emporix.SchemaModels
         /// Parsed type information for items of an `ARRAY` attribute.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("arrayType")]
-        public SchemaFileArrayType? ArrayType { get; set; } = default!;
+        public SchemaFileAttributeArrayType? ArrayType { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -861,6 +944,18 @@ namespace Viu.Emporix.SchemaModels
 
     }
 
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CustomInstanceBulkUpsertItem : CustomInstanceUpdate
+    {
+
+        /// <summary>
+        /// Custom instance id
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string Id { get; set; } = default!;
+
+    }
+
     /// <summary>
     /// Ownership of the custom instance. It can be assigned explicitly during creation by users with a `manage` scope, or populated automatically based on who created the custom instance. Once set, the owner is immutable and cannot be modified.
     /// <br/>
@@ -1007,6 +1102,48 @@ namespace Viu.Emporix.SchemaModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class BulkResponseEntry
+    {
+
+        /// <summary>
+        /// Index of the processed item, matching the item position in request body.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("index")]
+        public int? Index { get; set; } = default!;
+
+        /// <summary>
+        /// HTTP Status Code.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("code")]
+        public int? Code { get; set; } = default!;
+
+        /// <summary>
+        /// HTTP Status description
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("status")]
+        public string? Status { get; set; } = default!;
+
+        /// <summary>
+        /// Error message.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        [System.Text.Json.Serialization.JsonPropertyName("details")]
+        public System.Collections.Generic.ICollection<Details2>? Details { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class BulkPatchCustomInstanceRequest
     {
 
@@ -1148,18 +1285,6 @@ namespace Viu.Emporix.SchemaModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SchemaReference : CustomInstanceUpdate
-    {
-
-        /// <summary>
-        /// Custom instance id
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public string Id { get; set; } = default!;
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Response
     {
 
@@ -1176,7 +1301,7 @@ namespace Viu.Emporix.SchemaModels
         public string? ErrorCode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("details")]
-        public System.Collections.Generic.ICollection<Details2>? Details { get; set; } = default!;
+        public System.Collections.Generic.ICollection<Details3>? Details { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1221,7 +1346,7 @@ namespace Viu.Emporix.SchemaModels
         public string? Message { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("details")]
-        public System.Collections.Generic.ICollection<Details3>? Details { get; set; } = default!;
+        public System.Collections.Generic.ICollection<Details4>? Details { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1269,48 +1394,6 @@ namespace Viu.Emporix.SchemaModels
         public string? ErrorCode { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("details")]
-        public System.Collections.Generic.ICollection<Details4>? Details { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class BulkResponseEntry
-    {
-
-        /// <summary>
-        /// Index of the processed item, matching the item position in request body.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("index")]
-        public int? Index { get; set; } = default!;
-
-        /// <summary>
-        /// HTTP Status Code.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("code")]
-        public int? Code { get; set; } = default!;
-
-        /// <summary>
-        /// HTTP Status description
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("status")]
-        public string? Status { get; set; } = default!;
-
-        /// <summary>
-        /// Error message.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("message")]
-        public string? Message { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("details")]
         public System.Collections.Generic.ICollection<Details5>? Details { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
@@ -1339,89 +1422,6 @@ namespace Viu.Emporix.SchemaModels
 
         [System.Text.Json.Serialization.JsonPropertyName("moreInfo")]
         public string? MoreInfo { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SchemaFileArrayType
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SchemaAttributeType>))]
-        public SchemaAttributeType Type { get; set; } = default!;
-
-        /// <summary>
-        /// List of available values for `ENUM` or `REFERENCE` array items.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("values")]
-        public System.Collections.Generic.ICollection<SchemaAttributeValue>? Values { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("localized")]
-        public bool? Localized { get; set; } = default!;
-
-        /// <summary>
-        /// Whether each array item accepts `null`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("nullable")]
-        public bool? Nullable { get; set; } = default!;
-
-        /// <summary>
-        /// Nested properties of an `OBJECT` array item.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("attributes")]
-        public System.Collections.Generic.ICollection<SchemaFileAttributeResponse>? Attributes { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class ArrayType
-    {
-
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SchemaAttributeType>))]
-        public SchemaAttributeType Type { get; set; } = default!;
-
-        /// <summary>
-        /// List of available values for the attribute. Only valid for `ENUM` and `REFERENCE` type.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("values")]
-        public System.Collections.Generic.ICollection<SchemaAttributeValue>? Values { get; set; } = default!;
-
-        [System.Text.Json.Serialization.JsonPropertyName("localized")]
-        public bool? Localized { get; set; } = default!;
-
-        /// <summary>
-        /// Whether each array item accepts `null`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("nullable")]
-        public bool? Nullable { get; set; } = default!;
-
-        /// <summary>
-        /// Object properties for an array whose `arrayType.type` is `OBJECT`.
-        /// <br/>
-        /// <br/>For localized `OBJECT` items, these properties define each language value. None of the nested properties can be localized.
-        /// <br/>
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("attributes")]
-        public System.Collections.Generic.ICollection<SchemaAttribute>? Attributes { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1567,6 +1567,27 @@ namespace Viu.Emporix.SchemaModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class Details2
+    {
+
+        /// <summary>
+        /// Error details.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationOp>))]
     public enum PatchOperationOp
     {
@@ -1586,7 +1607,7 @@ namespace Viu.Emporix.SchemaModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Details2
+    public partial class Details3
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("field")]
@@ -1634,7 +1655,7 @@ namespace Viu.Emporix.SchemaModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Details3
+    public partial class Details4
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("field")]
@@ -1682,7 +1703,7 @@ namespace Viu.Emporix.SchemaModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Details4
+    public partial class Details5
     {
 
         [System.Text.Json.Serialization.JsonPropertyName("field")]
@@ -1696,27 +1717,6 @@ namespace Viu.Emporix.SchemaModels
 
         [System.Text.Json.Serialization.JsonPropertyName("moreInfo")]
         public string? MoreInfo { get; set; } = default!;
-
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
-
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class Details5
-    {
-
-        /// <summary>
-        /// Error details.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("message")]
-        public string? Message { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

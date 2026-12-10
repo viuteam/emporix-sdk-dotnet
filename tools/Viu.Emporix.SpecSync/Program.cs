@@ -171,7 +171,10 @@ async Task<int> GenerateAsync()
         IReadOnlyList<string> resolved = await PostProcessAsync(
             output,
             LocalizedProperties.Read(await File.ReadAllTextAsync(input)),
-        LocalizedProperties.ReadUnions(await File.ReadAllTextAsync(input)),
+            [
+                .. LocalizedProperties.ReadUnions(await File.ReadAllTextAsync(input)),
+                .. GeneratedCodeFixer.RawJsonProperties.GetValueOrDefault(spec.Name) ?? [],
+            ],
             GeneratedCodeFixer.PinnedTypeNames.GetValueOrDefault(spec.Name) ?? []);
         Console.WriteLine(resolved.Count == 0
             ? $"  {spec.Name} → Generated/{typeName}.cs"
