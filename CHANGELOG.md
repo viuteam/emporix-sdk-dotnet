@@ -9,6 +9,17 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.26.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.25.0...v0.26.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* sync Emporix specifications and build the discriminated AI and webhook schemas as plain typed objects ([#150](https://github.com/viuteam/emporix-sdk-dotnet/issues/150))
+
+### Added
+
+* sync Emporix specifications and build the discriminated AI and webhook schemas as plain typed objects ([#150](https://github.com/viuteam/emporix-sdk-dotnet/issues/150)) ([f955dff](https://github.com/viuteam/emporix-sdk-dotnet/commit/f955dffa51c615c8cbc68842e908550d7c7a555e))
+
 ## [0.25.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.24.0...v0.25.0) (2026-12-09)
 
 
