@@ -9,6 +9,13 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.26.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.26.0...v0.26.1) (2026-12-10)
+
+
+### Fixed
+
+* write mixins from a JsonElement or a JsonObject in every service ([#152](https://github.com/viuteam/emporix-sdk-dotnet/issues/152)) ([b4e927c](https://github.com/viuteam/emporix-sdk-dotnet/commit/b4e927c0660af60a12fb822a8f979976004dbd29))
+
 ## [0.26.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.25.0...v0.26.0) (2026-12-10)
 
 
