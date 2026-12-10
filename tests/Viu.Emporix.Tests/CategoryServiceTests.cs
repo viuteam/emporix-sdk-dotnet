@@ -1,6 +1,8 @@
 using System.Net;
+using System.Text.Json;
 using Microsoft.Extensions.Options;
 using Viu.Emporix.CategoryModels;
+using Viu.Emporix.Mixins;
 
 namespace Viu.Emporix.Tests;
 
@@ -113,6 +115,63 @@ public class CategoryServiceTests
         Assert.Equal(HttpMethod.Patch, handler.RequestMethods[0]);
         Assert.Equal("/category/acme/categories/cat1?publish=true", Uri(handler, 0));
         Assert.Equal("/category/acme/categories/cat1", Uri(handler, 1));
+    }
+
+    // 0.26.0 threw NotSupportedException before the request left: Mixins is
+    // object, so the serializer resolves the JsonElement the writer produces by
+    // its runtime type, and CategoryJsonContext had no metadata for it.
+    [Fact]
+    public async Task Updating_a_category_writes_the_mixins_from_a_writer()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        CategoryService categories = Create(handler);
+        MixinDescriptor<TestDeliveryMixin> delivery = new()
+        {
+            Key = "deliveryOptions",
+            Entity = "CATEGORY",
+            Url = "https://cdn.emporix.io/deliveryOptionsMixIn.v6.json",
+            Version = 6,
+            TypeInfo = TestMixinContext.Default.TestDeliveryMixin,
+            Attributes = new Dictionary<string, string>(StringComparer.Ordinal) { ["Packaging"] = "packaging" },
+        };
+        MixinWriter writer = MixinWriter.Create().Set(delivery, new TestDeliveryMixin { Packaging = "Paper" });
+
+        await categories.UpdateAsync("cat1", new CategoryPartialUpdateRequest
+        {
+            Mixins = writer.Values,
+            Metadata = new MetadataUpdate { Version = 4, Mixins = writer.SchemaUrls },
+        });
+
+        using JsonDocument body = JsonDocument.Parse(handler.RequestBodies[0]);
+        Assert.Equal(HttpMethod.Patch, handler.RequestMethods[0]);
+        Assert.Equal(
+            """{"deliveryOptions":{"packaging":"Paper"}}""",
+            body.RootElement.GetProperty("mixins").GetRawText());
+        Assert.Equal(4, body.RootElement.GetProperty("metadata").GetProperty("version").GetInt32());
+        Assert.Equal(
+            "https://cdn.emporix.io/deliveryOptionsMixIn.v6.json",
+            body.RootElement.GetProperty("metadata").GetProperty("mixins").GetProperty("deliveryOptions").GetString());
+    }
+
+    // A localized attribute under languageSchemaVersion 1 is a list of
+    // language and value pairs rather than a map. The SDK holds mixins as raw
+    // JSON, so the list has to come back byte for byte when it is written again.
+    [Fact]
+    public async Task A_localized_mixin_in_the_list_format_survives_a_read_and_a_write()
+    {
+        const string mixins =
+            """{"seo":{"title":[{"language":"de","value":"Schuhe"},{"language":"en","value":"Shoes"}]}}""";
+        StubHttpMessageHandler handler = new((_, call) => call == 1
+            ? StubHttpMessageHandler.Json(HttpStatusCode.OK, $$"""{"id":"cat1","mixins":{{mixins}}}""")
+            : new HttpResponseMessage(HttpStatusCode.NoContent));
+        CategoryService categories = Create(handler);
+
+        Category? category = await categories.GetAsync("cat1");
+        await categories.UpdateAsync("cat1", new CategoryPartialUpdateRequest { Mixins = category!.Mixins });
+
+        Assert.Equal(mixins, Assert.IsType<JsonElement>(category.Mixins).GetRawText());
+        using JsonDocument body = JsonDocument.Parse(handler.RequestBodies[1]);
+        Assert.Equal(mixins, body.RootElement.GetProperty("mixins").GetRawText());
     }
 
     [Fact]
