@@ -63,6 +63,21 @@ public class MixinWriteTests
         }
     }
 
+    // Extension data holds what the model does not declare, as JsonElement
+    // values in an object-typed dictionary, so it threw on write the same way.
+    [Fact]
+    public void A_model_read_from_emporix_is_written_back_with_its_unknown_fields()
+    {
+        const string read = """{"id":"cat1","futureField":{"nested":[1,2]}}""";
+
+        Viu.Emporix.CategoryModels.Category category =
+            JsonSerializer.Deserialize(read, CategoryJsonContext.Default.Category)!;
+        using JsonDocument written = JsonDocument.Parse(
+            JsonSerializer.Serialize(category, CategoryJsonContext.Default.Category));
+
+        Assert.Equal("""{"nested":[1,2]}""", written.RootElement.GetProperty("futureField").GetRawText());
+    }
+
     // Guards the walk itself: a reflection filter that matched nothing would
     // pass every theory above without testing anything.
     [Fact]
