@@ -256,6 +256,11 @@ public sealed class ImportService
     /// the run begins executing, so read them from <see cref="GetRunAsync"/>.
     /// </returns>
     /// <exception cref="EmporixNotFoundException">No configuration exists with this id.</exception>
+    /// <exception cref="EmporixRateLimitException">
+    /// The tenant has used up this month's import limit, <c>maxEntitiesPerMonth</c>.
+    /// This is a quota, not a rate limit: retrying before the month ends is
+    /// refused the same way. <see cref="GetLicenseAsync"/> says when it resets.
+    /// </exception>
     /// <remarks>
     /// <para>
     /// A configuration has at most one run executing and one queued: while it has
@@ -277,6 +282,13 @@ public sealed class ImportService
     /// stream it starts from reads uploaded files, and none has ever had one,
     /// waiting or imported. A dry run is not refused for this, because it reads
     /// the connection's sample file.
+    /// </para>
+    /// <para>
+    /// Once the month's import limit is used up, a real run answers <c>429</c>.
+    /// A dry run is still accepted, and so is a run whose streams only delete,
+    /// because deletions do not count against the limit. A run queued before the
+    /// limit ran out and started after it finishes <c>ABORTED</c>; one that uses
+    /// the limit up part-way skips the rest and finishes <c>PARTIAL</c>.
     /// </para>
     /// <para>
     /// Deliberately not repeatable. A retried start imports the same source
@@ -482,6 +494,10 @@ public sealed class ImportService
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The new run, <c>QUEUED</c> — this call does not wait for it.</returns>
     /// <exception cref="EmporixNotFoundException">No run exists with this id.</exception>
+    /// <exception cref="EmporixRateLimitException">
+    /// The tenant has used up this month's import limit, as for
+    /// <see cref="StartRunAsync"/>. Retrying before the month ends does not help.
+    /// </exception>
     /// <remarks>
     /// Refused with <c>409</c> like <see cref="StartRunAsync"/>, while the
     /// configuration has a run <c>QUEUED</c>, <c>RUNNING</c> or <c>RESUMABLE</c>.
@@ -820,6 +836,19 @@ public sealed class ImportService
     /// <summary>Reads the import tool's licence.</summary>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// <para>
+    /// Also carries this calendar month's usage against <c>maxEntitiesPerMonth</c>
+    /// in <c>MonthlyUsage</c>, including when the limit resets. Only records a
+    /// real run creates or updates count; unchanged skips, failed writes and
+    /// deletions do not.
+    /// </para>
+    /// <para>
+    /// When <c>Enabled</c> is <see langword="false"/> the import tool is switched
+    /// off for the tenant and every other call answers <c>403</c>. This one still
+    /// answers, so it is the way to tell that apart from a missing scope.
+    /// </para>
+    /// </remarks>
     public async Task<ImportLicense?> GetLicenseAsync(
         AuthContext auth = default,
         CancellationToken cancellationToken = default)
