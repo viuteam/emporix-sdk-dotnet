@@ -197,7 +197,8 @@ namespace Viu.Emporix.ImportServiceModels
         /// <br/>* `PROCESSED` – read to completion. Set only once its records have been written, so a run that
         /// <br/>  fails part-way leaves the file importable.
         /// <br/>* `FAILED` – the stream that read the file finished `FAILED`. The file could not be read
-        /// <br/>  (malformed CSV or XML, truncated, wrong charset), or the import failed for another reason,
+        /// <br/>  (malformed, truncated, in the wrong charset, or in a format other than the one the connection
+        /// <br/>  reads), or the import failed for another reason,
         /// <br/>  such as the target being unavailable. Such a file can be queued again with the content the
         /// <br/>  service holds, or uploaded again. Records that fail individually do not
         /// <br/>  put a file here: a stream that finishes with record failures still marks its file imported.
@@ -336,20 +337,37 @@ namespace Viu.Emporix.ImportServiceModels
         /// Where the stream writes. Possible values:
         /// <br/>
         /// <br/>* `emporix.customEntity` – instances of a custom entity type, named by `targetType`.
-        /// <br/>* `emporix.product` – products, including parents and variants. `STANDALONE` streams only.
-        /// <br/>* `emporix.category` – categories of the tenant's category tree. `STANDALONE` streams only.
+        /// <br/>* `emporix.product` – products, including parents and variants.
+        /// <br/>* `emporix.category` – categories of the tenant's category tree.
         /// <br/>* `emporix.price` – prices of products.
         /// <br/>* `emporix.availability` – stock of products at a site.
         /// <br/>* `emporix.media` – images of products, linked by URL. The images stay where they are hosted.
         /// <br/>* `emporix.categoryAssignment` – assignments of products to existing categories.
+        /// <br/>* `emporix.customer` – customers.
+        /// <br/>* `emporix.customerAddress` – addresses in a customer's address book.
+        /// <br/>* `emporix.legalEntity` – legal entities, that is, companies and their subsidiaries.
+        /// <br/>* `emporix.location` – locations of legal entities.
+        /// <br/>* `emporix.contactAssignment` – assignments of customers as contacts of legal entities.
+        /// <br/>
+        /// <br/>The `emporix.product`, `emporix.category`, `emporix.customer`, `emporix.customerAddress`,
+        /// <br/>`emporix.legalEntity`, `emporix.location`, and `emporix.contactAssignment` writers work only in
+        /// <br/>`STANDALONE` and `FAN_OUT` streams.
         /// <br/>
         /// <br/>The price, availability, media, and category assignment writers are normally used by a `FAN_OUT`
         /// <br/>stream whose parent is a product stream. The `FAN_OUT` stream supplies each product's identifier as
         /// <br/>`productId`. A `STANDALONE` stream that uses them maps `productId` itself.
         /// <br/>
-        /// <br/>The writers other than `emporix.customEntity` are catalog writers. The Management Dashboard offers them
-        /// <br/>only to tenants for which Emporix has enabled catalog targets. To have them enabled, contact Emporix
-        /// <br/>support.
+        /// <br/>The `emporix.customerAddress` writer refers to a customer by `customerId`. The
+        /// <br/>`emporix.contactAssignment` writer refers to a customer by `customerId` and to a legal entity by
+        /// <br/>`legalEntityId`. The `emporix.location` writer refers to a legal entity by `legalEntityId` and adds the
+        /// <br/>location to that legal entity's locations. When the mapping leaves the field empty, a `FAN_OUT` stream
+        /// <br/>supplies it from its parent stream: `customerId` from a customer stream, and `legalEntityId` for a
+        /// <br/>location from a legal entity stream. The `legalEntityId` of a contact assignment is always mapped.
+        /// <br/>
+        /// <br/>The `emporix.product`, `emporix.category`, `emporix.price`, `emporix.availability`, `emporix.media`,
+        /// <br/>and `emporix.categoryAssignment` writers are catalog writers. The `emporix.customer`,
+        /// <br/>`emporix.customerAddress`, `emporix.legalEntity`, `emporix.location`, and `emporix.contactAssignment`
+        /// <br/>writers are customer and Client Management writers.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("targetWriter")]
         public string? TargetWriter { get; set; } = default!;
@@ -432,6 +450,25 @@ namespace Viu.Emporix.ImportServiceModels
         /// <br/>`emporix.availability` reads `site`. These price and availability settings are fallback values with no
         /// <br/>default of their own: a record that does not map the field gets the stream's value. A price needs a
         /// <br/>currency and a country, and stock needs a site, from a mapping or from these settings.
+        /// <br/>
+        /// <br/>`emporix.customer` reads the following settings:
+        /// <br/>
+        /// <br/>* `matchField` – how existing customers are found: `EMAIL` (the default) or `ID`. With `EMAIL`, a
+        /// <br/>  customer is found by its `contactEmail`. With `ID`, a customer is found by its customer number, which
+        /// <br/>  is taken from the mapped `id`, or from the stream's key when `id` is not mapped.
+        /// <br/>* `sendPasswordReset` – whether a new customer that is created without a password hash is sent a link
+        /// <br/>  to set a password. Defaults to `false`.
+        /// <br/>
+        /// <br/>`emporix.legalEntity` reads the following setting:
+        /// <br/>
+        /// <br/>* `whenParentMissing` – what happens to a subsidiary whose parent legal entity does not exist yet.
+        /// <br/>  With `HOLD` (the default), the subsidiary waits until its parent is written in the same run, and
+        /// <br/>  fails with the error code `MISSING_REFERENCE` if the parent is still missing at the end of the run.
+        /// <br/>  With `CREATE_THEN_LINK`, the subsidiary is created as a company at once and linked to its parent when
+        /// <br/>  the parent is written in the same run. This applies only when the parent is the only missing record. A
+        /// <br/>  subsidiary that also lists missing locations waits, as with `HOLD`. If the parent is still missing at the end of the run, the
+        /// <br/>  company stays unlinked and the link fails with the error code `LINK`. A company created this way is
+        /// <br/>  not deleted when its parent is deleted.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("targetOptions")]
         public object? TargetOptions { get; set; } = default!;
@@ -488,6 +525,9 @@ namespace Viu.Emporix.ImportServiceModels
         /// <br/>* `emporix.product` and `emporix.category` – `PATCH`.
         /// <br/>* `emporix.media` – `PATCH`, `REPLACE_PUT`.
         /// <br/>* `emporix.price`, `emporix.availability`, and `emporix.categoryAssignment` – `REPLACE_PUT`.
+        /// <br/>* `emporix.customer` and `emporix.customerAddress` – `PATCH`.
+        /// <br/>* `emporix.legalEntity` – `MERGE_PUT`.
+        /// <br/>* `emporix.location` and `emporix.contactAssignment` – `REPLACE_PUT`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("writeStrategy")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<ImportStreamWriteStrategy>))]
@@ -584,6 +624,43 @@ namespace Viu.Emporix.ImportServiceModels
         /// <br/>  (`AllowanceCharge[]`). Namespace prefixes are dropped. A record with more elements and
         /// <br/>  attributes than `maxColumns` allows fails alone with the error code `REJECTED_BY_SOURCE`,
         /// <br/>  and the rest of the file is imported.
+        /// <br/>* For a file source whose connection reads JSON: `nullLiterals`, `trimValues`, `compression`, and
+        /// <br/>  `maxColumns`, which also apply to CSV and XML, and the following properties, which say where the
+        /// <br/>  records are in the file. `charset` does not apply: a JSON file is read as UTF-8, UTF-16, or
+        /// <br/>  UTF-32, recognised from its first bytes. A file can nest at most 200 levels deep.
+        /// <br/>  * `recordsPath` – the dotted path to the list whose entries are the records, written as for a
+        /// <br/>    JSON response from an HTTP source, for example `data.orders` for
+        /// <br/>    `{"data": {"orders": [{"orderId": "1001"}]}}`. A leading `$.` is ignored. A path that leads
+        /// <br/>    to an object reads that object as one record.
+        /// <br/>  * `recordsAtRoot` – `true` when the records are the file itself: a file that is a list gives one
+        /// <br/>    record per entry, a file that is one object gives one record, and a JSON Lines file gives one
+        /// <br/>    record per line. A JSON Lines file is recognised from its content and needs no setting other
+        /// <br/>    than this one. `recordsAtRoot` is not stored together with `recordsPath`.
+        /// <br/>
+        /// <br/>  A stream needs either `recordsPath` or `recordsAtRoot`. The stream fails with the error code
+        /// <br/>  `CONFIGURATION` in the following cases:
+        /// <br/>
+        /// <br/>  * the stream has neither property
+        /// <br/>  * the stream has a `recordsPath`, and the file is a list, JSON Lines, or several JSON values one
+        /// <br/>    after another
+        /// <br/>  * the path leads to a single value rather than a list or an object, or the file itself is a
+        /// <br/>    single value
+        /// <br/>  * the path matches nothing in a file that holds another list, and `message` names that list
+        /// <br/>
+        /// <br/>  If the path matches nothing and the file holds no list, or the path leads to `null`, the file
+        /// <br/>  yields no records.
+        /// <br/>
+        /// <br/>  Each record's fields are named like the fields of a JSON response from an HTTP source: nested keys
+        /// <br/>  by their dotted path (`customer.address.city`), lists under their name followed by `[]`
+        /// <br/>  (`tags[]`), and the fields of the objects in a list under the list's name followed by `[]`
+        /// <br/>  (`lines[].sku`). Records are JSON objects: a list whose entries, or whose first 1,000 entries, are
+        /// <br/>  all plain values fails the stream with the error code `CONFIGURATION`. Each of the following fails
+        /// <br/>  alone with the error code `REJECTED_BY_SOURCE`, and the rest of the file is imported:
+        /// <br/>
+        /// <br/>  * an entry of the list that is not a JSON object
+        /// <br/>  * a JSON Lines line that is not valid JSON, is not a JSON object, holds more than one JSON value,
+        /// <br/>    or is longer than 16,777,216 characters
+        /// <br/>  * a record with more values than `maxColumns` allows
         /// <br/>* For an HTTP source: `pagination`, `queryParams`, `bodyTemplate`, and `format` (`JSON` or
         /// <br/>  `XML`), and the following properties, which say where the records are in the response:
         /// <br/>  * `recordsPath` – the dotted path to the list whose entries are the records, for example
@@ -640,6 +717,37 @@ namespace Viu.Emporix.ImportServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("abortOnSchemaVersionDrift")]
         public bool? AbortOnSchemaVersionDrift { get; set; } = default!;
+
+        /// <summary>
+        /// The source fields whose text holds JSON and is read as fields, for any source type: a CSV column, an
+        /// <br/>XML element, a string field of a JSON file or an HTTP response, or a Celonis column. A field inside
+        /// <br/>the objects of a list is named with the list, for example `lines[].payload`.
+        /// <br/>
+        /// <br/>The contents of each listed field become fields named after it, in the way a JSON file's fields
+        /// <br/>are named, but `trimValues` and `nullLiterals` do not apply to them: an
+        /// <br/>`attributes` column that holds `{"color": "red", "variants": [{"sku": "A-1"}]}` gives
+        /// <br/>`attributes.color` and `attributes.variants[].sku`. These fields can be mapped, and any of them
+        /// <br/>that holds one value rather than a list can be the key. The listed field itself is kept with its
+        /// <br/>original text, and a field the record already has keeps its value over an expanded field of the
+        /// <br/>same name. A blank value, `null`, or a single JSON value such as `5` or `"red"` adds no fields.
+        /// <br/>
+        /// <br/>Each of the following fails the record alone with the error code `REJECTED_BY_SOURCE`, and the rest
+        /// <br/>of the source is imported:
+        /// <br/>
+        /// <br/>* a listed field that holds invalid JSON or more than one JSON value
+        /// <br/>* a listed field that holds more than 10,000,000 characters or nests deeper than 200 levels
+        /// <br/>* listed fields that together add more than 10,000 values to the record
+        /// <br/>
+        /// <br/>A row of the deletion record of a `TOMBSTONE` stream (see `deleteConfig`) that fails this way
+        /// <br/>deletes nothing and fails with the same error code.
+        /// <br/>
+        /// <br/>This property holds the list saved with the stream's draft mappings. The list is saved and
+        /// <br/>published with the mappings, an administrative operation outside this reference, and a stream
+        /// <br/>update does not change it. A run uses the published list; a dry run of the draft mappings uses
+        /// <br/>this one.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("jsonColumns")]
+        public System.Collections.Generic.ICollection<string>? JsonColumns { get; set; } = default!;
 
         /// <summary>
         /// Names of streams that must run before this one, beyond the ordering a composite parent already implies. A product stream whose `variantRole` is `VARIANT` lists here the stream of the same configuration that imports its parent products, if there is one, so that the parents are written first.
@@ -845,7 +953,7 @@ namespace Viu.Emporix.ImportServiceModels
         public System.DateTimeOffset? LastRequestedAt { get; set; } = default!;
 
         /// <summary>
-        /// Records read. The counters reconcile: `recordsRead` = created + updated + skipped + unresolvedParents + deleted + failed + collapsed + embedded. A client that sums only some of them will not balance.
+        /// Records read. The counters reconcile: `recordsRead` = created + updated + skipped + unresolvedParents + deleted + failed + collapsed + embedded + waiting. A client that sums only some of them will not balance.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordsRead")]
         public int? RecordsRead { get; set; } = default!;
@@ -903,6 +1011,12 @@ namespace Viu.Emporix.ImportServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("embedded")]
         public int? Embedded { get; set; } = default!;
+
+        /// <summary>
+        /// Records that wait for a record they reference that does not exist in Emporix yet, for example a subsidiary that comes before its parent legal entity in the feed. After all streams have finished, the run tries the waiting records again in waiting passes, until a pass writes nothing more. Each record is then counted as created, updated, or failed. A record whose reference is still missing fails with the error code `MISSING_REFERENCE`. On a run that finishes `SUCCEEDED` or `PARTIAL`, `waiting` is `0`. A run that is cancelled or fails before its waiting passes drops the waiting records without writing them.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("waiting")]
+        public int? Waiting { get; set; } = default!;
 
         /// <summary>
         /// A terminal status message, typically set on failure.
@@ -1008,7 +1122,7 @@ namespace Viu.Emporix.ImportServiceModels
         public ImportRunStreamStatus? Status { get; set; } = default!;
 
         /// <summary>
-        /// Records read for this stream. The counters reconcile: `recordsRead` = created + updated + skipped + unresolvedParents + deleted + failed + collapsed + embedded.
+        /// Records read for this stream. The counters reconcile: `recordsRead` = created + updated + skipped + unresolvedParents + deleted + failed + collapsed + embedded + waiting.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("recordsRead")]
         public int? RecordsRead { get; set; } = default!;
@@ -1066,6 +1180,18 @@ namespace Viu.Emporix.ImportServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("embedded")]
         public int? Embedded { get; set; } = default!;
+
+        /// <summary>
+        /// Records of this stream that wait for a record they reference that does not exist in Emporix yet, for example a subsidiary that comes before its parent legal entity in the feed. After all streams have finished, the run tries the waiting records again in waiting passes, until a pass writes nothing more. Each record is then counted as created, updated, or failed. A record whose reference is still missing fails with the error code `MISSING_REFERENCE`. On a run that finishes `SUCCEEDED` or `PARTIAL`, `waiting` is `0`. A run that is cancelled or fails before its waiting passes drops the waiting records without writing them.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("waiting")]
+        public int? Waiting { get; set; } = default!;
+
+        /// <summary>
+        /// The number of waiting passes the run made over this stream's waiting records and links at the end of the run. `0` when nothing of the stream waited. Not part of the counter reconciliation.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("waitingPasses")]
+        public int? WaitingPasses { get; set; } = default!;
 
         /// <summary>
         /// A per-stream status message.
@@ -1246,9 +1372,11 @@ namespace Viu.Emporix.ImportServiceModels
         /// <br/>* `NO_KEY` – the record's key column was empty, so it cannot be identified.
         /// <br/>* `UPSERT` – the target rejected the write.
         /// <br/>* `CONFIGURATION` – something to change in the import's own configuration, not a fault: a
-        /// <br/>  missing base URL, refused credentials, an unknown path, a stream that names no parent, an XML
-        /// <br/>  records path that matches nothing while another element repeats, or an XML file that is not well-formed. For a malformed file,
-        /// <br/>  `message` names the file, the line, and the column.
+        /// <br/>  missing base URL, refused credentials, an unknown path, a stream that names no parent, an XML or
+        /// <br/>  JSON records path that matches nothing while the file holds other records, a JSON file stream with
+        /// <br/>  neither `recordsPath` nor `recordsAtRoot`, a file in a format other than the one the connection
+        /// <br/>  reads, or an XML or JSON file that is not well-formed. For a malformed file, `message` names the
+        /// <br/>  file, the line, and the column.
         /// <br/>* `EXTERNAL_SYSTEM` – another system answered with an error, for example the source returning
         /// <br/>  5xx or a source-side extraction failure.
         /// <br/>* `MERGE`, `PATCH_EMBED` – a composite merge or an embed patch onto the parent failed.
@@ -1256,11 +1384,18 @@ namespace Viu.Emporix.ImportServiceModels
         /// <br/>* `MARKER_DELETE`, `TOMBSTONE_DELETE`, `TOMBSTONE_NO_KEY` – a delete detected by a status
         /// <br/>  marker or a tombstone record could not be applied.
         /// <br/>* `REJECTED_BY_SOURCE` – the source rejected a single record because of its data, for example a
-        /// <br/>  delimited-file row whose array has more elements than `sourceDataset.arrays.maxElements`, or an
-        /// <br/>  XML record with more elements and attributes than `sourceDataset.maxColumns` allows. That record is not
-        /// <br/>  imported, but the other records are; `message` names what exceeded the limit.
+        /// <br/>  delimited-file row whose array has more elements than `sourceDataset.arrays.maxElements`, an
+        /// <br/>  XML record with more elements and attributes than `sourceDataset.maxColumns` allows, a JSON record
+        /// <br/>  with more values than it allows, a JSON Lines line that cannot be read, or a field listed in
+        /// <br/>  `jsonColumns` that holds invalid JSON or exceeds its limits. That record is not imported, but the
+        /// <br/>  other records are; `message` names the line, the field, or what exceeded the limit.
         /// <br/>* `FAN_OUT_REMOVE` – a `FAN_OUT` stream could not remove the objects its parent record no longer
         /// <br/>  lists. The next run that carries those records tries again.
+        /// <br/>* `MISSING_REFERENCE` – the record references a record that does not exist and that the run did not
+        /// <br/>  write, for example a parent legal entity or a parent category. The record waited until the end of the
+        /// <br/>  run and was not written. `message` names the missing record.
+        /// <br/>* `LINK` – a link between two records could not be applied, for example a location could not be added
+        /// <br/>  to its legal entity, or a subsidiary created as a company could not be linked to its parent. The records themselves were written. `message` gives the reason.
         /// <br/>* `STREAM_ERROR` – the stream failed as a whole; the record-level detail is in `message`.
         /// <br/>
         /// <br/>`CONFIGURATION` and `EXTERNAL_SYSTEM` are reported as a plain sentence naming what to change.
@@ -1465,8 +1600,10 @@ namespace Viu.Emporix.ImportServiceModels
         public int? Cap { get; set; } = default!;
 
         /// <summary>
-        /// Whether at least one stream reached the cap. When true, these rows are a sample, and the run's
-        /// <br/>own counters show the total number of affected rows.
+        /// Whether at least one stream reached the cap. When true, these rows are a sample. For
+        /// <br/>`UNRESOLVED_PARENT` and `REPEATED_KEY` rows, the run's own counters show the total number of affected
+        /// <br/>rows. For `MISSING_REFERENCE` rows, the run errors with the error code `MISSING_REFERENCE` list every
+        /// <br/>record that failed this way.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("sampleTruncated")]
         public bool? SampleTruncated { get; set; } = default!;
@@ -1489,7 +1626,7 @@ namespace Viu.Emporix.ImportServiceModels
     }
 
     /// <summary>
-    /// One row behind a feed-quality counter.
+    /// One row behind a feed-quality counter, or one record that was not written because a record it references is missing.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class DiagnosticRecord
@@ -1513,6 +1650,10 @@ namespace Viu.Emporix.ImportServiceModels
         /// <summary>
         /// `UNRESOLVED_PARENT`: a child line whose parent instance did not exist when it was written.
         /// <br/>`REPEATED_KEY`: a source row whose natural key this run had already imported.
+        /// <br/>`MISSING_REFERENCE`: a record that was not written, or a link between records that was not applied,
+        /// <br/>because a record it references does not exist and the run did not write it. A record is also counted as
+        /// <br/>failed and has a run error with the code `MISSING_REFERENCE`. A link has a run error with the code
+        /// <br/>`LINK`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("kind")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<DiagnosticRecordKind>))]
@@ -1554,6 +1695,12 @@ namespace Viu.Emporix.ImportServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("occurrence")]
         public int? Occurrence { get; set; } = default!;
+
+        /// <summary>
+        /// `MISSING_REFERENCE` only. The missing records the record needed, for example `legal entity 'XCO-9'`. Several missing records are separated by semicolons.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("waitingFor")]
+        public string? WaitingFor { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("createdAt")]
         public System.DateTimeOffset? CreatedAt { get; set; } = default!;
@@ -1743,6 +1890,24 @@ namespace Viu.Emporix.ImportServiceModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("workers")]
         public int? Workers { get; set; } = default!;
+
+        /// <summary>
+        /// The maximum number of records real runs may create or update in Emporix per calendar month (UTC), across every configuration of the tenant. `0` means no monthly limit.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("maxEntitiesPerMonth")]
+        public int? MaxEntitiesPerMonth { get; set; } = default!;
+
+        /// <summary>
+        /// This calendar month's usage against `maxEntitiesPerMonth`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("monthlyUsage")]
+        public MonthlyUsage? MonthlyUsage { get; set; } = default!;
+
+        /// <summary>
+        /// Whether the Import Service is switched on for the tenant. When `false`, every other endpoint returns `403 Forbidden` and no scheduled run starts.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enabled")]
+        public bool? Enabled { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -2374,6 +2539,9 @@ namespace Viu.Emporix.ImportServiceModels
         [System.Runtime.Serialization.EnumMember(Value = @"REPEATED_KEY")]
         REPEATED_KEY = 1,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"MISSING_REFERENCE")]
+        MISSING_REFERENCE = 2,
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -2853,6 +3021,66 @@ namespace Viu.Emporix.ImportServiceModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"REPEATED_KEY")]
         REPEATED_KEY = 1,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"MISSING_REFERENCE")]
+        MISSING_REFERENCE = 2,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class MonthlyUsage
+    {
+
+        /// <summary>
+        /// The calendar month, in the `YYYY-MM` format (UTC).
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("month")]
+        public string? Month { get; set; } = default!;
+
+        /// <summary>
+        /// The number of records real runs created or updated this month. Records skipped as unchanged, failed writes, and deletions are not counted.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("used")]
+        public long? Used { get; set; } = default!;
+
+        /// <summary>
+        /// The monthly limit, the same as `maxEntitiesPerMonth`. `0` means no monthly limit.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("limit")]
+        public long? Limit { get; set; } = default!;
+
+        /// <summary>
+        /// The number of records that can still be created or updated this month. `null` when there is no monthly limit.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("remaining")]
+        public long? Remaining { get; set; } = default!;
+
+        /// <summary>
+        /// The share of the limit used, in percent with one decimal place. `null` when there is no monthly limit.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("percentUsed")]
+        public double? PercentUsed { get; set; } = default!;
+
+        /// <summary>
+        /// Whether the month's limit is used up. While it is, the service rejects a real run, or a retry, with a `429 Too Many Requests` response.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("exhausted")]
+        public bool? Exhausted { get; set; } = default!;
+
+        /// <summary>
+        /// When the next month's limit starts, at 00:00 UTC on its first day.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("resetsAt")]
+        public System.DateTimeOffset? ResetsAt { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 
