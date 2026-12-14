@@ -27,13 +27,16 @@ export function parseMarkers(text) {
   }));
 }
 
-// Both the sync PR and the skill PR are written with the workflow's GITHUB_TOKEN,
-// so their author is GitHub Actions. `gh` reports it as `app/github-actions`, REST
-// with the `[bot]` suffix. Only a workflow of this repository can act as it.
+// Both PRs and publish's comments are written with the spec-sync App's token when
+// the repository configures one, else with the workflow's GITHUB_TOKEN. `gh`
+// reports a bot as `app/<slug>`, REST with the `[bot]` suffix. Only a workflow of
+// this repository can act as GitHub Actions, and only a holder of the App's key
+// as the App. GitHub Actions stays accepted, so PRs opened before the App count.
 const BOT_LOGINS = new Set(["app/github-actions", "github-actions", "github-actions[bot]"]);
 
-export function isWorkflowBot(login) {
-  return BOT_LOGINS.has(login);
+export function isWorkflowBot(login, appSlug) {
+  if (BOT_LOGINS.has(login)) return true;
+  return Boolean(appSlug) && (login === `app/${appSlug}` || login === `${appSlug}[bot]`);
 }
 
 export function writeOutputs(outputs, file = process.env.GITHUB_OUTPUT) {

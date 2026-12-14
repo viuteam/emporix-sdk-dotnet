@@ -37,6 +37,40 @@ test("the skill job starts on a sync PR that does not build, but not without Spe
   assert.match(restore, /\n\s+dotnet build --no-restore \|\| echo /);
 });
 
+// GitHub holds pull_request runs of a PR that the workflow's GITHUB_TOKEN opened
+// or pushed for a maintainer's approval, with no setting to switch it off. The
+// App's token lets CI start on its own; without the variable the workflow token
+// stays, approvals included.
+const publishJob = job("publish");
+const usesAppToken = (text) => /\$\{\{ steps\.app\.outputs\.token \|\| github\.token \}\}/.test(text);
+
+test("the sync and publish jobs mint the App token only when the App is configured", () => {
+  for (const scope of [syncJob, publishJob]) {
+    const mint = step("Mint the App token", scope);
+    assert.match(mint, /\n\s+id: app\n/);
+    assert.match(mint, /\n\s+if: vars\.SPEC_SYNC_APP_CLIENT_ID != ''\n/);
+    assert.match(mint, /\n\s+uses: actions\/create-github-app-token@v3\n/);
+    assert.match(mint, /\n\s+private-key: \$\{\{ secrets\.SPEC_SYNC_APP_PRIVATE_KEY \}\}\n/);
+    assert.match(mint, /\n\s+permission-contents: write\n\s+permission-pull-requests: write\n/);
+  }
+});
+
+test("the sync PR and the skill PR are written with the App token when there is one", () => {
+  assert.ok(usesAppToken(step("Create or update the pull request", syncJob)));
+  assert.ok(usesAppToken(publishJob.slice(publishJob.indexOf("actions/checkout"), publishJob.indexOf("actions/setup-node"))));
+  assert.ok(usesAppToken(step("Publish", publishJob)));
+});
+
+test("the gate and publish recognise PRs the App opened", () => {
+  assert.match(syncJob, /\n\s+app_slug: \$\{\{ steps\.app\.outputs\.app-slug \}\}\n/);
+  assert.match(step("Gate"), /\n\s+APP_SLUG: \$\{\{ needs\.sync\.outputs\.app_slug \}\}\n/);
+  assert.match(step("Publish", publishJob), /\n\s+APP_SLUG: \$\{\{ steps\.app\.outputs\.app-slug \}\}\n/);
+});
+
+// The skill job runs code Claude wrote. The App's key would let that code write.
+test("the skill job never sees the App's key or token", () =>
+  assert.equal(/SPEC_SYNC_APP_PRIVATE_KEY|create-github-app-token|steps\.app\./.test(skillJob), false));
+
 test("the skill job saves no package cache after Claude ran", () =>
   assert.equal(/\bcache:/.test(skillJob), false));
 

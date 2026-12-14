@@ -182,6 +182,15 @@ test("live ship without a PR", async () => {
   assert.equal(w.length, 2);
 });
 
+// With the App's token CI starts on its own, so the body must not tell the
+// reviewer to approve anything.
+test("a ship written with the App's token does not ask for an approval", async () => {
+  const { run } = await publish({ envOver: { APP_SLUG: "viu-spec-sync" } });
+  const body = bodyOf(writes(run)[1]);
+  assert.equal(body.includes("approve"), false);
+  assert.ok(body.includes(`Run: ${RUN_URL}`));
+});
+
 test("rehearsal ship", async () => {
   const { run } = await publish({ envOver: { MODE: "rehearsal" } });
   const create = writes(run).find((c) => c.startsWith("gh pr create"));

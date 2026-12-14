@@ -65,17 +65,17 @@ export function decide({ mode, eventName, botPr, baseRef, fingerprint, seen }) {
  * ignored. `--head` matches the branch name only, so a fork PR named like the
  * follow-up branch is listed too: filter on the author before taking the latest.
  */
-function seenFingerprints({ run, repo, botPr }) {
+function seenFingerprints({ run, repo, botPr, appSlug }) {
   const texts = [];
   const skillPr = JSON.parse(
     run("gh", ["pr", "list", "--repo", repo, "--head", SKILL_BRANCH, "--state", "all", "--limit", "50", "--json", "author,body,comments"]),
-  ).find((pr) => isWorkflowBot(pr.author?.login));
+  ).find((pr) => isWorkflowBot(pr.author?.login, appSlug));
   if (skillPr) {
     texts.push(skillPr.body);
-    texts.push(...skillPr.comments.filter((c) => isWorkflowBot(c.author?.login)).map((c) => c.body));
+    texts.push(...skillPr.comments.filter((c) => isWorkflowBot(c.author?.login, appSlug)).map((c) => c.body));
   }
   const { comments } = JSON.parse(run("gh", ["pr", "view", String(botPr.number), "--repo", repo, "--json", "comments"]));
-  texts.push(...comments.filter((c) => isWorkflowBot(c.author?.login)).map((c) => c.body));
+  texts.push(...comments.filter((c) => isWorkflowBot(c.author?.login, appSlug)).map((c) => c.body));
   return texts.flatMap(parseMarkers).map((m) => m.fingerprint);
 }
 
@@ -97,13 +97,13 @@ export async function main({ env, run, outDir }) {
         "--json", "number,headRefOid,title,body,url,author,files",
       ]),
     );
-    botPr = prs.find((pr) => isWorkflowBot(pr.author?.login)) ?? null;
+    botPr = prs.find((pr) => isWorkflowBot(pr.author?.login, env.APP_SLUG)) ?? null;
   }
   const baseSha = botPr
     ? botPr.headRefOid
     : run("git", ["rev-parse", baseRef ? `refs/remotes/origin/${baseRef}` : "refs/remotes/origin/main"]);
   const fp = fingerprint(run("git", ["ls-tree", "-r", baseSha, "--", "specs"]));
-  const seen = eventName === "schedule" && botPr ? seenFingerprints({ run, repo, botPr }) : [];
+  const seen = eventName === "schedule" && botPr ? seenFingerprints({ run, repo, botPr, appSlug: env.APP_SLUG }) : [];
 
   const verdict = decide({ mode, eventName, botPr, baseRef, fingerprint: fp, seen });
   const outputs = { run: String(verdict.run), mode, base_sha: "", bot_pr: botPr ? String(botPr.number) : "", fingerprint: fp };

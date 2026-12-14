@@ -117,9 +117,11 @@ Report the link and what a reviewer should look at first. Then watch CI:
 gh pr checks <n>
 ```
 
-Seven checks run. A PR whose branch was pushed by the scheduled job can sit at
-`action_required` — GitHub gates workflow runs for bot-authored branches, and
-that gate cannot be lifted from the CLI. Say so rather than merging past it.
+Seven checks run. A PR whose branch the scheduled job pushed with the
+workflow's `GITHUB_TOKEN` sits at `action_required`: GitHub holds those runs for
+a maintainer's approval. That happens only while the repository variable
+`SPEC_SYNC_APP_CLIENT_ID` is unset; with it, the job writes with a GitHub App's
+token and the checks start on their own. Say so rather than merging past it.
 
 ## Stop here
 

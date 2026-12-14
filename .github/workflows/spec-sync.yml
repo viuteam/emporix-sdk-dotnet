@@ -26,8 +26,13 @@ name: Emporix specification sync
 #   chore/spec-sync-skill and opens or edits its PR, or comments on the sync PR.
 #   It never pushes over a review or a push it did not make.
 #
-# Both PRs are opened with the workflow's GITHUB_TOKEN, so their checks start as
-# «action required»: a maintainer approves them, as for the sync PR before.
+# Both PRs are opened and pushed with the token of a GitHub App, so their checks
+# start on their own. With the workflow's GITHUB_TOKEN, GitHub holds every
+# pull_request run for a maintainer's approval, and no setting switches that off.
+# The App needs Contents and Pull requests read and write on this repository
+# only; its client ID is the variable SPEC_SYNC_APP_CLIENT_ID, its private key the
+# secret SPEC_SYNC_APP_PRIVATE_KEY. Without the variable the workflow falls back
+# to GITHUB_TOKEN, approvals included. The skill job never sees the key.
 #
 # Modes: scheduled runs read the repository variable SPEC_SYNC_SKILL
 # (off | rehearsal | live; unset is off). A manual run takes the input
@@ -70,8 +75,21 @@ jobs:
 
     outputs:
       has_changes: ${{ steps.detect.outputs.has_changes }}
+      # The App's login, so the skill job's gate recognises a sync PR it opened.
+      app_slug: ${{ steps.app.outputs.app-slug }}
 
     steps:
+      # Minted even when nothing changed: a manual skill run still needs the slug.
+      - name: Mint the App token
+        id: app
+        if: vars.SPEC_SYNC_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SPEC_SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SPEC_SYNC_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v6
@@ -144,6 +162,7 @@ jobs:
         if: steps.detect.outputs.has_changes == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
+          token: ${{ steps.app.outputs.token || github.token }}
           branch: chore/spec-sync
           base: main
           delete-branch: false
@@ -210,6 +229,7 @@ jobs:
         id: gate
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_SLUG: ${{ needs.sync.outputs.app_slug }}
           SPEC_SYNC_SKILL: ${{ vars.SPEC_SYNC_SKILL }}
           SKILL_MODE: ${{ inputs.skill_mode }}
           BASE_REF: ${{ inputs.base_ref }}
@@ -372,18 +392,30 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
-    # The workflow's own token: the sync PR is written with it too. No App is
-    # needed; the price is that the PR's checks wait for an approval.
+    # Writes with the App's token, as the sync job does; these permissions are
+    # for the fallback to GITHUB_TOKEN when the App is not configured.
     permissions:
       contents: write
       pull-requests: write
 
     steps:
+      - name: Mint the App token
+        id: app
+        if: vars.SPEC_SYNC_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.SPEC_SYNC_APP_CLIENT_ID }}
+          private-key: ${{ secrets.SPEC_SYNC_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       # The workflow's own commit: only its publish script runs. The bundle is
-      # fetched into a ref and inspected, never checked out or executed.
+      # fetched into a ref and inspected, never checked out or executed. The
+      # checkout's credentials are what publish pushes the skill branch with.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          token: ${{ steps.app.outputs.token || github.token }}
 
       - uses: actions/setup-node@v7
         with:
@@ -397,7 +429,8 @@ jobs:
 
       - name: Publish
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          APP_SLUG: ${{ steps.app.outputs.app-slug }}
           MODE: ${{ needs.skill.outputs.mode }}
           BASE_SHA: ${{ needs.skill.outputs.base_sha }}
           BOT_PR: ${{ needs.skill.outputs.bot_pr }}
