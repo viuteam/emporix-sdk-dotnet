@@ -27,16 +27,19 @@ export function parseMarkers(text) {
   }));
 }
 
-// Both PRs and publish's comments are written with the spec-sync App's token when
-// the repository configures one, else with the workflow's GITHUB_TOKEN. `gh`
-// reports a bot as `app/<slug>`, REST with the `[bot]` suffix. Only a workflow of
-// this repository can act as GitHub Actions, and only a holder of the App's key
-// as the App. GitHub Actions stays accepted, so PRs opened before the App count.
-const BOT_LOGINS = new Set(["app/github-actions", "github-actions", "github-actions[bot]"]);
+// Both PRs and publish's comments are written with the token of the
+// viu-release-bot App, as in the Node SDK. `gh` reports it as
+// `app/viu-release-bot`, REST with the `[bot]` suffix; only a holder of the App's
+// key can act as it. GitHub Actions stays accepted for the PRs the workflow's
+// GITHUB_TOKEN opened before the App, which only a workflow of this repository
+// can act as.
+const BOT_LOGINS = new Set([
+  "app/viu-release-bot", "viu-release-bot", "viu-release-bot[bot]",
+  "app/github-actions", "github-actions", "github-actions[bot]",
+]);
 
-export function isWorkflowBot(login, appSlug) {
-  if (BOT_LOGINS.has(login)) return true;
-  return Boolean(appSlug) && (login === `app/${appSlug}` || login === `${appSlug}[bot]`);
+export function isWorkflowBot(login) {
+  return BOT_LOGINS.has(login);
 }
 
 export function writeOutputs(outputs, file = process.env.GITHUB_OUTPUT) {

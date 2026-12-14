@@ -151,25 +151,17 @@ test("human marker does not suppress", async () => {
   assert.equal(out.run, "true");
 });
 
-// The sync job hands the App's slug over; the gate must find a sync PR the App
-// opened and count the App's markers, and must not when no slug arrived.
-test("a sync PR and a marker the App wrote count only with the App's slug", async () => {
-  const app = { login: "app/viu-spec-sync" };
-  const botComments = [{ author: app, body: formatMarker({ fingerprint: FP }) }];
-  const withSlug = await main({
-    env: env({ APP_SLUG: "viu-spec-sync" }),
-    run: fakeRunner(table({ prs: [botPr(app.login)], botComments })),
+// Since the App writes them, the sync PR and the markers carry its login.
+test("a sync PR and a marker the App wrote count", async () => {
+  const app = { login: "app/viu-release-bot" };
+  const handled = await main({
+    env: env(),
+    run: fakeRunner(table({ prs: [botPr(app.login)], botComments: [{ author: app, body: formatMarker({ fingerprint: FP }) }] })),
     outDir: outDir(),
   });
-  assert.equal(withSlug.run, "false");
-  const fresh = await main({
-    env: env({ APP_SLUG: "viu-spec-sync" }),
-    run: fakeRunner(table({ prs: [botPr(app.login)] })),
-    outDir: outDir(),
-  });
+  assert.equal(handled.run, "false");
+  const fresh = await main({ env: env(), run: fakeRunner(table({ prs: [botPr(app.login)] })), outDir: outDir() });
   assert.equal(fresh.bot_pr, "461");
-  const withoutSlug = await main({ env: env(), run: fakeRunner(table({ prs: [botPr(app.login)] })), outDir: outDir() });
-  assert.equal(withoutSlug.bot_pr, "");
 });
 
 test("dry dispatch without a sync PR", async () => {

@@ -39,37 +39,55 @@ test("the skill job starts on a sync PR that does not build, but not without Spe
 
 // GitHub holds pull_request runs of a PR that the workflow's GITHUB_TOKEN opened
 // or pushed for a maintainer's approval, with no setting to switch it off. The
-// App's token lets CI start on its own; without the variable the workflow token
-// stays, approvals included.
+// viu-release-bot App's token lets CI start on its own.
 const publishJob = job("publish");
-const usesAppToken = (text) => /\$\{\{ steps\.app\.outputs\.token \|\| github\.token \}\}/.test(text);
+const appToken = /\$\{\{ steps\.app-token\.outputs\.token \}\}/;
+const mintsTheAppToken = (mint) => {
+  assert.match(mint, /\n\s+id: app-token\n/);
+  assert.match(mint, /\n\s+uses: actions\/create-github-app-token@v3\n/);
+  assert.match(mint, /\n\s+client-id: \$\{\{ secrets\.RELEASE_APP_CLIENT_ID \}\}\n/);
+  assert.match(mint, /\n\s+private-key: \$\{\{ secrets\.RELEASE_APP_PRIVATE_KEY \}\}\n/);
+};
 
-test("the sync and publish jobs mint the App token only when the App is configured", () => {
+test("the sync PR and the skill PR are written with the App's token", () => {
   for (const scope of [syncJob, publishJob]) {
     const mint = step("Mint the App token", scope);
-    assert.match(mint, /\n\s+id: app\n/);
-    assert.match(mint, /\n\s+if: vars\.SPEC_SYNC_APP_CLIENT_ID != ''\n/);
-    assert.match(mint, /\n\s+uses: actions\/create-github-app-token@v3\n/);
-    assert.match(mint, /\n\s+private-key: \$\{\{ secrets\.SPEC_SYNC_APP_PRIVATE_KEY \}\}\n/);
+    mintsTheAppToken(mint);
     assert.match(mint, /\n\s+permission-contents: write\n\s+permission-pull-requests: write\n/);
   }
-});
-
-test("the sync PR and the skill PR are written with the App token when there is one", () => {
-  assert.ok(usesAppToken(step("Create or update the pull request", syncJob)));
-  assert.ok(usesAppToken(publishJob.slice(publishJob.indexOf("actions/checkout"), publishJob.indexOf("actions/setup-node"))));
-  assert.ok(usesAppToken(step("Publish", publishJob)));
-});
-
-test("the gate and publish recognise PRs the App opened", () => {
-  assert.match(syncJob, /\n\s+app_slug: \$\{\{ steps\.app\.outputs\.app-slug \}\}\n/);
-  assert.match(step("Gate"), /\n\s+APP_SLUG: \$\{\{ needs\.sync\.outputs\.app_slug \}\}\n/);
-  assert.match(step("Publish", publishJob), /\n\s+APP_SLUG: \$\{\{ steps\.app\.outputs\.app-slug \}\}\n/);
+  assert.match(step("Create or update the pull request", syncJob), appToken);
+  // publish pushes with the checkout's credentials.
+  assert.match(publishJob.slice(publishJob.indexOf("actions/checkout"), publishJob.indexOf("actions/setup-node")), appToken);
+  assert.match(step("Publish", publishJob), /\n\s+GH_TOKEN: \$\{\{ steps\.app-token\.outputs\.token \}\}\n/);
+  assert.match(publishJob, /permissions:\n\s+contents: read\n\n/);
 });
 
 // The skill job runs code Claude wrote. The App's key would let that code write.
 test("the skill job never sees the App's key or token", () =>
-  assert.equal(/SPEC_SYNC_APP_PRIVATE_KEY|create-github-app-token|steps\.app\./.test(skillJob), false));
+  assert.equal(/RELEASE_APP_|create-github-app-token|steps\.app-token\./.test(skillJob), false));
+
+// Release Please opens its PR as the same App, but cuts the release with the
+// workflow's own token: a tag the App pushed would start release.yml as well,
+// and publish a second time beside the publish job.
+const releasePlease = readFileSync(fileURLToPath(new URL("../../workflows/release-please.yml", import.meta.url)), "utf8");
+const releaseStep = (id) => {
+  const start = releasePlease.indexOf(`\n        id: ${id}\n`);
+  assert.notEqual(start, -1, `step ${id} missing`);
+  const from = releasePlease.lastIndexOf("\n      - ", start);
+  const next = releasePlease.indexOf("\n      - ", start);
+  return releasePlease.slice(from, next === -1 ? undefined : next);
+};
+
+test("Release Please opens its PR as the App and tags with the workflow's token", () => {
+  mintsTheAppToken(releaseStep("app-token"));
+  const release = releaseStep("release");
+  assert.match(release, /\n\s+skip-github-pull-request: true\n/);
+  assert.equal(/token:/.test(release), false, "the release step must not take the App's token");
+  const pr = releaseStep("pr");
+  assert.match(pr, /\n\s+skip-github-release: true\n/);
+  assert.match(pr, appToken);
+  assert.match(releasePlease.slice(releasePlease.indexOf("Check out the release branch")), appToken);
+});
 
 test("the skill job saves no package cache after Claude ran", () =>
   assert.equal(/\bcache:/.test(skillJob), false));

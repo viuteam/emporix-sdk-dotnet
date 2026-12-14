@@ -1,13 +1,11 @@
 /**
- * Publish step of the skill run. Holds the write token, the spec-sync App's or
- * else the workflow's GITHUB_TOKEN, runs no LLM and executes nothing from the
- * bundle: it validates what the `skill` job handed over, then pushes the
- * follow-up branch and opens or edits its PR, or comments on the sync PR. In
- * `dry` mode it only writes the job summary.
+ * Publish step of the skill run. Holds the viu-release-bot App's token, runs no
+ * LLM and executes nothing from the bundle: it validates what the `skill` job
+ * handed over, then pushes the follow-up branch and opens or edits its PR, or
+ * comments on the sync PR. In `dry` mode it only writes the job summary.
  *
- * A PR the GITHUB_TOKEN opens starts its workflows as «action required»: a
- * maintainer approves the CI run before it starts. With the App's token, which
- * APP_SLUG signals, CI starts on its own.
+ * Writing as the App rather than with the GITHUB_TOKEN is what lets the PR's
+ * checks start without a maintainer's approval.
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -120,7 +118,7 @@ export async function main({ env, run, artifactDir, tmpDir }) {
     // `--head` matches the branch name only, so fork PRs named like ours are listed too.
     const pr = JSON.parse(
       run("gh", ["pr", "list", "--repo", repo, "--head", SKILL_BRANCH, "--state", "open", "--json", "number,author,body,isDraft,reviews"]),
-    ).find((p) => isWorkflowBot(p.author?.login, env.APP_SLUG));
+    ).find((p) => isWorkflowBot(p.author?.login));
     const remoteHead = run("git", ["ls-remote", "origin", `refs/heads/${SKILL_BRANCH}`]).split(/\s/)[0] || null;
     if (pr) {
       existingPr = {
@@ -138,10 +136,7 @@ export async function main({ env, run, artifactDir, tmpDir }) {
 
   const footer = [
     botPr ? `Includes the vendoring of #${botPr}. Merging this PR supersedes it.` : "",
-    (env.APP_SLUG
-      ? "Opened by the skill run of `spec-sync.yml`. "
-      : "Opened by the skill run of `spec-sync.yml` with the workflow's token, so its checks wait for a maintainer to approve them. ") +
-      `Not called against a live tenant. Run: ${runUrl}`,
+    `Opened by the skill run of \`spec-sync.yml\`. Not called against a live tenant. Run: ${runUrl}`,
   ].filter(Boolean);
   const body = ship
     ? `${report.trimEnd()}\n\n---\n${footer.join("\n\n")}\n\n${formatMarker({ fingerprint: fp, head })}\n`

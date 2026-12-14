@@ -176,19 +176,11 @@ test("live ship without a PR", async () => {
   const body = bodyOf(w[1]);
   assert.match(body, /Added two facades\./);
   assert.ok(body.includes("Includes the vendoring of #461. Merging this PR supersedes it."));
-  assert.ok(body.includes("wait for a maintainer to approve them"), "the reviewer learns why CI has not started");
+  // The App writes the PR, so its checks start without an approval to ask for.
+  assert.equal(body.includes("approve"), false);
   assert.ok(body.includes(`Run: ${RUN_URL}`));
   assert.ok(body.includes(formatMarker({ fingerprint: F, head: H })));
   assert.equal(w.length, 2);
-});
-
-// With the App's token CI starts on its own, so the body must not tell the
-// reviewer to approve anything.
-test("a ship written with the App's token does not ask for an approval", async () => {
-  const { run } = await publish({ envOver: { APP_SLUG: "viu-spec-sync" } });
-  const body = bodyOf(writes(run)[1]);
-  assert.equal(body.includes("approve"), false);
-  assert.ok(body.includes(`Run: ${RUN_URL}`));
 });
 
 test("rehearsal ship", async () => {

@@ -117,11 +117,11 @@ Report the link and what a reviewer should look at first. Then watch CI:
 gh pr checks <n>
 ```
 
-Seven checks run. A PR whose branch the scheduled job pushed with the
-workflow's `GITHUB_TOKEN` sits at `action_required`: GitHub holds those runs for
-a maintainer's approval. That happens only while the repository variable
-`SPEC_SYNC_APP_CLIENT_ID` is unset; with it, the job writes with a GitHub App's
-token and the checks start on their own. Say so rather than merging past it.
+Seven checks run. The scheduled job writes its PRs as the `viu-release-bot`
+App, so their checks start on their own. A PR still sitting at
+`action_required` was written with the workflow's `GITHUB_TOKEN`, whose runs
+GitHub holds for a maintainer's approval — an older PR, or a run where the App
+token was missing. Say so rather than merging past it.
 
 ## Stop here
 
