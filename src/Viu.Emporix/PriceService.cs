@@ -130,6 +130,14 @@ public sealed class PriceService
     /// <param name="priceId">The price id.</param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// <see cref="Restrictions.Principals"/> and
+    /// <see cref="Restrictions.PriceListId"/> are filled only for a token with
+    /// <c>price.price_read</c> or <c>price.price_manage</c>, so a
+    /// <see langword="null"/> <see cref="Restrictions.Principals"/> does not
+    /// mean the price is valid for everyone. <see cref="ListAsync"/> has the
+    /// detail.
+    /// </remarks>
     public async Task<GetPrice?> GetAsync(
         string priceId,
         AuthContext auth = default,
@@ -154,6 +162,17 @@ public sealed class PriceService
     /// <param name="pageSize">The page size.</param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// <see cref="Restrictions.Principals"/> and
+    /// <see cref="Restrictions.PriceListId"/> are filled only for a token with
+    /// <c>price.price_read</c> or <c>price.price_manage</c>; every other caller
+    /// gets the site codes and validity alone. A <see langword="null"/>
+    /// <see cref="Restrictions.Principals"/> therefore does not mean the price
+    /// is valid for everyone. Emporix also returns both fields to the
+    /// vendor-scoped read and manage scopes when the request carries a
+    /// <c>vendor-id</c> header, which the specification describes but does not
+    /// declare as a parameter, so this method does not send it.
+    /// </remarks>
     public async Task<PaginatedItems<GetPrice>> ListAsync(
         string? query = null,
         int pageNumber = 1,

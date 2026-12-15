@@ -18,6 +18,13 @@ namespace Viu.Emporix;
 /// Addresses appear in both, and they are the same addresses. Which service to
 /// use depends on who is asking, not on what is being changed.
 /// </para>
+/// <para>
+/// A token with <c>customer.customer_manage_own</c> but not
+/// <c>customer.customer_manage</c> — a B2B company admin, for example — cannot
+/// set or change a mixin property its mixin schema marks <c>readOnly</c> when
+/// creating or updating a customer. Sending the stored value unchanged is
+/// accepted, so a profile read and written back still goes through.
+/// </para>
 /// </remarks>
 public sealed class CustomerAdminService
 {
