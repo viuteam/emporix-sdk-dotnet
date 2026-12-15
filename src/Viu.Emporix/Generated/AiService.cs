@@ -1869,6 +1869,16 @@ namespace Viu.Emporix.AiServiceModels
         /// <summary>
         /// Optional JSON object of extra model parameters. Use it to pass provider-specific options, for example reasoning settings.
         /// <br/>
+        /// <br/>The following top-level keys are accepted for each provider:
+        /// <br/>
+        /// <br/>* `openai`, `emporix_openai` – `temperature`, `top_p`, `max_tokens`, `max_completion_tokens`, `frequency_penalty`, `presence_penalty`, `seed`, `stop`, `logit_bias`, `logprobs`, `top_logprobs`, `reasoning`, `reasoning_effort`, `verbosity`, `truncation`, `store`, `include`, `service_tier`
+        /// <br/>* `anthropic` – `temperature`, `top_p`, `top_k`, `max_tokens`, `stop_sequences`, `thinking`, `effort`, `betas`, `inference_geo`
+        /// <br/>* `google` – `temperature`, `top_p`, `top_k`, `max_output_tokens`, `max_tokens`, `frequency_penalty`, `presence_penalty`, `seed`, `stop`, `safety_settings`, `thinking_budget`, `thinking_level`, `thinking_config`, `include_thoughts`, `media_resolution`
+        /// <br/>* `self_hosted_ollama`, `self_hosted_vllm` – any key
+        /// <br/>
+        /// <br/>Only top-level keys are checked. Keys nested inside an accepted key, for example inside `thinking`, `thinking_config`, or `reasoning`, are passed to the model as provided.
+        /// <br/>
+        /// <br/>A request that contains any other top-level key returns `400`. The error details name the `llmConfig.additionalParams` field, the keys that the provider does not accept, and the keys that it accepts.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("additionalParams")]
         public object? AdditionalParams { get; set; } = default!;
@@ -1954,8 +1964,9 @@ namespace Viu.Emporix.AiServiceModels
         public int? MaxTokens { get; set; } = default!;
 
         /// <summary>
-        /// Optional JSON object of extra model parameters. Use it to pass provider-specific options, for example reasoning settings.
+        /// Extra model parameters stored for the agent, for example reasoning settings.
         /// <br/>
+        /// <br/>A stored agent can contain keys that its provider does not accept, for example keys saved before the accepted keys were limited per provider. These keys are ignored when the agent runs. An update that keeps these keys returns `400`. To update the agent, remove the keys from `additionalParams` in the same request.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("additionalParams")]
         public object? AdditionalParams { get; set; } = default!;
