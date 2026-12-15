@@ -26,8 +26,12 @@ name: Emporix specification sync
 #   chore/spec-sync-skill and opens or edits its PR, or comments on the sync PR.
 #   It never pushes over a review or a push it did not make.
 #
-# Both PRs are opened with the workflow's GITHUB_TOKEN, so their checks start as
-# «action required»: a maintainer approves them, as for the sync PR before.
+# Both PRs are opened and pushed with a token of the viu-release-bot App, the
+# one release-please.yml and the Node SDK use, so their checks start on their
+# own. With the workflow's GITHUB_TOKEN, GitHub holds every pull_request run for
+# a maintainer's approval, and no setting switches that off. The secrets are
+# RELEASE_APP_CLIENT_ID and RELEASE_APP_PRIVATE_KEY, and the App has to be
+# installed on this repository. The skill job never sees either.
 #
 # Modes: scheduled runs read the repository variable SPEC_SYNC_SKILL
 # (off | rehearsal | live; unset is off). A manual run takes the input
@@ -64,9 +68,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
+    # The sync PR is written with the App's token, not this one.
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
 
     outputs:
       has_changes: ${{ steps.detect.outputs.has_changes }}
@@ -140,10 +144,21 @@ jobs:
       #
       # The reviewer should retitle it: `feat:` when a service gained operations,
       # `feat!:` when a generated type changed shape. What changed is in the diff.
+      - name: Mint the App token
+        id: app-token
+        if: steps.detect.outputs.has_changes == 'true'
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       - name: Create or update the pull request
         if: steps.detect.outputs.has_changes == 'true'
         uses: peter-evans/create-pull-request@v8
         with:
+          token: ${{ steps.app-token.outputs.token }}
           branch: chore/spec-sync
           base: main
           delete-branch: false
@@ -372,18 +387,27 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
-    # The workflow's own token: the sync PR is written with it too. No App is
-    # needed; the price is that the PR's checks wait for an approval.
+    # Every write goes through the App's token, as in the sync job.
     permissions:
-      contents: write
-      pull-requests: write
+      contents: read
 
     steps:
+      - name: Mint the App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
       # The workflow's own commit: only its publish script runs. The bundle is
-      # fetched into a ref and inspected, never checked out or executed.
+      # fetched into a ref and inspected, never checked out or executed. The
+      # checkout's credentials are what publish pushes the skill branch with.
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
 
       - uses: actions/setup-node@v7
         with:
@@ -397,7 +421,7 @@ jobs:
 
       - name: Publish
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
           MODE: ${{ needs.skill.outputs.mode }}
           BASE_SHA: ${{ needs.skill.outputs.base_sha }}
           BOT_PR: ${{ needs.skill.outputs.bot_pr }}

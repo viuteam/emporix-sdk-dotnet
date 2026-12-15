@@ -29,20 +29,41 @@ jobs:
       tag: ${{ steps.release.outputs.tag_name }}
 
     steps:
-      - uses: googleapis/release-please-action@v5
+      # The viu-release-bot App, as in spec-sync.yml and the Node SDK. A pull
+      # request the workflow's GITHUB_TOKEN opens or pushes has its checks held
+      # as «action_required» until someone approves them; written by the App,
+      # they start on their own.
+      - name: Mint the App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ secrets.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      # The release and its tag, with the workflow's own token on purpose. A tag
+      # the App pushed would start release.yml too, and publish a second time
+      # beside the publish job below.
+      - name: Cut the release
+        uses: googleapis/release-please-action@v5
         id: release
         with:
+          skip-github-pull-request: true
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json
 
-      # The public API baseline, promoted into the release pull request itself.
-      #
-      # This runs here rather than in a workflow of its own for a reason worth
-      # recording: a pull request opened by GITHUB_TOKEN does not start workflow
-      # runs — GitHub parks them as «action_required» until someone approves each
-      # one by hand. A workflow triggered by that pull request would therefore
-      # never fire on its own. Doing the work in the run that created the pull
-      # request needs no second trigger and no App token.
+      - name: Open or update the release pull request
+        uses: googleapis/release-please-action@v5
+        id: pr
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+          skip-github-release: true
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      # The public API baseline, promoted into the release pull request itself,
+      # in the run that opened it, so it needs no second trigger. It used to need
+      # none for a further reason: while GITHUB_TOKEN opened the pull request, a
+      # workflow triggered by it never fired on its own.
       # Only when this run left a release pull request behind. Two runs do not:
       # one where nothing release-worthy changed, which sets no `pr` at all, and
       # the run that cuts the release, where the branch has just been merged and
@@ -50,30 +71,33 @@ jobs:
       # on the next push instead — the alternative is checking out a branch that
       # may no longer exist.
       - name: Check out the release branch
-        if: steps.release.outputs.pr && steps.release.outputs.releases_created != 'true'
+        if: steps.pr.outputs.pr && steps.release.outputs.releases_created != 'true'
         uses: actions/checkout@v7
         with:
-          ref: ${{ fromJSON(steps.release.outputs.pr).headBranchName }}
+          ref: ${{ fromJSON(steps.pr.outputs.pr).headBranchName }}
           fetch-depth: 0
+          # The promotion is pushed with these credentials, so the App's push
+          # starts the pull request's checks again.
+          token: ${{ steps.app-token.outputs.token }}
 
       - uses: actions/setup-dotnet@v6
-        if: steps.release.outputs.pr && steps.release.outputs.releases_created != 'true'
+        if: steps.pr.outputs.pr && steps.release.outputs.releases_created != 'true'
         with:
           dotnet-version: '10.0.x'
 
       - name: Promote the public API surface
-        if: steps.release.outputs.pr && steps.release.outputs.releases_created != 'true'
+        if: steps.pr.outputs.pr && steps.release.outputs.releases_created != 'true'
         run: bash scripts/promote-public-api.sh
 
       # Proves the promoted baseline compiles before it reaches the pull request.
       # RS0017 fires here if a symbol that was about to be promised has since
       # been removed or changed — which is the whole point of having a baseline.
       - name: Verify the promoted baseline
-        if: steps.release.outputs.pr && steps.release.outputs.releases_created != 'true'
+        if: steps.pr.outputs.pr && steps.release.outputs.releases_created != 'true'
         run: dotnet build --configuration Release
 
       - name: Commit the promotion
-        if: steps.release.outputs.pr && steps.release.outputs.releases_created != 'true'
+        if: steps.pr.outputs.pr && steps.release.outputs.releases_created != 'true'
         run: |
           if git diff --quiet; then
             echo "Already promoted — nothing to commit."

@@ -117,9 +117,11 @@ Report the link and what a reviewer should look at first. Then watch CI:
 gh pr checks <n>
 ```
 
-Seven checks run. A PR whose branch was pushed by the scheduled job can sit at
-`action_required` — GitHub gates workflow runs for bot-authored branches, and
-that gate cannot be lifted from the CLI. Say so rather than merging past it.
+Seven checks run. The scheduled job writes its PRs as the `viu-release-bot`
+App, so their checks start on their own. A PR still sitting at
+`action_required` was written with the workflow's `GITHUB_TOKEN`, whose runs
+GitHub holds for a maintainer's approval — an older PR, or a run where the App
+token was missing. Say so rather than merging past it.
 
 ## Stop here
 

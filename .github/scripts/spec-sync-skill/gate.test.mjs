@@ -151,6 +151,19 @@ test("human marker does not suppress", async () => {
   assert.equal(out.run, "true");
 });
 
+// Since the App writes them, the sync PR and the markers carry its login.
+test("a sync PR and a marker the App wrote count", async () => {
+  const app = { login: "app/viu-release-bot" };
+  const handled = await main({
+    env: env(),
+    run: fakeRunner(table({ prs: [botPr(app.login)], botComments: [{ author: app, body: formatMarker({ fingerprint: FP }) }] })),
+    outDir: outDir(),
+  });
+  assert.equal(handled.run, "false");
+  const fresh = await main({ env: env(), run: fakeRunner(table({ prs: [botPr(app.login)] })), outDir: outDir() });
+  assert.equal(fresh.bot_pr, "461");
+});
+
 test("dry dispatch without a sync PR", async () => {
   const out = await main({
     env: env({ GITHUB_EVENT_NAME: "workflow_dispatch", SKILL_MODE: "dry" }),

@@ -27,10 +27,16 @@ export function parseMarkers(text) {
   }));
 }
 
-// Both the sync PR and the skill PR are written with the workflow's GITHUB_TOKEN,
-// so their author is GitHub Actions. `gh` reports it as `app/github-actions`, REST
-// with the `[bot]` suffix. Only a workflow of this repository can act as it.
-const BOT_LOGINS = new Set(["app/github-actions", "github-actions", "github-actions[bot]"]);
+// Both PRs and publish's comments are written with the token of the
+// viu-release-bot App, as in the Node SDK. `gh` reports it as
+// `app/viu-release-bot`, REST with the `[bot]` suffix; only a holder of the App's
+// key can act as it. GitHub Actions stays accepted for the PRs the workflow's
+// GITHUB_TOKEN opened before the App, which only a workflow of this repository
+// can act as.
+const BOT_LOGINS = new Set([
+  "app/viu-release-bot", "viu-release-bot", "viu-release-bot[bot]",
+  "app/github-actions", "github-actions", "github-actions[bot]",
+]);
 
 export function isWorkflowBot(login) {
   return BOT_LOGINS.has(login);
