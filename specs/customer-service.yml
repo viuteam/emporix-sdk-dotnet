@@ -94,6 +94,8 @@ paths:
         * `TENANT` – do not send `siteCode`. A request with `siteCode` returns `400`.
 
         For a customer with an owning site, an omitted `preferredSite` is set to the owning site, and a different value returns `400`.
+
+        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but not `customer.customer_manage`, for example a B2B company admin, cannot set a mixin property that is marked `readOnly` in its mixin schema. Callers with `customer.customer_manage` are not restricted.
       operationId: POST-customer-tenant-create-customer
       requestBody:
         content:
@@ -226,6 +228,8 @@ paths:
         When the request creates a customer, the `siteCode` and `preferredSite` rules of [Creating a customer](https://developer.emporix.io/api-documentation/api-guides/companies-and-customers/customer-service/api-reference/account-and-profile#post-customer-tenant-customers) apply.
 
         When the request updates a customer, the owning site, `siteCode`, cannot be changed. In every tenant, a request that sends a different `siteCode`, or `null` while a site is stored, returns `400`. Sending the stored value is accepted. For a customer with an owning site, a different `preferredSite`, or `null`, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
+
+        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but not `customer.customer_manage`, for example a B2B company admin, cannot set or change a mixin property that is marked `readOnly` in its mixin schema. Sending the stored value unchanged is accepted. Callers with `customer.customer_manage` are not restricted.
       operationId: PUT-customer-tenant-update-customer
       requestBody:
         content:
@@ -266,6 +270,8 @@ paths:
         Updates a specified customer profile.
 
         The owning site, `siteCode`, cannot be changed. In every tenant, a request that sends a different `siteCode`, or `null` while a site is stored, returns `400`. Sending the stored value is accepted. For a customer with an owning site, a different `preferredSite`, or `null`, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
+
+        **Read-only mixin properties**: A caller whose token has `customer.customer_manage_own` but not `customer.customer_manage`, for example a B2B company admin, cannot set or change a mixin property that is marked `readOnly` in its mixin schema. Sending the stored value unchanged is accepted. Callers with `customer.customer_manage` are not restricted.
       operationId: PATCH-customer-tenant-update-customer
       requestBody:
         content:

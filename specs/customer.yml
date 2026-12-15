@@ -205,6 +205,8 @@ paths:
         When double opt-in is enabled, the activation link for a customer with an owning site uses the `redirectUrl` of the `customerOptIn.{siteCode}` configuration when it exists, and of `customerOptIn` otherwise.
 
         **Note**: The request needs to be authorized with an anonymous access token.
+
+        **Restrictions**: Customers cannot set mixin properties that are marked as `readOnly` in their mixin schema, either in `customerDetails.mixins` or in `customerAddress.mixins`. If the request contains a value for a read-only property, the sign-up is rejected and no customer account is created.
       operationId: POST-customer-create-customer-account
       requestBody:
         content:
@@ -675,6 +677,13 @@ paths:
         For a customer with an owning site, `preferredSite` always equals `siteCode`. A different `preferredSite` value, or `null`, returns `400` with the message `Field 'preferredSite' must be equal to the customer's siteCode '{siteCode}'.`
 
         **Note**: The request needs to be authorized with a customer access token.
+
+        **Restrictions**: The following restrictions apply when customers update their own profile:
+
+        * Customers cannot set or change mixin properties that are marked as `readOnly` in their mixin schema. The request can still contain such a property with its stored value, so you can send back the whole profile as you retrieved it.
+        * Customers cannot remove `contactEmail` once it is set, but they can change it to another address.
+
+        If the request breaks any of these restrictions, the whole update is rejected.
       operationId: PATCH-customer-update-customer
       requestBody:
         content:
@@ -794,6 +803,8 @@ paths:
         Adds an address to a customer profile.
 
         **Note**: The request needs to be authorized with a customer access token.
+
+        **Restrictions**: Customers cannot set mixin properties that are marked as `readOnly` in their mixin schema. If the request contains a value for a read-only property, the address is not created.
       operationId: POST-customer-add-address
       requestBody:
         content:
@@ -893,6 +904,8 @@ paths:
         Updates a specified customer address.
 
         **Note**: The request needs to be authorized with a customer access token.
+
+        **Restrictions**: Customers cannot set or change mixin properties that are marked as `readOnly` in their mixin schema. The request can still contain such a property with its stored value, so you can send back the whole address as you retrieved it. If the request changes a read-only property, the whole update is rejected.
       operationId: PATCH-customer-update-customer-address
       requestBody:
         content:

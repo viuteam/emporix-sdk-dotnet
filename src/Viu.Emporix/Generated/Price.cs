@@ -571,7 +571,7 @@ namespace Viu.Emporix.PriceModels
     {
 
         /// <summary>
-        /// List of customers and customer groups for whom the price is valid.
+        /// List of customers and customer groups for whom the price is valid. In responses, returned only to callers with the `price.price_read` or `price.price_manage` scope (see the scopes info of the retrieval endpoints).
         /// <br/>
         /// <br/>**The `GROUP` principals are in preview mode** - the system does not fully operate on the customer groups concept yet.
         /// </summary>
@@ -588,7 +588,7 @@ namespace Viu.Emporix.PriceModels
         public System.Collections.Generic.ICollection<string> SiteCodes { get; set; } = new System.Collections.ObjectModel.Collection<string>();
 
         /// <summary>
-        /// Unique identifier of the price list to which the price should be assigned.
+        /// Unique identifier of the price list to which the price should be assigned. In responses, returned only to callers with the `price.price_read` or `price.price_manage` scope (see the scopes info of the retrieval endpoints).
         /// <br/>
         /// <br/>**The `priceListId` field is in preview mode** - some of the features may not be fully operational yet.
         /// </summary>
