@@ -9,6 +9,13 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.26.2](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.26.1...v0.26.2) (2026-12-15)
+
+
+### Documentation
+
+* describe the monthly import limit and the switched-off import tool ([#155](https://github.com/viuteam/emporix-sdk-dotnet/issues/155)) ([16192a2](https://github.com/viuteam/emporix-sdk-dotnet/commit/16192a2fbd1d2d42af5d53bfc0740c4e08ca15fa))
+
 ## [0.26.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.26.0...v0.26.1) (2026-12-10)
 
 
