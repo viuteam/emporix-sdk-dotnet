@@ -9,6 +9,13 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.26.3](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.26.2...v0.26.3) (2026-12-15)
+
+
+### Documentation
+
+* document read-only mixins and restricted price fields from the spec sync ([#159](https://github.com/viuteam/emporix-sdk-dotnet/issues/159)) ([7fa167e](https://github.com/viuteam/emporix-sdk-dotnet/commit/7fa167e901b3c6e82c6a8b8b69eec015effb31e3))
+
 ## [0.26.2](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.26.1...v0.26.2) (2026-12-15)
 
 
