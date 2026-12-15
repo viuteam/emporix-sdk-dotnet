@@ -210,6 +210,11 @@ public sealed class CustomerService
     /// Emporix answers with the new customer's id only, so the returned
     /// profile carries little more than <see cref="Customer.Id"/>.
     /// </para>
+    /// <para>
+    /// A value for a mixin property its mixin schema marks <c>readOnly</c>, in
+    /// the profile's or the address's mixins, rejects the whole sign-up and no
+    /// account is created.
+    /// </para>
     /// </remarks>
     public async Task<Customer?> SignUpAsync(
         CustomerSignup signup,
@@ -253,11 +258,21 @@ public sealed class CustomerService
     /// <param name="auth">The customer's own context. Required.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <remarks>
+    /// <para>
     /// The owning site, <see cref="Customer.SiteCode"/>, cannot be changed:
     /// Emporix answers <c>400</c> for a different value. For a customer with an
     /// owning site, <see cref="Customer.PreferredSite"/> must equal it too. Both
     /// are left out of the body while they are <see langword="null"/>, which is
     /// the safe choice.
+    /// </para>
+    /// <para>
+    /// A customer cannot set or change a mixin property its mixin schema marks
+    /// <c>readOnly</c>, and cannot remove <c>contactEmail</c> once it is set,
+    /// though changing it to another address is allowed. Breaking either rule
+    /// rejects the whole update. Sending a read-only property with its stored
+    /// value is accepted, so the profile <see cref="GetMeAsync"/> returned can
+    /// be sent back as it is.
+    /// </para>
     /// </remarks>
     public async Task<Customer?> UpdateMeAsync(
         Customer customer,
@@ -733,6 +748,10 @@ public sealed class CustomerAddressOperations
     /// <param name="address">The address to add.</param>
     /// <param name="auth">The customer's own context. Required.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// A value for a mixin property its mixin schema marks <c>readOnly</c>
+    /// rejects the request and no address is created.
+    /// </remarks>
     public async Task<AddressDto?> CreateAsync(
         AddressCreateDto address,
         AuthContext auth,
@@ -759,6 +778,11 @@ public sealed class CustomerAddressOperations
     /// <param name="address">The new state.</param>
     /// <param name="auth">The customer's own context. Required.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// Changing a mixin property its mixin schema marks <c>readOnly</c> rejects
+    /// the whole update. Sending it with its stored value is accepted, so an
+    /// address as it was read can be sent back.
+    /// </remarks>
     public Task UpdateAsync(
         string addressId,
         AddressUpdateDto address,

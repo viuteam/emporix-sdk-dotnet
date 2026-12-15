@@ -129,6 +129,12 @@ paths:
         **Additional scopes info**
         No specific scopes are required.
         The `price.price_read_by_vendor` scope allows to fetch just the prices belonging to the vendor.
+
+        The `restrictions` object of each price contains the `principals` and `priceListId` fields only when the token has the `price.price_read` or `price.price_manage` scope.
+
+        The `price.price_read_by_vendor` and `price.price_manage_by_vendor` scopes return these fields only when the request has a non-empty `vendor-id` header. Its value is the vendor's ID.
+
+        For all other callers, the response contains only the `siteCodes` and `validity` fields of `restrictions`. A missing `principals` field does not mean that the price is valid for everyone.
       security:
         - OAuth2: []
       parameters:
@@ -476,6 +482,12 @@ paths:
         No specific scopes are required.
 
         The `price.price_read_by_vendor` scope allows to fetch just the prices belonging to the vendor.
+
+        The `restrictions` object of the price contains the `principals` and `priceListId` fields only when the token has the `price.price_read` or `price.price_manage` scope.
+
+        The `price.price_read_by_vendor` and `price.price_manage_by_vendor` scopes return these fields only when the request has a non-empty `vendor-id` header. Its value is the vendor's ID.
+
+        For all other callers, the response contains only the `siteCodes` and `validity` fields of `restrictions`. A missing `principals` field does not mean that the price is valid for everyone.
       security:
         - OAuth2: []
       operationId: GET-price-retrieve-price
@@ -2440,7 +2452,7 @@ components:
         principals:
           type: array
           description: |-
-            List of customers and customer groups for whom the price is valid.
+            List of customers and customer groups for whom the price is valid. In responses, returned only to callers with the `price.price_read` or `price.price_manage` scope (see the scopes info of the retrieval endpoints).
 
             **The `GROUP` principals are in preview mode** - the system does not fully operate on the customer groups concept yet.
           items:
@@ -2457,7 +2469,7 @@ components:
         priceListId:
           type: string
           description: |-
-            Unique identifier of the price list to which the price should be assigned.
+            Unique identifier of the price list to which the price should be assigned. In responses, returned only to callers with the `price.price_read` or `price.price_manage` scope (see the scopes info of the retrieval endpoints).
 
             **The `priceListId` field is in preview mode** - some of the features may not be fully operational yet.
       required:
