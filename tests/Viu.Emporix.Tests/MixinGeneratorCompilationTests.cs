@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Viu.Emporix.Mixins;
 using Viu.Emporix.MixinSync;
 
@@ -127,6 +128,56 @@ public class MixinGeneratorCompilationTests
         ]);
 
         Assert.Contains(fatal, d => string.Equals(d.Id, "CS0102", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Every_generated_property_reaches_the_attribute_table()
+    {
+        // The table is parsed out of the generated code with a regex, and a
+        // property the regex misses is dropped without a word: MixinQuery then
+        // refuses the attribute at runtime. It missed every type containing a
+        // space, so every language map, and every property with a converter
+        // attribute or a comment in front of it, so every enum and date.
+        //
+        // Compared against what the compiler sees rather than against a list of
+        // known shapes, so the next shape is covered too.
+        IReadOnlyDictionary<string, string> files = Generator.Generate(
+        [
+            Mixin("everything", 1, """
+                {"type":"object","additionalProperties":false,"required":["requiredMap"],"properties":{
+                  "text":{"type":"string"},
+                  "weight":{"type":"number"},
+                  "packaging":{"type":"string","enum":["Paper","Plastic"]},
+                  "sizes":{"type":"array","items":{"type":"string","enum":["S","M"]}},
+                  "day":{"type":"string","format":"date"},
+                  "at":{"type":"string","format":"date-time"},
+                  "content":{"type":"object","additionalProperties":{"type":"string"}},
+                  "requiredMap":{"type":"object","additionalProperties":{"type":"string"}},
+                  "labels":{"type":"array","items":{"type":"object","additionalProperties":{"type":"string"}}},
+                  "blocks":{"type":"object","additionalProperties":{"type":"object","properties":{"a":{"type":"string"}}}},
+                  "listed":{"type":"array","items":{"type":"object","properties":{
+                    "language":{"type":"string"},"value":{"type":"string"}}}}}}
+                """),
+        ], "Acme.Mixins");
+
+        string[] expected =
+        [
+            .. CSharpSyntaxTree.ParseText(files["Everything.g.cs"]).GetRoot()
+                .DescendantNodes()
+                .OfType<PropertyDeclarationSyntax>()
+                .Select(property => (
+                    Clr: property.Identifier.Text,
+                    Json: property.AttributeLists
+                        .SelectMany(list => list.Attributes)
+                        .FirstOrDefault(a => a.Name.ToString().EndsWith("JsonPropertyName", StringComparison.Ordinal))
+                        ?.ArgumentList?.Arguments[0].ToString()))
+                .Where(property => property.Json is not null)
+                .Select(property => $"[\"{property.Clr}\"] = {property.Json}"),
+        ];
+
+        // Eleven attributes and three nested ones, so an empty list cannot pass.
+        Assert.Equal(14, expected.Length);
+        Assert.All(expected, entry => Assert.Contains(entry, files["Registry.g.cs"], StringComparison.Ordinal));
     }
 
     private static RawMixin Mixin(string key, int version, string schema) => new()

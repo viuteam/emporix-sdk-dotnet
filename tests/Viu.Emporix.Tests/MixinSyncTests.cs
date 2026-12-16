@@ -479,6 +479,21 @@ public class MixinSyncTests
     }
 
     [Fact]
+    public void A_mixin_with_only_a_language_map_lists_it_as_an_attribute()
+    {
+        // IDictionary<string, string> contains a space, which the parser read as
+        // the end of the type. The table came out empty and WhereLocalized threw
+        // for the one attribute shape it exists for.
+        IReadOnlyDictionary<string, string> files = Generator.Generate(
+        [
+            new RawMixin { Key = "texts", Entity = "PRODUCT", Version = 1, Url = "https://example.org/t.v1.json",
+                Schema = """{"type":"object","properties":{"content":{"type":"object","additionalProperties":{"type":"string"}}}}""" },
+        ], "Acme.Mixins");
+
+        Assert.Contains("[\"Content\"] = \"content\"", files["Registry.g.cs"], StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Two_attributes_normalising_to_one_name_are_refused_by_name()
     {
         // NJsonSchema appends no disambiguating suffix, so both emit XCustom and
