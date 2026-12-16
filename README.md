@@ -297,6 +297,9 @@ nothing secret:
 }
 ```
 
+A tenant on another environment adds `"host": "https://api.example.org"`.
+Without it the tool uses `https://api.emporix.io`.
+
 `check` is the part worth automating. Emporix assigns a new schema version on
 every change, so put this in your own repository:
 
