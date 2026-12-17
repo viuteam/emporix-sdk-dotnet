@@ -925,7 +925,7 @@ paths:
                     account:
                       email: john.doe@emporix.com
                       passwordHash: '1:10000:abcdefgh:ijklmnop'
-              Import with legacyAuth:
+              Import with legacyAuth (hybris-sha512-uid-salt):
                 value:
                   - contactEmail: jane.doe@emporix.com
                     firstName: Jane
@@ -940,6 +940,19 @@ paths:
                         hash: tBRzNZ+h9FRRm8K1qzDz3aWMgyTlgBihHviEdr+9T82BEODJakLPogHkhkGKF4FGzrhFWMYh6aZ6g5XNN1pmrg==
                         context:
                           originalUid: '15TE2000007AE9TOUEILLE 61359'
+              Import with legacyAuth (bcrypt):
+                value:
+                  - contactEmail: jane.doe@emporix.com
+                    firstName: Jane
+                    lastName: Doe
+                    preferredLanguage: en_US
+                    preferredCurrency: EUR
+                    preferredSite: main
+                    account:
+                      email: jane.doe@emporix.com
+                      legacyAuth:
+                        algorithm: bcrypt
+                        hash: $2y$10$V0Sk1rtx2b4nOGVjH6rWm.XDiW3SY9KKPj8NCx4pUFWGeWUM0JYyq
               Import into a site (SITE scope):
                 value:
                   - contactEmail: john.doe@emporix.com
@@ -1328,6 +1341,7 @@ components:
           description: Identifier of the legacy password verifier to use during login. Please, contact Emporix support to determine the correct value for your case.
           enum:
             - hybris-sha512-uid-salt
+            - bcrypt
         hash:
           type: string
           description: Raw password hash exported from the source system. Stored only in `legacyAuth`, never in the native password field.

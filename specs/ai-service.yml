@@ -339,7 +339,7 @@ paths:
         '401':
           $ref: '#/components/responses/401_resp_common'
         '403':
-          $ref: '#/components/responses/403_resp_common'
+          $ref: '#/components/responses/403_resp_session'
         '500':
           $ref: '#/components/responses/500_resp_common'
       description: |-
@@ -442,7 +442,7 @@ paths:
         '401':
           $ref: '#/components/responses/401_resp_common'
         '403':
-          $ref: '#/components/responses/403_resp_common'
+          $ref: '#/components/responses/403_resp_session'
         '500':
           $ref: '#/components/responses/500_resp_common'
       description: |-
@@ -501,7 +501,7 @@ paths:
         '401':
           $ref: '#/components/responses/401_resp_common'
         '403':
-          $ref: '#/components/responses/403_resp_common'
+          $ref: '#/components/responses/403_resp_session'
         '500':
           $ref: '#/components/responses/500_resp_common'
       description: |-
@@ -557,7 +557,7 @@ paths:
         '401':
           $ref: '#/components/responses/401_resp_common'
         '403':
-          $ref: '#/components/responses/403_resp_common'
+          $ref: '#/components/responses/403_resp_session'
         '500':
           $ref: '#/components/responses/500_resp_common'
       description: |-
@@ -4233,7 +4233,7 @@ components:
           description: JSON Schema URLs for the mixins stored in this version.
     ModifiedBy:
       type: object
-      description: Who last changed the agent.
+      description: Who last changed the agent, or who started an agent session.
       required:
         - type
       properties:
@@ -4244,11 +4244,12 @@ components:
             - EMPLOYEE
             - EXTERNAL
             - SYSTEM
+            - ANONYMOUS
           description: |
-            Identity recorded for the change. `EXTERNAL` is assigned when the request authenticates with an API token. `SYSTEM` is used for automatic updates.
+            Identity recorded for the change or the session. `EXTERNAL` is assigned when the request authenticates with an API token. `SYSTEM` is used for automatic updates and for sessions started by a commerce event. `ANONYMOUS` is used only for sessions started in an anonymous storefront session.
         id:
           type: string
-          description: Identifier of the customer or employee. Omitted for `EXTERNAL` and `SYSTEM`. `id` is the `Hybris-User-Id` header value when `CUSTOMER` or `EMPLOYEE`.
+          description: Identifier of the customer or employee. `id` is the customer ID when `CUSTOMER` and the employee's user ID when `EMPLOYEE`. In the agent change history, `id` is omitted for `EXTERNAL` and `SYSTEM`. For a session owner, `id` is the anonymous session ID when `ANONYMOUS` and the API client ID when `EXTERNAL`, and is omitted for `SYSTEM`.
         firstName:
           type: string
           description: First name of the customer or employee.
@@ -4855,6 +4856,10 @@ components:
           items:
             type: string
           description: List of agent IDs that participated in this session.
+        owner:
+          allOf:
+            - $ref: '#/components/schemas/ModifiedBy'
+          description: Caller who started the session. To learn who can continue the session, see the `session-id` header of the chat endpoints. `SYSTEM` is used for sessions started by a commerce event. Omitted when the session has no owner.
         messages:
           type: array
           items:
@@ -5200,6 +5205,8 @@ components:
         Reuse the same value on later chat and attachment calls to continue the same session, access attachments from that session, and keep conversational memory when `enabledMemory` is `true` on the agent. A new value starts a new session.
 
         On [Starting agent chat](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-chat), the value is `sessionId` in the JSON response. On [Starting agent chat stream](https://developer.emporix.io/api-documentation/api-guides/artificial-intelligence/ai-service/api-reference/agent-chat#post-ai-service-tenant-agentic-chat-stream), the value is `session_id` in the SSE `done` event. When a chat request includes `attachments`, send the same value returned as `sessionId` from the upload or from assigning existing media. Do not send `sessionId` in the request body. Omitting `session-id` when you assign media starts a new session and returns that `sessionId`.
+
+        The first caller that sends a `session-id` owns the session. Later chat and attachment calls in the session must come from the same customer, the same employee, or the same anonymous storefront session (a shopper who is not logged in). A customer who logs in with the anonymous token of that storefront session can continue the session started anonymously. A session started with an API client token can be continued with any API client token of the tenant. Requests from any other caller return `403`. Sessions started by a commerce event cannot be continued. The `owner` field of the agent session responses shows who started the session.
     header_Accept-Language:
       name: Accept-Language
       in: header
@@ -5387,6 +5394,23 @@ components:
                 code: 403
                 status: Forbidden
                 message: The access to the requested resource has been forbidden by the server.
+    403_resp_session:
+      description: The access token scopes are not sufficient for the endpoint, or the session from the `session-id` header belongs to another caller.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorMessage'
+          examples:
+            Access forbidden:
+              value:
+                code: 403
+                status: Forbidden
+                message: The access to the requested resource has been forbidden by the server.
+            Session of another caller:
+              value:
+                code: 403
+                status: Forbidden
+                message: The session is not available for this caller.
     500_resp_common:
       description: A server-side error occurred.
       content:
@@ -5649,6 +5673,11 @@ components:
                   agents:
                     - complaint-agent
                     - complaint-agent-categorization
+                  owner:
+                    type: CUSTOMER
+                    id: '8834521'
+                    firstName: John
+                    lastName: Doe
                   messages:
                     - timestamp: '2025-01-15T10:30:27.167Z'
                       severity: INFO
@@ -5686,6 +5715,11 @@ components:
                 agents:
                   - complaint-agent
                   - complaint-agent-categorization
+                owner:
+                  type: CUSTOMER
+                  id: '8834521'
+                  firstName: John
+                  lastName: Doe
                 messages:
                   - timestamp: '2025-01-15T10:30:28.234Z'
                     severity: INFO
