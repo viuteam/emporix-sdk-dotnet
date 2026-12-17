@@ -9,6 +9,18 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.27.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.26.3...v0.27.0) (2026-12-17)
+
+
+### Added
+
+* let emporix-mixins reach a tenant on another host ([#161](https://github.com/viuteam/emporix-sdk-dotnet/issues/161)) ([0f31434](https://github.com/viuteam/emporix-sdk-dotnet/commit/0f3143422c96fc4b61b8d867e731aa7f1ce413bc))
+
+
+### Fixed
+
+* list every generated property in the mixin attribute table ([#162](https://github.com/viuteam/emporix-sdk-dotnet/issues/162)) ([930c171](https://github.com/viuteam/emporix-sdk-dotnet/commit/930c1718b6c6ce91ab0d8ac5baf01dffd0a3ca70))
+
 ## [0.26.3](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.26.2...v0.26.3) (2026-12-15)
 
 
