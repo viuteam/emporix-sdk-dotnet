@@ -175,9 +175,24 @@ public sealed class AiService
     /// entry per agent that spoke.
     /// </returns>
     /// <remarks>
+    /// <para>
     /// Not repeatable. Blocks until the agent is done, which for a tool-using
     /// agent can be a while — <see cref="ChatStreamAsync"/> shows progress,
     /// <see cref="StartChatAsync"/> does not wait at all.
+    /// </para>
+    /// <para>
+    /// A session belongs to whoever first sent its <paramref name="sessionId"/>,
+    /// and every chat and attachment call in it must come from that caller: the
+    /// same customer, the same employee, or the same anonymous storefront
+    /// session. A customer who logs in with that anonymous session's token may
+    /// continue it. A session started with a service token can be continued
+    /// with any service token of the tenant, so the default
+    /// <paramref name="auth"/> is unaffected. Any other caller gets <c>403</c>,
+    /// and a session started by a commerce event cannot be continued at all.
+    /// <see cref="AiServiceModels.AgentSessionResponse.Owner"/> shows who
+    /// started it. Taken from the specification as synced on 2026-12-17; not
+    /// verified against a live tenant.
+    /// </para>
     /// </remarks>
     public async Task<IReadOnlyList<ChatResponse>> ChatAsync(
         AgenticRequest request,
@@ -203,7 +218,10 @@ public sealed class AiService
 
     /// <summary>Sends a message to an agent and follows the answer as it forms.</summary>
     /// <param name="request">Which agent, and what to say to it.</param>
-    /// <param name="sessionId">Continues an existing conversation.</param>
+    /// <param name="sessionId">
+    /// Continues an existing conversation, if it belongs to the same caller —
+    /// see <see cref="ChatAsync"/>.
+    /// </param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The response, unread. The caller owns it and must dispose it.</returns>
@@ -253,7 +271,10 @@ public sealed class AiService
 
     /// <summary>Sends a message to an agent without waiting for the answer.</summary>
     /// <param name="request">Which agent, and what to say to it.</param>
-    /// <param name="sessionId">Continues an existing conversation.</param>
+    /// <param name="sessionId">
+    /// Continues an existing conversation, if it belongs to the same caller —
+    /// see <see cref="ChatAsync"/>.
+    /// </param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The job to follow.</returns>
@@ -291,7 +312,10 @@ public sealed class AiService
     /// The media type. When omitted it follows from the extension of
     /// <paramref name="fileName"/> for the file types Emporix accepts.
     /// </param>
-    /// <param name="sessionId">Attaches it to an existing conversation.</param>
+    /// <param name="sessionId">
+    /// Attaches it to an existing conversation, if it belongs to the same
+    /// caller — see <see cref="ChatAsync"/>.
+    /// </param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The attachment's id, to be referenced from a later message.</returns>
@@ -340,7 +364,8 @@ public sealed class AiService
     /// <param name="agentId">Which agent to assign it to.</param>
     /// <param name="attachmentId">The media asset, or an attachment already in the session.</param>
     /// <param name="sessionId">
-    /// The session to continue. Emporix starts a new one when it is omitted.
+    /// The session to continue, if it belongs to the same caller — see
+    /// <see cref="ChatAsync"/>. Emporix starts a new one when it is omitted.
     /// </param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
