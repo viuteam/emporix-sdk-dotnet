@@ -41,6 +41,19 @@ offline and deterministic. Commit everything it writes.
 }
 ```
 
+`host` is optional and defaults to `https://api.emporix.io`. Set it when the
+tenant lives on another environment; it has to be an absolute https URL:
+
+```json
+{
+  "tenant": "acme",
+  "host": "https://api.example.org",
+  "namespace": "Acme.Mixins",
+  "out": "src/Acme.Shop/Mixins/Generated",
+  "lockFile": "src/Acme.Shop/Mixins/mixins.lock.json"
+}
+```
+
 Credentials come from `EMPORIX_BACKEND_CLIENT_ID` and `EMPORIX_BACKEND_SECRET` —
 the Schema Service is seller-side — so the file holds nothing secret and belongs
 in version control.

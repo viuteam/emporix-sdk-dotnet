@@ -30,6 +30,15 @@ public sealed class MixinConfig
     /// <summary>The Emporix tenant.</summary>
     public string Tenant { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The API base URL, or <see langword="null"/> for <see cref="EmporixOptions.DefaultHost"/>.
+    /// </summary>
+    /// <remarks>
+    /// For a tenant that lives on another environment, such as
+    /// <c>https://api.example.org</c>.
+    /// </remarks>
+    public string? Host { get; set; }
+
     /// <summary>The root namespace for the generated code.</summary>
     public string Namespace { get; set; } = string.Empty;
 
@@ -63,14 +72,25 @@ public sealed class MixinConfig
         return config;
     }
 
-    /// <summary>Checks that every value is set.</summary>
-    /// <exception cref="ArgumentException">A value is missing.</exception>
+    /// <summary>Checks that every required value is set and the host is usable.</summary>
+    /// <exception cref="ArgumentException">A value is missing, or the host is not an absolute https URL.</exception>
     public void Validate()
     {
         Require(Tenant, "tenant");
         Require(Namespace, "namespace");
         Require(Out, "out");
         Require(LockFile, "lockFile");
+
+        // Stricter than EmporixOptions, which also accepts http: the first
+        // request to this host carries the backend secret. Only an absent value
+        // means the default — an empty one is a mistake worth naming.
+        if (Host is not null
+            && (!Uri.TryCreate(Host, UriKind.Absolute, out Uri? host) || host.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new ArgumentException(
+                $"The configuration value \"host\" is \"{Host}\", which is not an absolute https URL such as {EmporixOptions.DefaultHost}.",
+                "host");
+        }
 
         static void Require(string value, string name)
         {
@@ -79,5 +99,16 @@ public sealed class MixinConfig
                 throw new ArgumentException($"The configuration value \"{name}\" is missing.", name);
             }
         }
+    }
+
+    /// <summary>The client options for this tenant.</summary>
+    /// <param name="credentials">The seller-side credentials.</param>
+    /// <returns>The options.</returns>
+    internal EmporixOptions ToOptions(EmporixServiceCredentials credentials)
+    {
+        EmporixOptions options = new() { Tenant = Tenant, Host = Host ?? EmporixOptions.DefaultHost };
+        options.Credentials.Backend = credentials;
+
+        return options;
     }
 }

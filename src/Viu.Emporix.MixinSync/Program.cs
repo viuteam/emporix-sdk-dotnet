@@ -94,10 +94,8 @@ static EmporixClient ClientFor(MixinConfig config)
             "Set EMPORIX_BACKEND_CLIENT_ID and EMPORIX_BACKEND_SECRET. The Schema Service is seller-side.");
     }
 
-    EmporixOptions options = new() { Tenant = config.Tenant };
-    options.Credentials.Backend = new EmporixServiceCredentials { ClientId = clientId, Secret = secret };
-
-    return new EmporixClient(options);
+    return new EmporixClient(config.ToOptions(
+        new EmporixServiceCredentials { ClientId = clientId, Secret = secret }));
 }
 
 static int Generate(MixinConfig config, string configPath)

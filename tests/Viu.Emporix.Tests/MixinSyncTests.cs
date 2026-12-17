@@ -53,6 +53,68 @@ public class MixinSyncTests
         Assert.Contains("namespace", error.Message, StringComparison.OrdinalIgnoreCase);
     }
 
+    private static MixinConfig Config(string? host) => new()
+    {
+        Tenant = "acme",
+        Host = host,
+        Namespace = "Acme.Mixins",
+        Out = "out",
+        LockFile = "lock.json",
+    };
+
+    [Fact]
+    public void A_configured_host_is_read_from_the_file()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"emporix-mixins-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, """
+            {
+              "tenant": "acme",
+              "host": "https://api.example.org",
+              "namespace": "Acme.Mixins",
+              "out": "out",
+              "lockFile": "lock.json"
+            }
+            """);
+
+        try
+        {
+            Assert.Equal("https://api.example.org", MixinConfig.Load(path).Host);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    [Theory]
+    [InlineData(null, "https://api.emporix.io")]
+    [InlineData("https://api.example.org", "https://api.example.org")]
+    public void The_client_uses_the_configured_host_or_the_default(string? configured, string expected)
+    {
+        MixinConfig config = Config(configured);
+        config.Validate();
+
+        EmporixOptions options = config.ToOptions(
+            new EmporixServiceCredentials { ClientId = "id", Secret = "secret" });
+
+        Assert.Equal(expected, options.Host);
+        Assert.Equal("acme", options.Tenant);
+        Assert.Equal("id", options.Credentials.Backend?.ClientId);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("api.example.org")]
+    [InlineData("/schema")]
+    [InlineData("http://api.example.org")]
+    public void A_host_that_is_not_an_absolute_https_url_is_refused(string host)
+    {
+        ArgumentException error = Assert.Throws<ArgumentException>(Config(host).Validate);
+
+        Assert.Contains("\"host\"", error.Message, StringComparison.Ordinal);
+        Assert.Contains("absolute https URL", error.Message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void A_missing_configuration_file_names_the_path()
     {
