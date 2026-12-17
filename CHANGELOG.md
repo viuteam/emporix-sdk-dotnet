@@ -9,6 +9,18 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.27.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.27.0...v0.27.1) (2026-12-17)
+
+
+### Fixed
+
+* generate localized mixin attributes as text, run emporix-mixins generate again ([#166](https://github.com/viuteam/emporix-sdk-dotnet/issues/166)) ([cbdb920](https://github.com/viuteam/emporix-sdk-dotnet/commit/cbdb9209208268c09c9af85dfe65a1fcdab28bc2))
+
+
+### Documentation
+
+* explain who may continue an AI agent session ([#165](https://github.com/viuteam/emporix-sdk-dotnet/issues/165)) ([2d284b1](https://github.com/viuteam/emporix-sdk-dotnet/commit/2d284b1006389f2117be4735662979af40bc496c))
+
 ## [0.27.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.26.3...v0.27.0) (2026-12-17)
 
 
