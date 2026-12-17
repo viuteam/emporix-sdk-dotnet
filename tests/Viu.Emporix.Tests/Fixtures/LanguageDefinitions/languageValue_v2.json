@@ -1,0 +1,12 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "description": "Localized values keyed by language tag. Keys must look like an IETF BCP 47 language tag: 1-8 letters, optionally followed by hyphen-separated 1-8 alphanumeric subtags (e.g. en, en-US, zh-Hans, sr-Latn-BA).",
+  "patternProperties": {
+    "^[A-Za-z]{1,8}(?:-[A-Za-z0-9]{1,8})*$": {
+      "type": ["boolean", "number", "string"],
+      "description": "Value in the specific language."
+    }
+  },
+  "additionalProperties": false
+}

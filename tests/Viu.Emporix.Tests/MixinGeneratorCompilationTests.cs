@@ -31,7 +31,8 @@ namespace Viu.Emporix.Tests;
 /// generator writes it separately. Both are therefore excluded, and what proves
 /// they compile is
 /// building a consumer project against a real generated tree, which is a step in
-/// the release checklist rather than a test.
+/// the release checklist rather than a test. <see cref="MixinLocalizedTests"/>
+/// does run that generator, for the localized attributes only.
 /// </para>
 /// </remarks>
 public class MixinGeneratorCompilationTests
@@ -221,7 +222,7 @@ public class MixinGeneratorCompilationTests
         return [.. diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)];
     }
 
-    private static IEnumerable<MetadataReference> ReferenceAssemblies()
+    internal static IEnumerable<MetadataReference> ReferenceAssemblies()
     {
         // Every assembly the running runtime offers, rather than a hand-kept
         // list. A generated enum reaches for System.Runtime.Serialization, a

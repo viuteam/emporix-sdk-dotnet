@@ -76,7 +76,8 @@ public static partial class Generator
     {
         string requested = $"{identifier}MixinV{mixin.Version.ToString(CultureInfo.InvariantCulture)}";
 
-        JsonSchema schema = JsonSchema.FromJsonAsync(mixin.Schema).GetAwaiter().GetResult();
+        JsonSchema schema = JsonSchema
+            .FromJsonAsync(LanguageDefinitions.Inline(mixin.Schema)).GetAwaiter().GetResult();
 
         string types = new CSharpGenerator(schema, new CSharpGeneratorSettings
         {
@@ -88,9 +89,7 @@ public static partial class Generator
             GenerateOptionalPropertiesAsNullable = true,
         }).GenerateFile(requested);
 
-        string emitted = RootTypePattern().Match(types) is { Success: true } match
-            ? match.Groups["name"].Value
-            : requested;
+        string emitted = RootType(types, requested);
 
         // One context per mixin, without exception: Emporix reuses attribute
         // names across schemas, and a shared context collides on same-named
@@ -112,6 +111,20 @@ public static partial class Generator
             """;
 
         return ($"{Banner}{Environment.NewLine}{types}", context, emitted);
+    }
+
+    // By name rather than by position: a type the schema references is emitted
+    // ahead of the mixin's own. Taking the first class bound the descriptor to
+    // the referenced type. Renormalising changes the casing at most, and the
+    // first class remains the answer should it ever change more than that.
+    private static string RootType(string types, string requested)
+    {
+        string[] names = [.. ClassPattern().Matches(types).Select(match => match.Groups["name"].Value)];
+
+        return names.FirstOrDefault(name => string.Equals(name, requested, StringComparison.Ordinal))
+            ?? names.FirstOrDefault(name => string.Equals(name, requested, StringComparison.OrdinalIgnoreCase))
+            ?? names.FirstOrDefault()
+            ?? requested;
     }
 
     private static string RegistryEntry(
@@ -233,5 +246,5 @@ public static partial class Generator
     [GeneratedRegex(
         """public\s+partial\s+class\s+(?<name>\w+)""",
         RegexOptions.None)]
-    private static partial Regex RootTypePattern();
+    private static partial Regex ClassPattern();
 }

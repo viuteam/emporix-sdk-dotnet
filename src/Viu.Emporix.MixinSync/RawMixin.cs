@@ -5,8 +5,9 @@ namespace Viu.Emporix.MixinSync;
 /// </summary>
 /// <remarks>
 /// This is what the snapshot file holds, so <c>generate</c> can run without a
-/// tenant and without the network. A schema assigned to several entity types
-/// yields one of these per type.
+/// tenant. It needs no network either, unless the schema references a URL other
+/// than the ones <see cref="LanguageDefinitions"/> knows. A schema assigned to
+/// several entity types yields one of these per type.
 /// </remarks>
 public sealed class RawMixin
 {

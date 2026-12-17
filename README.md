@@ -258,11 +258,12 @@ the value's runtime type. Assign the `JsonElement` from `MixinWriter.Values` or
 from another entity's `Mixins`, or a `JsonObject`. A class of your own or a
 dictionary throws `NotSupportedException` before the request is sent.
 
-Under the tenant setting `languageSchemaVersion` v1, which is the default, a
-localized text attribute can be stored as a list of `language` and `value`
-pairs. That list passes through `Mixins` unchanged in both directions, but the
-types `emporix-mixins` generates expect the v2 language map, so
-`MixinReader.Read` cannot read it into them.
+A localized text attribute follows the tenant setting `languageSchemaVersion`.
+Under v2 it is a language map and generates as `IDictionary<string, string>`;
+under v1, which is the default, it can be stored as a list of `language` and
+`value` pairs and generates as a list of `LanguageValue`. Neither type reads
+values stored in the other shape. When the hosted schema could not be fetched
+during `pull`, the generated type is always the v2 map.
 
 The condition decides which operators an attribute accepts, so
 `Condition.AtLeast` on a text attribute is a compile error rather than a query
