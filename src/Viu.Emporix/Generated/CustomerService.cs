@@ -1073,6 +1073,10 @@ namespace Viu.Emporix.CustomerServiceModels
         [System.Text.Json.Serialization.JsonStringEnumMemberName("hybris-sha512-uid-salt")]
         HybrisSha512UidSalt = 0,
 
+        [System.Runtime.Serialization.EnumMember(Value = @"bcrypt")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("bcrypt")]
+        Bcrypt = 1,
+
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]

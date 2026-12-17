@@ -2915,14 +2915,14 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     /// <summary>
-    /// Who last changed the agent.
+    /// Who last changed the agent, or who started an agent session.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class ModifiedBy
     {
 
         /// <summary>
-        /// Identity recorded for the change. `EXTERNAL` is assigned when the request authenticates with an API token. `SYSTEM` is used for automatic updates.
+        /// Identity recorded for the change or the session. `EXTERNAL` is assigned when the request authenticates with an API token. `SYSTEM` is used for automatic updates and for sessions started by a commerce event. `ANONYMOUS` is used only for sessions started in an anonymous storefront session.
         /// <br/>
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("type")]
@@ -2930,7 +2930,7 @@ namespace Viu.Emporix.AiServiceModels
         public ModifiedByType Type { get; set; } = default!;
 
         /// <summary>
-        /// Identifier of the customer or employee. Omitted for `EXTERNAL` and `SYSTEM`. `id` is the `Hybris-User-Id` header value when `CUSTOMER` or `EMPLOYEE`.
+        /// Identifier of the customer or employee. `id` is the customer ID when `CUSTOMER` and the employee's user ID when `EMPLOYEE`. In the agent change history, `id` is omitted for `EXTERNAL` and `SYSTEM`. For a session owner, `id` is the anonymous session ID when `ANONYMOUS` and the API client ID when `EXTERNAL`, and is omitted for `SYSTEM`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("id")]
         public string? Id { get; set; } = default!;
@@ -4007,6 +4007,12 @@ namespace Viu.Emporix.AiServiceModels
         public System.Collections.Generic.ICollection<string>? Agents { get; set; } = default!;
 
         /// <summary>
+        /// Caller who started the session. To learn who can continue the session, see the `session-id` header of the chat endpoints. `SYSTEM` is used for sessions started by a commerce event. Omitted when the session has no owner.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("owner")]
+        public ModifiedBy? Owner { get; set; } = default!;
+
+        /// <summary>
         /// List of log messages associated with this session.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("messages")]
@@ -5066,6 +5072,9 @@ namespace Viu.Emporix.AiServiceModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"SYSTEM")]
         SYSTEM = 3,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"ANONYMOUS")]
+        ANONYMOUS = 4,
 
     }
 
