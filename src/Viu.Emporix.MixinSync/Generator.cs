@@ -220,9 +220,14 @@ public static partial class Generator
             : identifier;
     }
 
+    // Two things NJsonSchema emits that a simpler pattern trips over: further
+    // attributes or a comment between JsonPropertyName and the property, as for
+    // an enum or a date, and a type containing a space, as in the
+    // IDictionary<string, string> of a language map. A property missed here is
+    // missing from the table, and MixinQuery then refuses it at runtime.
     [GeneratedRegex(
-        """JsonPropertyName\("(?<json>[^"]+)"\)\]\s*public\s+[^\s]+\s+(?<clr>\w+)\s*\{""",
-        RegexOptions.Singleline)]
+        """JsonPropertyName\("(?<json>[^"]+)"\)\]\s*(?:(?:\[|//)[^\r\n]*\s+)*public\s+[^\r\n{;]+?\s+(?<clr>\w+)\s*\{""",
+        RegexOptions.None)]
     private static partial Regex PropertyPattern();
 
     [GeneratedRegex(
