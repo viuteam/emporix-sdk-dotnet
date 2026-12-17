@@ -278,6 +278,11 @@ public sealed class MixinLocalizedTests : IDisposable
         private readonly TcpListener _listener = new(IPAddress.Loopback, 0);
         private readonly System.Collections.Concurrent.ConcurrentQueue<string> _requests = new();
 
+        // Read up front and looked up by name, so a request never becomes a path.
+        private readonly Dictionary<string, byte[]> _definitions = Directory
+            .EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Fixtures", "LanguageDefinitions"))
+            .ToDictionary(file => Path.GetFileName(file), File.ReadAllBytes, StringComparer.Ordinal);
+
         public DefinitionServer()
         {
             _listener.Start();
@@ -309,8 +314,7 @@ public sealed class MixinLocalizedTests : IDisposable
                         // Skip the headers.
                     }
 
-                    byte[] body = await File.ReadAllBytesAsync(Path.Combine(
-                        AppContext.BaseDirectory, "Fixtures", "LanguageDefinitions", Path.GetFileName(path)));
+                    byte[] body = _definitions[path[(path.LastIndexOf('/') + 1)..]];
 
                     await stream.WriteAsync(Encoding.ASCII.GetBytes(
                         $"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {body.Length}\r\nConnection: close\r\n\r\n"));
