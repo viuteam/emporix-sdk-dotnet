@@ -26,4 +26,26 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="Fixtures/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!--
+    Where the System.Text.Json source generator lives. The generated mixin
+    contexts are empty without it, so a test that runs generated code has to run
+    this generator over it first. Asking MSBuild beats guessing at the layout of
+    the dotnet root.
+  -->
+  <Target Name="RecordJsonSourceGeneratorPath"
+          BeforeTargets="GetAssemblyAttributes"
+          DependsOnTargets="ResolveTargetingPackAssets">
+    <ItemGroup>
+      <_JsonSourceGenerator Include="@(Analyzer)" Condition="'%(Filename)' == 'System.Text.Json.SourceGeneration'" />
+      <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+        <_Parameter1>JsonSourceGeneratorPath</_Parameter1>
+        <_Parameter2>@(_JsonSourceGenerator)</_Parameter2>
+      </AssemblyAttribute>
+    </ItemGroup>
+  </Target>
+
 </Project>

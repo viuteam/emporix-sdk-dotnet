@@ -1,0 +1,23 @@
+{
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "description": "Schema for localized properties.",
+    "properties": {
+      "language": {
+        "type": "string",
+        "description": "The language of the provided value."
+      },
+      "value": {
+        "type": [
+          "boolean",
+          "number",
+          "string"
+        ],
+        "description": "Value in the specific language."
+      }
+    },
+    "required": [
+      "language",
+      "value"
+    ]
+  }

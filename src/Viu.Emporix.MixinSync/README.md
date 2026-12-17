@@ -25,8 +25,18 @@ emporix-mixins generate    # turn the snapshot into C# types, contexts and a reg
 emporix-mixins check       # compare the tenant against the lockfile; exits 1 on drift
 ```
 
-`generate` reads the committed snapshot, never the network, so your build stays
-offline and deterministic. Commit everything it writes.
+`generate` reads the committed snapshot, not your tenant, so your build stays
+deterministic. Commit everything it writes.
+
+It works offline as well, with one exception. The references Emporix writes for
+localized text, `languageValue_v1.json`, `languageValue_v2.json` and their
+`Nullable` variants, are built in. A schema file you uploaded yourself may
+reference other URLs, and those are still downloaded on every `generate`.
+
+A localized text becomes `IDictionary<string, string>` under
+`languageSchemaVersion` v2 and a list of `LanguageValue` under v1. Versions up to
+0.27.0 typed both as numbers, which no text could be read into: run `generate`
+again after updating the tool.
 
 ## Configuration
 
