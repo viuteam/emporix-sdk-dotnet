@@ -342,6 +342,18 @@ paths:
           $ref: '#/components/responses/403_resp_session'
         '500':
           $ref: '#/components/responses/500_resp_common'
+        '502':
+          description: The request was to be handed to another agent, but no agent could be selected. The `message` field describes the failure.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                No agent selected:
+                  value:
+                    code: 502
+                    status: Bad Gateway
+                    message: The AI Assistant could not choose an agent for this request.
       description: |-
         Allows for communication with Emporix agents. Conversational continuity requires both the `session-id` header and `enabledMemory` set to `true` on the agent. Collaborations configured in `agentCollaborations` run in the same session.
 
@@ -350,6 +362,8 @@ paths:
         Generated replies include provenance details in `mixins` and the corresponding schema reference in `metadata`.
 
         When the agent generates an image or a file, `artifacts` lists that file. Download a ready file with `artifactId`.
+
+        When the request is handed to another agent, `agentId` is the agent that answered and `routedBy` is the agent that handed the request on. If no agent could be selected, the request returns `502`.
       security:
         - OAuth2:
             - ai.agentexecution_manage_own
@@ -384,6 +398,7 @@ paths:
 
                   Each `data` line is a JSON object. The object shape depends on the event name and is documented by `ChatStreamEventData`:
 
+                  * `routing` — `ChatStreamRoutingData`
                   * `token` — `ChatStreamTokenData`
                   * `thinking` — **The `thinking` event is in preview mode** - some of the features may not be fully operational yet.
 
@@ -429,6 +444,17 @@ paths:
 
                     event: done
                     data: {"agent_id":"generic-agent","agent_type":"generic","session_id":"33a550d0-d812-4fb2-bb0d-d50dbfe3627b","mixins":{"provenance":{"entries":[{"origin":"ai_generated","contentVersion":1,"generationId":"req-1","generatedAt":"2026-11-12T09:00:00Z","generator":"generic-agent","generatorVersion":1,"model":"gpt-4o-mini","reviewStatus":"not_reviewed"}]}},"metadata":{"mixins":{"provenance":"https://res.cloudinary.com/saas-ag/raw/upload/provenance_lswyqe.json"}}}
+                HandedOnRequest:
+                  summary: Request handed to another agent, which answers
+                  value: |-
+                    event: routing
+                    data: {"agent_id":"order-helper","agent_name":"Order Helper","reason":"The question is about the status of an order."}
+
+                    event: token
+                    data: {"content":"Order EON1243 was shipped yesterday."}
+
+                    event: done
+                    data: {"agent_id":"order-helper","agent_type":"generic","session_id":"33a550d0-d812-4fb2-bb0d-d50dbfe3627b","routed_by":"ai-assistant","mixins":{"provenance":{"entries":[{"origin":"ai_generated","contentVersion":1,"generationId":"req-1","generatedAt":"2026-11-12T09:00:00Z","generator":"order-helper","generatorVersion":1,"model":"gpt-4o-mini","reviewStatus":"not_reviewed"}]}},"metadata":{"mixins":{"provenance":"https://res.cloudinary.com/saas-ag/raw/upload/provenance_lswyqe.json"}}}
                 StreamError:
                   summary: In-stream error before completion
                   value: |-
@@ -454,6 +480,7 @@ paths:
 
         Named events:
 
+        * `routing` — The request was handed to another agent, which answers it. Sent before the first `token`. `data` is `ChatStreamRoutingData`.
         * `token` — Incremental text of the assistant reply. `data` is `{ "content": "..." }`.
         * `thinking` — **The `thinking` event is in preview mode** - some of the features may not be fully operational yet.
 
@@ -464,10 +491,10 @@ paths:
         * `artifact` — **The `artifact` event is in preview mode** - some of the features may not be fully operational yet.
 
           One generated image or file. `data` is `ChatStreamArtifactData`.
-        * `done` — The stream completed. `data` includes `agent_id`, `agent_type`, and `session_id` when present, plus provenance details for generated output. At least one identity field is sent.
+        * `done` — The stream completed. `data` includes `agent_id`, `agent_type`, and `session_id` when present, plus provenance details for generated output. At least one identity field is sent. `agent_id` is the agent that answered. When the request was handed to another agent, `routed_by` is the agent that handed it on.
         * `error` — **The `error` event is in preview mode** - some of the features may not be fully operational yet.
 
-          A failure during generation. `data` includes `message` and/or `code`. Example codes are `AGENT_SETUP` and `RECURSION_LIMIT`.
+          A failure during generation. `data` includes `message` and/or `code`. Example codes are `AGENT_SETUP` and `RECURSION_LIMIT`. `ROUTING_FAILED` means that the request was to be handed to another agent, but no agent could be selected. After `ROUTING_FAILED`, the stream ends with a `done` event.
 
         HTTP `400`, `401`, `403`, and `500` responses are JSON problem bodies, not SSE events. They occur when the request is rejected before the stream starts. Unknown event names are not forwarded. Frames without an event name and with no data may appear as keepalives; ignore them.
       security:
@@ -508,6 +535,8 @@ paths:
         Allows for communication with Emporix agents in async way. Conversational continuity requires both the `session-id` header and `enabledMemory` set to `true` on the agent. Collaborations configured in `agentCollaborations` run in the same session.
 
         When the request includes `attachments`, each `attachments[].attachmentId` must reference a file already uploaded in this session. Send the upload `sessionId` as the `session-id` header. The attachment must already be attached to the `agentId` in the request body. After a file upload, send that same path `agentId` in the chat body. After reuse, send the target agent's path `agentId` in the chat body. If they differ, the request returns `400`. To use the file with a different agent, first assign the attachment to that agent with `attachmentId` on `POST /ai-service/{tenant}/agentic/{agentId}/attachments` using the target `agentId` in the path, then chat with that target agent.
+
+        Some agents, for example the agent with the ID `ai-assistant`, support only the `chat` and `chat-stream` endpoints. For such an agent, the request returns `400` and no job is created.
       security:
         - OAuth2:
             - ai.agentexecution_manage_own
@@ -651,13 +680,15 @@ paths:
                 Agent Templates Response:
                   $ref: '#/components/examples/AgentTemplatesResponse'
         '400':
-          $ref: '#/components/responses/401_resp_common'
+          $ref: '#/components/responses/400_resp_common'
         '401':
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
       description: |-
-        Retrieves agent templates which can be later use as a base for custom agents.
+        Retrieves agent templates that can later be used as a base for custom agents.
+
+        Some templates are listed only for tenants with the matching feature enabled.
       security:
         - OAuth2:
             - ai.agent_read
@@ -696,6 +727,8 @@ paths:
           $ref: '#/components/responses/403_resp_common'
       description: |-
         Searches for agent templates based on the provided query.
+
+        Some templates are listed only for tenants with the matching feature enabled.
       security:
         - OAuth2:
             - ai.agent_read
@@ -728,17 +761,21 @@ paths:
                 Agent Based on Template Response:
                   $ref: '#/components/examples/IdResponse'
         '400':
-          $ref: '#/components/responses/401_resp_common'
+          $ref: '#/components/responses/400_resp_common'
         '401':
           $ref: '#/components/responses/401_resp_common'
         '403':
           $ref: '#/components/responses/403_resp_common'
         '404':
-          $ref: '#/components/responses/403_resp_common'
+          $ref: '#/components/responses/404_resp_common'
+        '409':
+          $ref: '#/components/responses/409_resp_common'
       description: |-
-        Creates an instance of the agent based of the given agent template.
+        Creates an instance of the agent based on the given agent template.
 
-        **Info:** Only active templates can be cloned.
+        **Info:** Only active templates can be cloned. Some templates are available only for tenants with the matching feature enabled. For other tenants, cloning such a template returns `404`.
+
+        A template can reserve a fixed agent ID, for example `ai-assistant`. If you omit `id`, the agent is created with the reserved ID. A request with a different `id`, or a request that uses the reserved ID with another template, returns `400`. If the agent with the reserved ID already exists, the request returns `409` and the existing agent is not changed.
       security:
         - OAuth2:
             - ai.agent_manage
@@ -895,6 +932,8 @@ paths:
         Updates or creates a specified agent by replacing all of its existing data with data from the request body.
         If the `metadata.version` is provided then optimistic locking is enabled and version must match the version in the database.
         A successful update increments `metadata.version` and stores the previous configuration. A request that sends a stale `metadata.version` returns `409`.
+
+        An agent with an ID reserved by an agent template can be created only from that template. Creating it with this endpoint returns `400`. Once the agent exists, you can update it like any other agent.
       security:
         - OAuth2:
             - ai.agent_manage
@@ -4464,7 +4503,10 @@ components:
       properties:
         agentId:
           type: string
-          description: Unique identifier of the agent.
+          description: Unique identifier of the agent that answered. When the request was handed to another agent, this is the agent that received it.
+        routedBy:
+          type: string
+          description: Unique identifier of the agent that handed the request on to the agent in `agentId`. Present only when the request was handed to another agent.
         agentType:
           $ref: '#/components/schemas/AgentType'
         sessionId:
@@ -4649,6 +4691,7 @@ components:
       title: SSE data payload
       description: JSON object in one SSE `data` field. This is not the HTTP response body. The response body is `text/event-stream` text; each named event carries one of these objects in `data`.
       anyOf:
+        - $ref: '#/components/schemas/ChatStreamRoutingData'
         - $ref: '#/components/schemas/ChatStreamTokenData'
         - $ref: '#/components/schemas/ChatStreamThinkingData'
         - $ref: '#/components/schemas/ChatStreamToolMetaData'
@@ -4656,6 +4699,22 @@ components:
         - $ref: '#/components/schemas/ChatStreamArtifactData'
         - $ref: '#/components/schemas/ChatStreamDoneData'
         - $ref: '#/components/schemas/ChatStreamErrorData'
+    ChatStreamRoutingData:
+      title: Routing event data
+      type: object
+      description: JSON object in the SSE `data` field when `event` is `routing`. Sent before the first `token` when the request is handed to another agent.
+      required:
+        - agent_id
+      properties:
+        agent_id:
+          type: string
+          description: Unique identifier of the agent that receives the request and answers it.
+        agent_name:
+          type: string
+          description: Name of the agent that receives the request.
+        reason:
+          type: string
+          description: Short explanation of why the agent was selected.
     ChatStreamTokenData:
       title: Token event data
       type: object
@@ -4722,7 +4781,10 @@ components:
       properties:
         agent_id:
           type: string
-          description: Unique identifier of the agent. Snake_case equivalent of `ChatResponse.agentId`.
+          description: Unique identifier of the agent that answered. Snake_case equivalent of `ChatResponse.agentId`.
+        routed_by:
+          type: string
+          description: Unique identifier of the agent that handed the request on to the agent in `agent_id`. Present only when the request was handed to another agent. Snake_case equivalent of `ChatResponse.routedBy`.
         agent_type:
           type: string
           description: Type of the agent handling the request. Snake_case equivalent of `ChatResponse.agentType`.
@@ -4751,7 +4813,7 @@ components:
           description: Human-readable description of the failure.
         code:
           type: string
-          description: Machine-readable error code. Example values are `AGENT_SETUP` and `RECURSION_LIMIT`.
+          description: Machine-readable error code. Example values are `AGENT_SETUP` and `RECURSION_LIMIT`. `ROUTING_FAILED` means that the request was to be handed to another agent, but no agent could be selected.
     AttachmentResponse:
       type: object
       properties:
@@ -4809,7 +4871,10 @@ components:
           description: Unique identifier of the request.
         triggerAgentId:
           type: string
-          description: Unique identifier of the agent that triggered the request.
+          description: Unique identifier of the agent that triggered the request. When the request was handed to another agent, this is the agent that answered.
+        routedBy:
+          type: string
+          description: Unique identifier of the agent that handed the request on to the agent in `triggerAgentId`. Present only when the request was handed to another agent.
         collaborationAgents:
           type: array
           items:
@@ -4848,7 +4913,10 @@ components:
           description: Unique identifier of the session.
         triggerAgentId:
           type: string
-          description: Unique identifier of the agent that triggered the session.
+          description: Unique identifier of the agent that triggered the session. When at least one request of the session was handed to another agent, this is the agent that handed the request on, the same as in `routedBy`.
+        routedBy:
+          type: string
+          description: Unique identifier of the agent that handed at least one request of the session on to another agent. Present only when a request of the session was handed to another agent.
         severity:
           $ref: '#/components/schemas/LogSeverity'
         agents:
@@ -4939,6 +5007,9 @@ components:
         - $ref: '#/components/schemas/BaseForAgentAndTemplateAndHandOff'
         - type: object
           properties:
+            id:
+              type: string
+              description: Unique identifier of the agent to create. If omitted, the identifier is generated, or set to the reserved agent ID when the template has one.
             userPrompt:
               type: string
               description: LLM Prompt which describes how agent should work in a detailed way, which tools it could use to solve problems etc; it can contain examples and step by step guidance.
