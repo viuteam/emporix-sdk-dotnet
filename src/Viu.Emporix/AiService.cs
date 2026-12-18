@@ -193,6 +193,14 @@ public sealed class AiService
     /// started it. Taken from the specification as synced on 2026-12-17; not
     /// verified against a live tenant.
     /// </para>
+    /// <para>
+    /// An agent such as <c>ai-assistant</c> may hand the request on to another
+    /// agent. Then <see cref="ChatResponse.AgentId"/> is the agent that
+    /// answered and <see cref="ChatResponse.RoutedBy"/> the one that handed it
+    /// on. When no agent can be selected the call fails with <c>502</c> rather
+    /// than answering. Taken from the specification as synced on 2026-12-18;
+    /// not verified against a live tenant.
+    /// </para>
     /// </remarks>
     public async Task<IReadOnlyList<ChatResponse>> ChatAsync(
         AgenticRequest request,
@@ -244,6 +252,16 @@ public sealed class AiService
     /// <see cref="EmporixHttpClient.SendRawAsync"/> leaves error statuses alone —
     /// check <see cref="HttpResponseMessage.IsSuccessStatusCode"/> first.
     /// </para>
+    /// <para>
+    /// When the request is handed on to another agent, a <c>routing</c> event
+    /// arrives before the first <c>token</c>; its data reads into
+    /// <see cref="AiServiceModels.ChatStreamRoutingData"/>, and the <c>done</c>
+    /// event then carries <c>routed_by</c>. When no agent can be selected, an
+    /// <c>error</c> event with the code <c>ROUTING_FAILED</c> is followed by
+    /// <c>done</c>, so a stream that ends in <c>done</c> has not necessarily
+    /// succeeded. Taken from the specification as synced on 2026-12-18;
+    /// not verified against a live tenant.
+    /// </para>
     /// </remarks>
     public Task<HttpResponseMessage> ChatStreamAsync(
         AgenticRequest request,
@@ -279,8 +297,16 @@ public sealed class AiService
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The job to follow.</returns>
     /// <remarks>
+    /// <para>
     /// Not repeatable. Follow the job with <see cref="AiJobOperations.GetAsync"/>,
     /// wrapped in <see cref="EmporixPolling.WaitForAsync"/> if you want to wait.
+    /// </para>
+    /// <para>
+    /// Some agents, <c>ai-assistant</c> among them, answer only
+    /// <see cref="ChatAsync"/> and <see cref="ChatStreamAsync"/>; here they fail
+    /// with <c>400</c> and no job is created. Taken from the specification as
+    /// synced on 2026-12-18; not verified against a live tenant.
+    /// </para>
     /// </remarks>
     public async Task<JobIdResponse?> StartChatAsync(
         AgenticRequest request,
@@ -751,6 +777,13 @@ public sealed class AiAgentOperations
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The id when the agent was created, <see langword="null"/> when it was replaced.</returns>
+    /// <remarks>
+    /// An id a template reserves, such as <c>ai-assistant</c>, cannot be created
+    /// here: that fails with <c>400</c>, and the agent has to come from
+    /// <see cref="AiTemplateOperations.CreateAgentAsync"/>. Once it exists it is
+    /// replaced like any other. Taken from the specification as synced on
+    /// 2026-12-18; not verified against a live tenant.
+    /// </remarks>
     public async Task<string?> ReplaceAsync(
         string agentId,
         AgentRequest agent,
@@ -960,7 +993,19 @@ public sealed class AiTemplateOperations
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <returns>The new agent's id.</returns>
-    /// <remarks>Not repeatable: each call produces another agent.</remarks>
+    /// <remarks>
+    /// <para>Not repeatable: each call produces another agent.</para>
+    /// <para>
+    /// <see cref="AgentFromTemplateRequest.Id"/> picks the new agent's id; when
+    /// omitted it is generated. A template can reserve an id, such as
+    /// <c>ai-assistant</c>: then omitting it uses the reserved id, sending any
+    /// other fails with <c>400</c>, and creating it a second time fails with
+    /// <c>409</c> and leaves the existing agent alone. A template limited to
+    /// tenants with a feature enabled answers <c>404</c> for any other tenant.
+    /// Taken from the specification as synced on 2026-12-18; not verified
+    /// against a live tenant.
+    /// </para>
+    /// </remarks>
     public async Task<string?> CreateAgentAsync(
         string templateId,
         AgentFromTemplateRequest agent,
