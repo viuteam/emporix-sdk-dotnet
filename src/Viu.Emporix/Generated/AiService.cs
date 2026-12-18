@@ -3326,10 +3326,16 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         /// <summary>
-        /// Unique identifier of the agent.
+        /// Unique identifier of the agent that answered. When the request was handed to another agent, this is the agent that received it.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("agentId")]
         public string? AgentId { get; set; } = default!;
+
+        /// <summary>
+        /// Unique identifier of the agent that handed the request on to the agent in `agentId`. Present only when the request was handed to another agent.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("routedBy")]
+        public string? RoutedBy { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("agentType")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<AgentType>))]
@@ -3608,6 +3614,42 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     /// <summary>
+    /// JSON object in the SSE `data` field when `event` is `routing`. Sent before the first `token` when the request is handed to another agent.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class ChatStreamRoutingData
+    {
+
+        /// <summary>
+        /// Unique identifier of the agent that receives the request and answers it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("agent_id")]
+        public string Agent_id { get; set; } = default!;
+
+        /// <summary>
+        /// Name of the agent that receives the request.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("agent_name")]
+        public string? Agent_name { get; set; } = default!;
+
+        /// <summary>
+        /// Short explanation of why the agent was selected.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("reason")]
+        public string? Reason { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
     /// JSON object in the SSE `data` field when `event` is `token`. Concatenate successive `content` values to build the assistant reply.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -3731,10 +3773,16 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         /// <summary>
-        /// Unique identifier of the agent. Snake_case equivalent of `ChatResponse.agentId`.
+        /// Unique identifier of the agent that answered. Snake_case equivalent of `ChatResponse.agentId`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("agent_id")]
         public string? Agent_id { get; set; } = default!;
+
+        /// <summary>
+        /// Unique identifier of the agent that handed the request on to the agent in `agent_id`. Present only when the request was handed to another agent. Snake_case equivalent of `ChatResponse.routedBy`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("routed_by")]
+        public string? Routed_by { get; set; } = default!;
 
         /// <summary>
         /// Type of the agent handling the request. Snake_case equivalent of `ChatResponse.agentType`.
@@ -3781,7 +3829,7 @@ namespace Viu.Emporix.AiServiceModels
         public string? Message { get; set; } = default!;
 
         /// <summary>
-        /// Machine-readable error code. Example values are `AGENT_SETUP` and `RECURSION_LIMIT`.
+        /// Machine-readable error code. Example values are `AGENT_SETUP` and `RECURSION_LIMIT`. `ROUTING_FAILED` means that the request was to be handed to another agent, but no agent could be selected.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         public string? Code { get; set; } = default!;
@@ -3921,10 +3969,16 @@ namespace Viu.Emporix.AiServiceModels
         public string? RequestId { get; set; } = default!;
 
         /// <summary>
-        /// Unique identifier of the agent that triggered the request.
+        /// Unique identifier of the agent that triggered the request. When the request was handed to another agent, this is the agent that answered.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("triggerAgentId")]
         public string? TriggerAgentId { get; set; } = default!;
+
+        /// <summary>
+        /// Unique identifier of the agent that handed the request on to the agent in `triggerAgentId`. Present only when the request was handed to another agent.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("routedBy")]
+        public string? RoutedBy { get; set; } = default!;
 
         /// <summary>
         /// List of agent IDs that collaborated in this request.
@@ -3991,10 +4045,16 @@ namespace Viu.Emporix.AiServiceModels
         public string? SessionId { get; set; } = default!;
 
         /// <summary>
-        /// Unique identifier of the agent that triggered the session.
+        /// Unique identifier of the agent that triggered the session. When at least one request of the session was handed to another agent, this is the agent that handed the request on, the same as in `routedBy`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("triggerAgentId")]
         public string? TriggerAgentId { get; set; } = default!;
+
+        /// <summary>
+        /// Unique identifier of the agent that handed at least one request of the session on to another agent. Present only when a request of the session was handed to another agent.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("routedBy")]
+        public string? RoutedBy { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("severity")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<LogSeverity>))]
@@ -4137,6 +4197,12 @@ namespace Viu.Emporix.AiServiceModels
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class AgentFromTemplateRequest : BaseForAgentAndTemplateAndHandOff
     {
+
+        /// <summary>
+        /// Unique identifier of the agent to create. If omitted, the identifier is generated, or set to the reserved agent ID when the template has one.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
 
         /// <summary>
         /// LLM Prompt which describes how agent should work in a detailed way, which tools it could use to solve problems etc; it can contain examples and step by step guidance.
