@@ -298,7 +298,10 @@ public class SpecResponseTests
 
     private sealed record Read(string File, int Line, Type Type, string[] Calls);
 
-    private sealed record Operation(string Namespace, object Document, List<object?> Bodies);
+    /// <param name="Parameters">
+    /// The parameters as declared, path-level first, unresolved: <see cref="SpecQueryTests"/> reads them.
+    /// </param>
+    internal sealed record Operation(string Namespace, object Document, List<object?> Bodies, List<object> Parameters);
 
     /// <summary>
     /// Describes the mismatch between a read and its operation, or returns
@@ -558,7 +561,7 @@ public class SpecResponseTests
     /// prefix included, so the two scans meet. Only JSON bodies count: one
     /// endpoint also answers XML, which no facade asks for.
     /// </remarks>
-    private static Dictionary<string, Operation> ReadOperations(DirectoryInfo root)
+    internal static Dictionary<string, Operation> ReadOperations(DirectoryInfo root)
     {
         IDeserializer yaml = new DeserializerBuilder().Build();
         Dictionary<string, Operation> operations = new(StringComparer.Ordinal);
@@ -604,7 +607,11 @@ public class SpecResponseTests
                     }
 
                     operations[$"{((string)verb).ToUpperInvariant()} {SpecPathTests.Normalise(prefix + (string)path)}"] =
-                        new Operation(ns, document, bodies);
+                        new Operation(
+                            ns,
+                            document,
+                            bodies,
+                            [.. Get(item, "parameters") as List<object> ?? [], .. Get(definition, "parameters") as List<object> ?? []]);
                 }
             }
         }
@@ -673,21 +680,21 @@ public class SpecResponseTests
     }
 
     /// <summary>
-    /// Splits a call's arguments at the commas outside any bracket, and returns
-    /// where the call ends.
+    /// Splits a call's arguments, or an initializer's members, at the commas
+    /// outside any bracket, and returns where they end.
     /// </summary>
     /// <remarks>
     /// Strings are not skipped: no argument these calls take carries an
     /// unbalanced bracket, and the guards above would notice the day one does.
     /// </remarks>
-    private static (List<string> Arguments, int End) Arguments(string text, int start)
+    internal static (List<string> Arguments, int End) Arguments(string text, int start)
     {
         List<string> arguments = [];
         int depth = 0;
         int from = start;
         int end = start;
 
-        for (; depth > 0 || text[end] != ')'; end++)
+        for (; depth > 0 || text[end] is not (')' or ']' or '}'); end++)
         {
             switch (text[end])
             {
@@ -718,7 +725,7 @@ public class SpecResponseTests
     }
 
     /// <summary>Follows local references — to a schema, or to a shared response.</summary>
-    private static object Resolve(object node, object document)
+    internal static object Resolve(object node, object document)
     {
         while (Text(node, "$ref") is string reference && reference.StartsWith("#/", StringComparison.Ordinal))
         {
@@ -730,8 +737,8 @@ public class SpecResponseTests
         return node;
     }
 
-    private static object? Get(object? node, string key)
+    internal static object? Get(object? node, string key)
         => node is Dictionary<object, object> map && map.TryGetValue(key, out object? value) ? value : null;
 
-    private static string? Text(object? node, string key) => Get(node, key) as string;
+    internal static string? Text(object? node, string key) => Get(node, key) as string;
 }

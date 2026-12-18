@@ -96,6 +96,10 @@ schema of the operation's 2xx responses. A mismatch the SDK means goes on
 wrong specification on `SpecDefects`. All three are pinned in both directions,
 so a fix has to remove its entry.
 
+`SpecQueryTests.cs` does the same for the query parameters a specification
+marks `required`: an omission goes on `KnownOmissions`, a wrong specification on
+`SpecDefects`, both pinned in both directions.
+
 ## Architecture
 
 **`src/Viu.Emporix/Generated/`** — DTOs produced by NSwag from `specs/`. **Never
