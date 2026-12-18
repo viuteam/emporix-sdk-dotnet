@@ -14,6 +14,11 @@ is Native AOT compatible, and keeps dependencies to a minimum.
 dotnet add package Viu.Emporix
 ```
 
+The package depends on four `Microsoft.Extensions.*` packages and asks for no
+more than their 10.0 versions, so an ASP.NET Core 10 application takes them from
+its shared framework rather than shipping a second copy
+([ADR-0002](docs/adr/0002-target-framework.md#addendum-the-dependency-floor-is-100-2026-12-18)).
+
 ## Quick start
 
 ### With dependency injection
