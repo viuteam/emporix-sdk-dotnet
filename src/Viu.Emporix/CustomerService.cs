@@ -82,13 +82,6 @@ public sealed class CustomerLogin
     public string? SiteCode { get; init; }
 }
 
-/// <summary>The body sent when renewing a session.</summary>
-internal sealed class RefreshSessionBody
-{
-    [JsonPropertyName("refreshToken")]
-    public required string RefreshToken { get; init; }
-}
-
 /// <summary>
 /// Customer accounts and sessions.
 /// </summary>
@@ -194,6 +187,9 @@ public sealed class CustomerService
     /// <param name="refreshToken">The refresh token from a previous session.</param>
     /// <param name="auth">What to authorise with; anonymous when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="EmporixNotFoundException">
+    /// Emporix does not know the refresh token: it answers <c>404</c> here, not <c>401</c>.
+    /// </exception>
     /// <remarks>
     /// The renewed session carries no <see cref="CustomerSession.SaasToken"/> —
     /// Emporix omits it here. Sign in again when you need it.
@@ -205,14 +201,19 @@ public sealed class CustomerService
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(refreshToken);
 
-        return await PostSessionAsync(
-            $"{BasePath}/refreshauthtoken",
-            EmporixJsonContent.Create(
-                new RefreshSessionBody { RefreshToken = refreshToken },
-                CustomerJsonContext.Default.RefreshSessionBody),
-            Defaults.Anonymous(auth),
-            "session refresh",
+        // This was a POST with a JSON body, which Emporix answers 405; the
+        // specification and the Node SDK send a GET with the token in the query.
+        string body = await _http.SendForBodyAsync(
+            new EmporixRequest
+            {
+                Method = HttpMethod.Get,
+                Path = $"{BasePath}/refreshauthtoken",
+                Auth = Defaults.Anonymous(auth),
+                Query = [new("refreshToken", refreshToken)],
+            },
             cancellationToken).ConfigureAwait(false);
+
+        return ParseSession(body, "session refresh");
     }
 
     /// <summary>

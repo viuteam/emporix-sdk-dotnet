@@ -225,7 +225,6 @@ internal sealed partial class CatalogJsonContext : JsonSerializerContext;
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(CustomerLogin))]
-[JsonSerializable(typeof(RefreshSessionBody))]
 [JsonSerializable(typeof(Viu.Emporix.CustomerModels.PasswordResetRequestDto))]
 [JsonSerializable(typeof(Viu.Emporix.CustomerModels.Customer))]
 [JsonSerializable(typeof(Viu.Emporix.CustomerModels.CustomerSignup))]
