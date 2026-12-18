@@ -9,6 +9,18 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.28.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.28.0...v0.28.1) (2026-12-18)
+
+
+### Fixed
+
+* **customer:** renew a session with GET and the refresh token in the query ([#172](https://github.com/viuteam/emporix-sdk-dotnet/issues/172)) ([2abb475](https://github.com/viuteam/emporix-sdk-dotnet/commit/2abb47593414a350c2c6bed7be6e8b64e46935a5))
+
+
+### Dependencies
+
+* Bump the development group with 4 updates ([#170](https://github.com/viuteam/emporix-sdk-dotnet/issues/170)) ([2e5bdc4](https://github.com/viuteam/emporix-sdk-dotnet/commit/2e5bdc4b3de1efcf7dc421c28ba3b70fbd099c4b))
+
 ## [0.28.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.27.1...v0.28.0) (2026-12-18)
 
 
