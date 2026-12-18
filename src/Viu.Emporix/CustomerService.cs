@@ -100,14 +100,20 @@ internal sealed class RefreshSessionBody
 public sealed class CustomerService
 {
     private readonly EmporixHttpClient _http;
+    private readonly DefaultTokenProvider _anonymousLogin;
     private readonly string _tenant;
 
-    internal CustomerService(EmporixHttpClient http, IOptions<EmporixOptions> options)
+    internal CustomerService(
+        EmporixHttpClient http,
+        IOptions<EmporixOptions> options,
+        DefaultTokenProvider anonymousLogin)
     {
         ArgumentNullException.ThrowIfNull(http);
         ArgumentNullException.ThrowIfNull(options);
+        ArgumentNullException.ThrowIfNull(anonymousLogin);
 
         _http = http;
+        _anonymousLogin = anonymousLogin;
         _tenant = options.Value.Tenant;
         Addresses = new CustomerAddressOperations(http, _tenant);
     }
@@ -116,6 +122,33 @@ public sealed class CustomerService
 
     /// <summary>The signed-in customer's addresses.</summary>
     public CustomerAddressOperations Addresses { get; }
+
+    /// <summary>
+    /// Starts a new anonymous session that belongs to this call alone.
+    /// </summary>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>The new session. The SDK keeps no copy and does not renew it.</returns>
+    /// <exception cref="EmporixConfigurationException"><c>Credentials.Storefront</c> is not set.</exception>
+    /// <exception cref="EmporixAuthenticationException">
+    /// Emporix rejected the login, or its answer carried no token.
+    /// </exception>
+    /// <remarks>
+    /// <para>
+    /// <see cref="AuthContext.Anonymous()"/> uses one anonymous session per
+    /// client, cached and renewed by the SDK — right for a storefront visit.
+    /// A server that signs in many people through <see cref="LoginAsync"/> or
+    /// <see cref="ExchangeTokenAsync"/> needs one per person instead: Emporix
+    /// carries the anonymous session id into the customer session, so a shared
+    /// one would give every customer the same session context and cart.
+    /// </para>
+    /// <para>
+    /// Every call asks Emporix for a new session, with the storefront client id
+    /// and context of the options, and leaves the client's cached session
+    /// untouched. Pass the result as <c>AuthContext.Raw(session.AccessToken)</c>.
+    /// </para>
+    /// </remarks>
+    public async Task<AnonymousSession> StartAnonymousSessionAsync(CancellationToken cancellationToken = default)
+        => await _anonymousLogin.StartAnonymousSessionAsync(cancellationToken).ConfigureAwait(false);
 
     /// <summary>
     /// Signs a customer in.
@@ -127,8 +160,18 @@ public sealed class CustomerService
     /// The credentials were rejected, or the response carried no token.
     /// </exception>
     /// <remarks>
+    /// <para>
     /// Passing the anonymous token the visitor already holds lets Emporix carry
     /// their guest cart into the new session.
+    /// </para>
+    /// <para>
+    /// The customer session takes over the anonymous token's session id. A
+    /// server that signs in many people must therefore not use the client's
+    /// shared <see cref="AuthContext.Anonymous()"/> here: it would give them all
+    /// one session id and one session context, cart included. Start a session
+    /// per person with <see cref="StartAnonymousSessionAsync"/> and pass it as
+    /// <c>AuthContext.Raw(session.AccessToken)</c>.
+    /// </para>
     /// </remarks>
     public async Task<CustomerSession> LoginAsync(
         CustomerLogin credentials,
@@ -177,15 +220,29 @@ public sealed class CustomerService
     /// </summary>
     /// <param name="auth">The customer's own context. Required.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// The token goes out twice: as the bearer and as the <c>accessToken</c>
+    /// query parameter, which names the token Emporix invalidates. The SDK's
+    /// own logs and exception messages leave the query out, and the
+    /// <c>HttpClient</c> logs of .NET redact it unless
+    /// <c>System.Net.Http.DisableUriRedaction</c> is switched on.
+    /// </remarks>
     public Task LogoutAsync(AuthContext auth, CancellationToken cancellationToken = default)
-        => _http.SendAsync(
+    {
+        AuthContext customer = RequireCustomer(auth);
+
+        return _http.SendAsync(
             new EmporixRequest
             {
                 Method = HttpMethod.Get,
                 Path = $"{BasePath}/logout",
-                Auth = RequireCustomer(auth),
+                Auth = customer,
+                // Required by the specification: the bearer alone authorises the
+                // call but does not say which token to invalidate.
+                Query = [new("accessToken", customer.Token)],
             },
             cancellationToken);
+    }
 
     /// <summary>Registers a new customer.</summary>
     /// <param name="signup">
@@ -375,6 +432,24 @@ public sealed class CustomerService
     /// </param>
     /// <param name="auth">What to authorise with; anonymous when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// The customer session takes over the anonymous token's session id. A
+    /// server exchanging tokens for many people must therefore not rely on the
+    /// default, the client's one shared <see cref="AuthContext.Anonymous()"/>
+    /// session: everyone would end up with the same session id and session
+    /// context, cart included. Start a session per person with
+    /// <see cref="StartAnonymousSessionAsync"/> and pass it as
+    /// <c>AuthContext.Raw(session.AccessToken)</c>.
+    /// </remarks>
+    /// <example>
+    /// <code>
+    /// AnonymousSession anonymous = await client.Customers.StartAnonymousSessionAsync(ct);
+    /// CustomerSession session = await client.Customers.ExchangeTokenAsync(
+    ///     entraIdToken,
+    ///     auth: AuthContext.Raw(anonymous.AccessToken),
+    ///     cancellationToken: ct);
+    /// </code>
+    /// </example>
     public Task<CustomerSession> ExchangeTokenAsync(
         string subjectAccessToken,
         string? config = null,

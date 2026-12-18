@@ -9,6 +9,19 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.28.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.27.1...v0.28.0) (2026-12-18)
+
+
+### Added
+
+* **customer:** start a separate anonymous session per call with Customers.StartAnonymousSessionAsync ([288e766](https://github.com/viuteam/emporix-sdk-dotnet/commit/288e766aec48eee9f531fa6951823d492adbae7d))
+
+
+### Fixed
+
+* **customer:** send the token to invalidate as accessToken on logout ([288e766](https://github.com/viuteam/emporix-sdk-dotnet/commit/288e766aec48eee9f531fa6951823d492adbae7d))
+* **deps:** require Microsoft.Extensions 10.0, not 11.0, on net10.0 ([288e766](https://github.com/viuteam/emporix-sdk-dotnet/commit/288e766aec48eee9f531fa6951823d492adbae7d))
+
 ## [0.27.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.27.0...v0.27.1) (2026-12-17)
 
 

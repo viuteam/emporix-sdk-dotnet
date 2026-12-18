@@ -1,6 +1,46 @@
+using System.Collections.Concurrent;
 using System.Net;
+using Microsoft.Extensions.Logging;
 
 namespace Viu.Emporix.Tests;
+
+/// <summary>
+/// Keeps every log line and scope, formatted and with its structured values, so
+/// a test can search all of it for a secret.
+/// </summary>
+internal sealed class CapturingLoggerProvider : ILoggerProvider, ILogger
+{
+    private readonly ConcurrentQueue<string> _lines = new();
+
+    /// <summary>Everything logged, in arrival order.</summary>
+    public IReadOnlyCollection<string> Lines => _lines;
+
+    public ILogger CreateLogger(string categoryName) => this;
+
+    public IDisposable? BeginScope<TState>(TState state)
+        where TState : notnull
+    {
+        _lines.Enqueue($"scope: {state} {Values(state)}");
+        return null;
+    }
+
+    public bool IsEnabled(LogLevel logLevel) => true;
+
+    public void Log<TState>(
+        LogLevel logLevel,
+        EventId eventId,
+        TState state,
+        Exception? exception,
+        Func<TState, Exception?, string> formatter)
+        => _lines.Enqueue($"{formatter(state, exception)} {Values(state)} {exception}");
+
+    public void Dispose()
+    {
+    }
+
+    private static string Values<TState>(TState state)
+        => state is IEnumerable<KeyValuePair<string, object?>> values ? string.Join(", ", values) : string.Empty;
+}
 
 /// <summary>
 /// Answers requests from a supplied function and records what arrived.

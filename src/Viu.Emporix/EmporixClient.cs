@@ -41,6 +41,12 @@ public sealed class EmporixClient : IDisposable
     private readonly IOptions<EmporixOptions> _options;
     private readonly ILoggerFactory _loggerFactory;
 
+    /// <summary>
+    /// Starts uncached anonymous sessions for <see cref="CustomerService.StartAnonymousSessionAsync"/>,
+    /// whatever <see cref="TokenProvider"/> is.
+    /// </summary>
+    private readonly DefaultTokenProvider _anonymousLogin;
+
     /// <summary>What this client built itself and therefore has to release.</summary>
     private readonly IDisposable[] _owned;
 
@@ -168,6 +174,7 @@ public sealed class EmporixClient : IDisposable
 
         _http = new EmporixHttpClient(apiClient, _options);
         TokenProvider = tokenProvider;
+        _anonymousLogin = tokenProvider;
 
         // Disposing apiClient releases the whole chain with it.
         _owned = [apiClient, tokenClient, tokenProvider];
@@ -178,12 +185,14 @@ public sealed class EmporixClient : IDisposable
         EmporixHttpClient http,
         IOptions<EmporixOptions> options,
         ILoggerFactory loggerFactory,
-        ITokenProvider tokenProvider)
+        ITokenProvider tokenProvider,
+        DefaultTokenProvider anonymousLogin)
     {
         _http = http;
         _options = options;
         _loggerFactory = loggerFactory;
         TokenProvider = tokenProvider;
+        _anonymousLogin = anonymousLogin;
 
         // Everything came from outside and is released there too.
         _owned = [];
@@ -281,7 +290,7 @@ public sealed class EmporixClient : IDisposable
         get
         {
             ObjectDisposedException.ThrowIf(_disposed, this);
-            return _customers ??= new CustomerService(_http, _options);
+            return _customers ??= new CustomerService(_http, _options, _anonymousLogin);
         }
     }
 
