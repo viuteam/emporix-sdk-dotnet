@@ -112,6 +112,35 @@ For tokens the SDK owns, a 401 triggers **one** fresh token and a retry. A
 customer token belongs to the calling application; its 401 is passed through —
 unless an `ICustomerTokenRefresher` is registered.
 
+### Token exchange on a server
+
+`AuthContext.Anonymous()` is **one** anonymous session per client, cached and
+renewed by the SDK. That is right for a storefront visit and wrong for a server
+that signs in many people: Emporix carries the anonymous token's session id into
+the customer session, so everyone signed in with the shared token would get the
+same session id and the same session context, `cartId` included.
+
+A backend-for-frontend that exchanges an identity provider's token, or calls
+`LoginAsync`, for many people therefore starts an anonymous session per person:
+
+```csharp
+// One client for everybody; one anonymous session per person.
+AnonymousSession anonymous = await client.Customers.StartAnonymousSessionAsync(ct);
+
+CustomerSession session = await client.Customers.ExchangeTokenAsync(
+    entraIdToken,
+    auth: AuthContext.Raw(anonymous.AccessToken),
+    cancellationToken: ct);
+
+// From here on, this person's calls carry their own token.
+var me = await client.Customers.GetMeAsync(AuthContext.Customer(session.CustomerToken), ct);
+```
+
+`StartAnonymousSessionAsync` asks Emporix for a new session on every call, with
+`Credentials.Storefront` and its context, and leaves the client's cached session
+alone. The SDK keeps no copy of it: where the session lives, and whether it is
+renewed, is the application's decision, as with a customer token.
+
 ## Environments
 
 **Emporix separates environments by tenant, not by host.** Every one of the 44

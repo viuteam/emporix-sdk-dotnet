@@ -127,11 +127,12 @@ public sealed class DefaultTokenProvider : ITokenProvider, IDisposable
             // session id and with it the cart. A fresh login is the fallback,
             // not the normal path.
             string? refreshToken = current?.RefreshToken;
+            AnonymousSession? session = null;
             if (!string.IsNullOrEmpty(refreshToken))
             {
                 try
                 {
-                    return await RequestAnonymousSessionAsync(refreshToken, cancellationToken)
+                    session = await RequestAnonymousSessionAsync(refreshToken, current?.SessionId, cancellationToken)
                         .ConfigureAwait(false);
                 }
                 catch (EmporixException exception) when (!cancellationToken.IsCancellationRequested)
@@ -140,13 +141,29 @@ public sealed class DefaultTokenProvider : ITokenProvider, IDisposable
                 }
             }
 
-            return await RequestAnonymousSessionAsync(refreshToken: null, cancellationToken)
+            session ??= await RequestAnonymousSessionAsync(refreshToken: null, current?.SessionId, cancellationToken)
                 .ConfigureAwait(false);
+
+            _anonymousSession = session;
+            return session;
         }
         finally
         {
             _anonymousGate.Release();
         }
+    }
+
+    /// <summary>
+    /// Starts a new anonymous session that nobody else holds: the cached one is
+    /// neither read nor replaced.
+    /// </summary>
+    /// <remarks>Backs <see cref="CustomerService.StartAnonymousSessionAsync"/>.</remarks>
+    internal async ValueTask<AnonymousSession> StartAnonymousSessionAsync(CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+
+        return await RequestAnonymousSessionAsync(refreshToken: null, previousSessionId: null, cancellationToken)
+            .ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -292,8 +309,13 @@ public sealed class DefaultTokenProvider : ITokenProvider, IDisposable
         return accessToken;
     }
 
+    /// <summary>
+    /// Logs in or renews at the anonymous endpoint. Caching the result is the
+    /// caller's decision, which is what lets a session start uncached.
+    /// </summary>
     private async ValueTask<AnonymousSession> RequestAnonymousSessionAsync(
         string? refreshToken,
+        string? previousSessionId,
         CancellationToken cancellationToken)
     {
         EmporixStorefrontCredentials storefront = _options.Credentials.Storefront
@@ -355,10 +377,8 @@ public sealed class DefaultTokenProvider : ITokenProvider, IDisposable
         AnonymousSession session = new(
             accessToken,
             newRefreshToken ?? refreshToken ?? string.Empty,
-            sessionId ?? _anonymousSession?.SessionId ?? string.Empty,
+            sessionId ?? previousSessionId ?? string.Empty,
             _timeProvider.GetUtcNow() + TimeSpan.FromSeconds(expiresIn) - _options.TokenCache.ExpirationBuffer);
-
-        _anonymousSession = session;
 
         Log.AnonymousSessionObtained(_logger, mode, session.SessionId, expiresIn);
 

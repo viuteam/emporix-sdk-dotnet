@@ -163,4 +163,37 @@ public class PipelineIntegrationTests
         Assert.Equal(1, refresher.Calls);
         Assert.Equal("Bearer new", api.LastAuthorizationHeader);
     }
+
+    [Fact]
+    public void The_default_token_provider_is_one_instance_under_both_registrations()
+    {
+        using ServiceProvider provider = Build(new StubHttpMessageHandler(HttpStatusCode.OK, "{}"), TokenEndpoint());
+
+        Assert.Same(
+            provider.GetRequiredService<DefaultTokenProvider>(),
+            provider.GetRequiredService<ITokenProvider>());
+    }
+
+    [Fact]
+    public async Task Starts_an_anonymous_session_beside_an_own_token_provider()
+    {
+        StubHttpMessageHandler token = new(
+            HttpStatusCode.OK,
+            """{"access_token":"anon-started","sessionId":"session-started","expires_in":3600}""");
+
+        using ServiceProvider provider = Build(
+            new StubHttpMessageHandler(HttpStatusCode.OK, "{}"),
+            token,
+            services => services.AddSingleton<ITokenProvider>(new FakeTokenProvider()));
+
+        AnonymousSession fromClient = await provider.GetRequiredService<EmporixClient>()
+            .Customers.StartAnonymousSessionAsync();
+        AnonymousSession fromService = await provider.GetRequiredService<CustomerService>()
+            .StartAnonymousSessionAsync();
+
+        Assert.Equal("anon-started", fromClient.AccessToken);
+        Assert.Equal("anon-started", fromService.AccessToken);
+        Assert.Equal(2, token.CallCount);
+        Assert.IsType<FakeTokenProvider>(provider.GetRequiredService<ITokenProvider>());
+    }
 }
