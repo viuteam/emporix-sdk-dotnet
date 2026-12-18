@@ -141,6 +141,19 @@ var me = await client.Customers.GetMeAsync(AuthContext.Customer(session.Customer
 alone. The SDK keeps no copy of it: where the session lives, and whether it is
 renewed, is the application's decision, as with a customer token.
 
+Signing the person out invalidates their customer token at Emporix:
+
+```csharp
+await client.Customers.LogoutAsync(AuthContext.Customer(session.CustomerToken), ct);
+```
+
+Emporix wants that token twice, as the bearer and as the `accessToken` query
+parameter. The SDK's own log lines and exception messages carry the path without
+the query, and the `HttpClient` logging of .NET replaces a query with `*` —
+unless the application sets `System.Net.Http.DisableUriRedaction`, which then
+writes this token into its logs, and with it the identity provider's token that
+`ExchangeTokenAsync` sends in the query the same way.
+
 ## Environments
 
 **Emporix separates environments by tenant, not by host.** Every one of the 44

@@ -220,15 +220,29 @@ public sealed class CustomerService
     /// </summary>
     /// <param name="auth">The customer's own context. Required.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// The token goes out twice: as the bearer and as the <c>accessToken</c>
+    /// query parameter, which names the token Emporix invalidates. The SDK's
+    /// own logs and exception messages leave the query out, and the
+    /// <c>HttpClient</c> logs of .NET redact it unless
+    /// <c>System.Net.Http.DisableUriRedaction</c> is switched on.
+    /// </remarks>
     public Task LogoutAsync(AuthContext auth, CancellationToken cancellationToken = default)
-        => _http.SendAsync(
+    {
+        AuthContext customer = RequireCustomer(auth);
+
+        return _http.SendAsync(
             new EmporixRequest
             {
                 Method = HttpMethod.Get,
                 Path = $"{BasePath}/logout",
-                Auth = RequireCustomer(auth),
+                Auth = customer,
+                // Required by the specification: the bearer alone authorises the
+                // call but does not say which token to invalidate.
+                Query = [new("accessToken", customer.Token)],
             },
             cancellationToken);
+    }
 
     /// <summary>Registers a new customer.</summary>
     /// <param name="signup">

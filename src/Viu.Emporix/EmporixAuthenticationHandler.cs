@@ -48,7 +48,8 @@ internal sealed class EmporixAuthenticationHandler : DelegatingHandler
             || auth.Kind == AuthKind.None)
         {
             throw new EmporixConfigurationException(
-                $"No AuthContext was set for {request.Method} {request.RequestUri}. "
+                // The path only: a query can carry a token, as logout and token exchange do.
+                $"No AuthContext was set for {request.Method} {request.RequestUri?.AbsolutePath}. "
                 + "Every call must state what it is authorised with.");
         }
 

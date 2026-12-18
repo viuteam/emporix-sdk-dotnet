@@ -1,5 +1,6 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Viu.Emporix.Tests;
 
@@ -195,5 +196,50 @@ public class PipelineIntegrationTests
         Assert.Equal("anon-started", fromService.AccessToken);
         Assert.Equal(2, token.CallCount);
         Assert.IsType<FakeTokenProvider>(provider.GetRequiredService<ITokenProvider>());
+    }
+
+    [Fact]
+    public async Task Logout_names_the_token_to_invalidate_and_authorises_with_the_same_one()
+    {
+        StubHttpMessageHandler api = new(HttpStatusCode.NoContent, string.Empty);
+        using ServiceProvider provider = Build(api, TokenEndpoint());
+
+        await provider.GetRequiredService<EmporixClient>()
+            .Customers.LogoutAsync(AuthContext.Customer("customer-token"));
+
+        Assert.Equal(HttpMethod.Get, api.RequestMethods[0]);
+        Assert.Equal("/customer/acme/logout?accessToken=customer-token", api.RequestUris[0].PathAndQuery);
+        Assert.Equal("Bearer customer-token", api.LastAuthorizationHeader);
+    }
+
+    [Fact]
+    public async Task The_logout_token_in_the_query_reaches_neither_the_log_nor_the_exception()
+    {
+        const string token = "customer-secret-token";
+        CapturingLoggerProvider log = new();
+
+        // A 503 first, so the retry handler logs the call as well; then a
+        // failure, so there is an exception to read.
+        StubHttpMessageHandler api = new((_, call) => call == 1
+            ? StubHttpMessageHandler.Json(HttpStatusCode.ServiceUnavailable, "{}")
+            : StubHttpMessageHandler.Json(HttpStatusCode.BadRequest, """{"message":"Logout failed"}"""));
+
+        using ServiceProvider provider = Build(
+            api,
+            TokenEndpoint(),
+            services => services.AddLogging(builder => builder.AddProvider(log).SetMinimumLevel(LogLevel.Trace)));
+
+        EmporixException failure = await Assert.ThrowsAnyAsync<EmporixException>(
+            () => provider.GetRequiredService<EmporixClient>().Customers.LogoutAsync(AuthContext.Customer(token)));
+
+        // The token did go out in the query, and the call was logged — by the
+        // SDK's retry handler and, query redacted, by the HttpClient factory —
+        // so the checks below search real lines.
+        Assert.Contains(token, api.RequestUris[1].Query, StringComparison.Ordinal);
+        Assert.Contains(log.Lines, line => line.Contains("GET /customer/acme/logout (attempt", StringComparison.Ordinal));
+        Assert.Contains(log.Lines, line => line.Contains("/customer/acme/logout?*", StringComparison.Ordinal));
+
+        Assert.DoesNotContain(log.Lines, line => line.Contains(token, StringComparison.Ordinal));
+        Assert.DoesNotContain(token, failure.ToString(), StringComparison.Ordinal);
     }
 }

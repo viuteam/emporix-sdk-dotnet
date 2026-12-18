@@ -342,6 +342,28 @@ public class CustomerServiceTests
         Assert.Equal("/customer/acme/exchangeauthtoken?subjectAccessToken=ext&config=kc&siteCode=ch", Uri(handler, 1));
     }
 
+    [Fact]
+    public async Task Logout_still_requires_the_customers_own_token()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        CustomerService customers = Create(handler);
+
+        await Assert.ThrowsAsync<EmporixConfigurationException>(() => customers.LogoutAsync(AuthContext.Anonymous()));
+
+        Assert.Equal(0, handler.CallCount);
+    }
+
+    [Fact]
+    public async Task Logout_with_a_raw_token_names_that_token()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        CustomerService customers = Create(handler);
+
+        await customers.LogoutAsync(AuthContext.Raw("raw/token+1"));
+
+        Assert.Equal("/customer/acme/logout?accessToken=raw%2Ftoken%2B1", Uri(handler));
+    }
+
     // ---------- An anonymous session per call ----------
 
     [Fact]
