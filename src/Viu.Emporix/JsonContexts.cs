@@ -258,6 +258,7 @@ internal sealed partial class CustomerJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.PriceModels.SearchRequest))]
 [JsonSerializable(typeof(Viu.Emporix.PriceModels.SearchPrices))]
 [JsonSerializable(typeof(List<Viu.Emporix.PriceModels.MatchResponse>))]
+[JsonSerializable(typeof(List<Viu.Emporix.PriceModels.ItemPricesResponse>))]
 [JsonSerializable(typeof(Viu.Emporix.PriceModels.UpdatePrice))]
 [JsonSerializable(typeof(List<Viu.Emporix.PriceModels.PriceBulkResponseEntry>))]
 [JsonSerializable(typeof(Viu.Emporix.PriceModels.PriceModelDefinitionCreation))]

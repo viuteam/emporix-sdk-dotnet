@@ -497,10 +497,33 @@ public class StorefrontServicesTests
         PriceService prices = new(Http(handler), Options());
 
         IReadOnlyList<PriceModels.MatchResponse> matches = await prices.MatchAsync(
-            new PriceModels.SearchPrices { Currency = "CHF", SiteCode = "main" });
+            new PriceModels.Match { TargetCurrency = "CHF", SiteCode = "main" });
 
         Assert.Single(matches);
         Assert.Equal("/price/acme/match-prices", Uri(handler));
+
+        // The body is match, not searchPrices: that is what the endpoint requires.
+        Assert.Contains("\"targetCurrency\":\"CHF\"", handler.RequestBodies[0], StringComparison.Ordinal);
+        Assert.Contains("\"targetLocation\":", handler.RequestBodies[0], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task Price_search_sends_the_item_ids_and_reads_prices_grouped_by_item()
+    {
+        StubHttpMessageHandler handler = new(
+            HttpStatusCode.OK,
+            """[{"itemId":"i1","prices":[]},{"itemId":"i2","prices":[{"id":"p1","currency":"CHF"}]}]""");
+        PriceService prices = new(Http(handler), Options());
+
+        IReadOnlyList<PriceModels.ItemPricesResponse> found = await prices.SearchAsync(
+            new PriceModels.SearchPrices { ItemIds = ["i1", "i2"], Currency = "CHF" });
+
+        // Not paged: the specification declares no paging parameters.
+        Assert.Equal("/price/acme/prices/search", Uri(handler));
+        Assert.Contains("\"itemIds\":[\"i1\",\"i2\"]", handler.RequestBodies[0], StringComparison.Ordinal);
+        Assert.Equal(["i1", "i2"], found.Select(item => item.ItemId));
+        Assert.Empty(found[0].Prices!);
+        Assert.Equal("p1", Assert.Single(found[1].Prices!).Id);
     }
 
     [Fact]
