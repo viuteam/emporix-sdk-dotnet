@@ -263,10 +263,13 @@ public sealed class PriceService
     /// reads.
     /// </remarks>
     public async Task<IReadOnlyList<MatchResponse>> MatchAsync(
-        SearchPrices request,
+        Match request,
         AuthContext auth = default,
         CancellationToken cancellationToken = default)
     {
+        // Up to 0.28.1 this took searchPrices, the body of prices/search, which
+        // carries none of targetCurrency, siteCode, targetLocation and items
+        // that match-prices declares required.
         ArgumentNullException.ThrowIfNull(request);
 
         return await _http.SendAsync(
@@ -277,46 +280,46 @@ public sealed class PriceService
                 Auth = Defaults.Service(auth),
                 Content = EmporixJsonContent.Create(
                     request,
-                    PriceJsonContext.Default.SearchPrices),
+                    PriceJsonContext.Default.Match),
                 Idempotent = true,
             },
             PriceJsonContext.Default.ListMatchResponse,
             cancellationToken).ConfigureAwait(false) ?? [];
     }
 
-    /// <summary>Searches prices with an Emporix query.</summary>
-    /// <param name="query">The query expression.</param>
-    /// <param name="pageNumber">The page number, counting from 1.</param>
-    /// <param name="pageSize">The page size.</param>
+    /// <summary>Finds the stored prices of up to 100 items, grouped by item.</summary>
+    /// <param name="request">Which items, and the currency, site and principal the prices must apply to.</param>
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    public async Task<PaginatedItems<GetPrice>> SearchAsync(
-        string query,
-        int pageNumber = 1,
-        int pageSize = 60,
+    /// <returns>One entry per requested item, with an empty price list where none applies.</returns>
+    /// <remarks>
+    /// Unlike <see cref="MatchAsync"/> this returns the stored prices that fit,
+    /// not one resolved price per item. The endpoint is not paged. Declared
+    /// repeatable: it only reads.
+    /// </remarks>
+    public async Task<IReadOnlyList<ItemPricesResponse>> SearchAsync(
+        SearchPrices request,
         AuthContext auth = default,
         CancellationToken cancellationToken = default)
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(query);
-        ArgumentOutOfRangeException.ThrowIfLessThan(pageNumber, 1);
-        ArgumentOutOfRangeException.ThrowIfLessThan(pageSize, 1);
+        // Up to 0.28.1 this sent { q } with paging and read a flat price list. The
+        // specification has always declared searchPrices and no paging, and
+        // answers [{ itemId, prices }]: a non-empty answer could not be read.
+        ArgumentNullException.ThrowIfNull(request);
 
-        return await _http.SendPageAsync(
+        return await _http.SendAsync(
             new EmporixRequest
             {
                 Method = HttpMethod.Post,
                 Path = $"{BasePath}/search",
                 Auth = Defaults.Service(auth),
-                Query = Paging(pageNumber, pageSize),
                 Content = EmporixJsonContent.Create(
-                    new SearchRequest { Q = query },
-                    PriceJsonContext.Default.SearchRequest),
+                    request,
+                    PriceJsonContext.Default.SearchPrices),
                 Idempotent = true,
             },
-            PriceJsonContext.Default.ListGetPrice,
-            pageNumber,
-            pageSize,
-            cancellationToken).ConfigureAwait(false);
+            PriceJsonContext.Default.ListItemPricesResponse,
+            cancellationToken).ConfigureAwait(false) ?? [];
     }
 
     /// <summary>Replaces a price.</summary>
