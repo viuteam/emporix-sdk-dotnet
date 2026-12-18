@@ -176,7 +176,7 @@ public class CustomerServiceTests
     }
 
     [Fact]
-    public async Task Renewal_sends_the_refresh_token()
+    public async Task Renewal_sends_the_refresh_token_as_a_query_parameter()
     {
         StubHttpMessageHandler handler = new(HttpStatusCode.OK, """{"access_token":"t2"}""");
         CustomerService customers = Create(handler);
@@ -184,8 +184,9 @@ public class CustomerServiceTests
         CustomerSession session = await customers.RefreshSessionAsync("r1");
 
         Assert.Equal("t2", session.CustomerToken);
-        Assert.Equal("/customer/acme/refreshauthtoken", Uri(handler));
-        Assert.Contains("r1", handler.RequestBodies[0], StringComparison.Ordinal);
+        Assert.Equal(HttpMethod.Get, handler.RequestMethods[0]);
+        Assert.Equal("/customer/acme/refreshauthtoken?refreshToken=r1", Uri(handler));
+        Assert.Equal(string.Empty, handler.RequestBodies[0]);
         // Emporix omits the saas token on renewal.
         Assert.Equal(string.Empty, session.SaasToken);
     }

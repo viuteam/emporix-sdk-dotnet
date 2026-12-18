@@ -424,8 +424,7 @@ public class SpecPathTests
             or "GET /customerlogin/auth/anonymous/refresh"
             or "POST /customer/{}/login"
             or "POST /customer/{}/socialLogin"
-            or "POST /customer/{}/exchangeauthtoken"
-            or "GET /customer/{}/refreshauthtoken";
+            or "POST /customer/{}/exchangeauthtoken";
 
     /// <summary>
     /// Operations the specification itself marks as superseded.
@@ -467,8 +466,8 @@ public class SpecPathTests
     /// </summary>
     /// <remarks>
     /// One call is unreadable, and deliberately so: <c>CustomerService</c>
-    /// funnels its four session endpoints through a private helper that takes
-    /// the path as an argument. Those four are listed in
+    /// funnels three session endpoints through a private helper that takes
+    /// the path as an argument. Those three are listed in
     /// <see cref="ImplementedWithoutAFacade"/>. Anything else appearing here
     /// means a new way of writing a path has crept in, and with it a blind
     /// spot — which is how 212 of 639 calls once went unchecked in silence.
