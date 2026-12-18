@@ -32,6 +32,14 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # The Microsoft.Extensions major version follows the target framework: an
+    # 11.x floor on net10.0 drags 11.0 assemblies into every .NET 10 consumer,
+    # which is how #128 and #130 slipped in. Patches and minors still arrive;
+    # the next major comes with the move to net11.0, by hand. See ADR-0002.
+    ignore:
+      - dependency-name: "Microsoft.Extensions.*"
+        update-types:
+          - version-update:semver-major
     groups:
       # Everything that never reaches a consumer: test, analysis and the mixin
       # generator's own dependencies. One pull request, reviewed as a batch.

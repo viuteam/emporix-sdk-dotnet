@@ -150,11 +150,14 @@ public static class ServiceCollectionExtensions
             })
             .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
 
-        services.TryAddSingleton<ITokenProvider>(static provider => new DefaultTokenProvider(
+        // Registered under its own type as well: StartAnonymousSessionAsync needs
+        // its uncached anonymous login even where an own ITokenProvider replaces it.
+        services.TryAddSingleton(static provider => new DefaultTokenProvider(
             provider.GetRequiredService<IHttpClientFactory>().CreateClient(TokenHttpClientName),
             provider.GetRequiredService<IOptions<EmporixOptions>>(),
             provider.GetRequiredService<ILogger<DefaultTokenProvider>>(),
             provider.GetService<TimeProvider>()));
+        services.TryAddSingleton<ITokenProvider>(static provider => provider.GetRequiredService<DefaultTokenProvider>());
 
         // A singleton: one shared renewal for all requests. Living on the handler
         // it would be per handler generation, and two renewals could overlap.
@@ -223,7 +226,8 @@ public static class ServiceCollectionExtensions
 
         services.TryAddSingleton(static provider => new CustomerService(
             provider.GetRequiredService<EmporixHttpClient>(),
-            provider.GetRequiredService<IOptions<EmporixOptions>>()));
+            provider.GetRequiredService<IOptions<EmporixOptions>>(),
+            provider.GetRequiredService<DefaultTokenProvider>()));
 
         services.TryAddSingleton(static provider => new PriceService(
             provider.GetRequiredService<EmporixHttpClient>(),
@@ -388,7 +392,8 @@ public static class ServiceCollectionExtensions
             provider.GetRequiredService<EmporixHttpClient>(),
             provider.GetRequiredService<IOptions<EmporixOptions>>(),
             provider.GetRequiredService<ILoggerFactory>(),
-            provider.GetRequiredService<ITokenProvider>()));
+            provider.GetRequiredService<ITokenProvider>(),
+            provider.GetRequiredService<DefaultTokenProvider>()));
 
         return services;
     }

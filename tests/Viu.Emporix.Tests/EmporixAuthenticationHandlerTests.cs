@@ -114,6 +114,20 @@ public class EmporixAuthenticationHandlerTests
         Assert.Equal(0, inner.CallCount);
     }
 
+    [Fact]
+    public async Task Missing_auth_context_names_the_path_but_not_the_query()
+    {
+        // A query can carry a token — logout and token exchange put one there.
+        using HttpClient client = Build(Ok(), new FakeTokenProvider());
+        using HttpRequestMessage request = new(HttpMethod.Get, "/customer/acme/logout?accessToken=secret-token");
+
+        EmporixConfigurationException failure = await Assert.ThrowsAsync<EmporixConfigurationException>(
+            async () => await client.SendAsync(request));
+
+        Assert.Contains("GET /customer/acme/logout.", failure.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("secret-token", failure.Message, StringComparison.Ordinal);
+    }
+
     // ---------- 401 behaviour ----------
 
     [Fact]

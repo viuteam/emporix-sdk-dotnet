@@ -14,6 +14,11 @@ is Native AOT compatible, and keeps dependencies to a minimum.
 dotnet add package Viu.Emporix
 ```
 
+The package depends on four `Microsoft.Extensions.*` packages and asks for no
+more than their 10.0 versions, so an ASP.NET Core 10 application takes them from
+its shared framework rather than shipping a second copy
+([ADR-0002](docs/adr/0002-target-framework.md#addendum-the-dependency-floor-is-100-2026-12-18)).
+
 ## Quick start
 
 ### With dependency injection
@@ -106,6 +111,48 @@ await client.Products.CreateAsync(product);
 For tokens the SDK owns, a 401 triggers **one** fresh token and a retry. A
 customer token belongs to the calling application; its 401 is passed through —
 unless an `ICustomerTokenRefresher` is registered.
+
+### Token exchange on a server
+
+`AuthContext.Anonymous()` is **one** anonymous session per client, cached and
+renewed by the SDK. That is right for a storefront visit and wrong for a server
+that signs in many people: Emporix carries the anonymous token's session id into
+the customer session, so everyone signed in with the shared token would get the
+same session id and the same session context, `cartId` included.
+
+A backend-for-frontend that exchanges an identity provider's token, or calls
+`LoginAsync`, for many people therefore starts an anonymous session per person:
+
+```csharp
+// One client for everybody; one anonymous session per person.
+AnonymousSession anonymous = await client.Customers.StartAnonymousSessionAsync(ct);
+
+CustomerSession session = await client.Customers.ExchangeTokenAsync(
+    entraIdToken,
+    auth: AuthContext.Raw(anonymous.AccessToken),
+    cancellationToken: ct);
+
+// From here on, this person's calls carry their own token.
+var me = await client.Customers.GetMeAsync(AuthContext.Customer(session.CustomerToken), ct);
+```
+
+`StartAnonymousSessionAsync` asks Emporix for a new session on every call, with
+`Credentials.Storefront` and its context, and leaves the client's cached session
+alone. The SDK keeps no copy of it: where the session lives, and whether it is
+renewed, is the application's decision, as with a customer token.
+
+Signing the person out invalidates their customer token at Emporix:
+
+```csharp
+await client.Customers.LogoutAsync(AuthContext.Customer(session.CustomerToken), ct);
+```
+
+Emporix wants that token twice, as the bearer and as the `accessToken` query
+parameter. The SDK's own log lines and exception messages carry the path without
+the query, and the `HttpClient` logging of .NET replaces a query with `*` —
+unless the application sets `System.Net.Http.DisableUriRedaction`, which then
+writes this token into its logs, and with it the identity provider's token that
+`ExchangeTokenAsync` sends in the query the same way.
 
 ## Environments
 

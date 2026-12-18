@@ -1,4 +1,6 @@
 using System.Net;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Viu.Emporix.CustomerModels;
 
@@ -8,12 +10,37 @@ public class CustomerServiceTests
 {
     private static readonly AuthContext SignedIn = AuthContext.Customer("customer-token");
 
-    private static CustomerService Create(StubHttpMessageHandler handler)
+    private static CustomerService Create(StubHttpMessageHandler handler, DefaultTokenProvider? anonymousLogin = null)
     {
         IOptions<EmporixOptions> options = Options.Create(new EmporixOptions { Tenant = "acme" });
 
-        return new CustomerService(new EmporixHttpClient(new HttpClient(handler), options), options);
+        return new CustomerService(
+            new EmporixHttpClient(new HttpClient(handler), options),
+            options,
+            anonymousLogin ?? TokenProvider(new StubHttpMessageHandler(HttpStatusCode.OK, "{}")));
     }
+
+    /// <summary>A token supply whose anonymous endpoint is <paramref name="tokenEndpoint"/>.</summary>
+    private static DefaultTokenProvider TokenProvider(
+        StubHttpMessageHandler tokenEndpoint,
+        Action<EmporixOptions>? configure = null,
+        ILoggerFactory? loggerFactory = null)
+    {
+        EmporixOptions options = new() { Tenant = "acme" };
+        options.Credentials.Storefront = new EmporixStorefrontCredentials { ClientId = "public-id" };
+        configure?.Invoke(options);
+
+        return new DefaultTokenProvider(
+            new HttpClient(tokenEndpoint),
+            Options.Create(options),
+            (loggerFactory ?? NullLoggerFactory.Instance).CreateLogger<DefaultTokenProvider>());
+    }
+
+    /// <summary>Answers every anonymous login with a session of its own, numbered by call.</summary>
+    private static StubHttpMessageHandler AnonymousEndpoint()
+        => new((_, call) => StubHttpMessageHandler.Json(
+            HttpStatusCode.OK,
+            $$"""{"access_token":"anon-{{call}}","refresh_token":"refresh-{{call}}","sessionId":"session-{{call}}","expires_in":3600}"""));
 
     private static string Uri(StubHttpMessageHandler handler, int index = 0)
         => handler.RequestUris[index].PathAndQuery;
@@ -313,6 +340,150 @@ public class CustomerServiceTests
 
         Assert.Equal("/customer/acme/exchangeauthtoken?subjectAccessToken=ext&config=kc", Uri(handler, 0));
         Assert.Equal("/customer/acme/exchangeauthtoken?subjectAccessToken=ext&config=kc&siteCode=ch", Uri(handler, 1));
+    }
+
+    [Fact]
+    public async Task Logout_still_requires_the_customers_own_token()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        CustomerService customers = Create(handler);
+
+        await Assert.ThrowsAsync<EmporixConfigurationException>(() => customers.LogoutAsync(AuthContext.Anonymous()));
+
+        Assert.Equal(0, handler.CallCount);
+    }
+
+    [Fact]
+    public async Task Logout_with_a_raw_token_names_that_token()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        CustomerService customers = Create(handler);
+
+        await customers.LogoutAsync(AuthContext.Raw("raw/token+1"));
+
+        Assert.Equal("/customer/acme/logout?accessToken=raw%2Ftoken%2B1", Uri(handler));
+    }
+
+    // ---------- An anonymous session per call ----------
+
+    [Fact]
+    public async Task Every_started_anonymous_session_is_a_new_one()
+    {
+        StubHttpMessageHandler endpoint = AnonymousEndpoint();
+        using DefaultTokenProvider tokens = TokenProvider(
+            endpoint,
+            o => o.Credentials.Storefront!.Context = new EmporixStorefrontContext { Currency = "CHF", SiteCode = "main" });
+        CustomerService customers = Create(new StubHttpMessageHandler(HttpStatusCode.OK, "{}"), tokens);
+
+        AnonymousSession first = await customers.StartAnonymousSessionAsync();
+        AnonymousSession second = await customers.StartAnonymousSessionAsync();
+
+        Assert.Equal(2, endpoint.CallCount);
+        Assert.Equal(("anon-1", "session-1"), (first.AccessToken, first.SessionId));
+        Assert.Equal(("anon-2", "session-2"), (second.AccessToken, second.SessionId));
+        Assert.All(endpoint.RequestMethods, method => Assert.Equal(HttpMethod.Get, method));
+        Assert.All(endpoint.RequestUris, uri => Assert.Equal(
+            "/customerlogin/auth/anonymous/login?tenant=acme&client_id=public-id&currency=CHF&siteCode=main",
+            uri.PathAndQuery));
+    }
+
+    [Fact]
+    public async Task Starting_a_session_leaves_the_cached_anonymous_session_alone()
+    {
+        StubHttpMessageHandler endpoint = AnonymousEndpoint();
+        using DefaultTokenProvider tokens = TokenProvider(endpoint);
+        CustomerService customers = Create(new StubHttpMessageHandler(HttpStatusCode.OK, "{}"), tokens);
+
+        AnonymousSession cached = await tokens.GetAnonymousSessionAsync();
+        AnonymousSession started = await customers.StartAnonymousSessionAsync();
+        AnonymousSession cachedAgain = await tokens.GetAnonymousSessionAsync();
+
+        Assert.Same(cached, cachedAgain);
+        Assert.Equal("session-2", started.SessionId);
+        Assert.Equal(2, endpoint.CallCount);
+    }
+
+    [Fact]
+    public async Task A_started_session_does_not_become_the_cached_one()
+    {
+        StubHttpMessageHandler endpoint = AnonymousEndpoint();
+        using DefaultTokenProvider tokens = TokenProvider(endpoint);
+        CustomerService customers = Create(new StubHttpMessageHandler(HttpStatusCode.OK, "{}"), tokens);
+
+        AnonymousSession started = await customers.StartAnonymousSessionAsync();
+        AnonymousSession cached = await tokens.GetAnonymousSessionAsync();
+
+        Assert.Equal("anon-1", started.AccessToken);
+        Assert.Equal("anon-2", cached.AccessToken);
+    }
+
+    [Fact]
+    public async Task A_started_session_never_borrows_the_cached_session_id()
+    {
+        // The shared request falls back to the previous session id when Emporix
+        // sends none: right for a renewal, wrong for a session of its own.
+        StubHttpMessageHandler endpoint = new((_, call) => StubHttpMessageHandler.Json(
+            HttpStatusCode.OK,
+            call == 1
+                ? """{"access_token":"anon-1","sessionId":"session-1","expires_in":3600}"""
+                : """{"access_token":"anon-2","expires_in":3600}"""));
+        using DefaultTokenProvider tokens = TokenProvider(endpoint);
+        CustomerService customers = Create(new StubHttpMessageHandler(HttpStatusCode.OK, "{}"), tokens);
+
+        await tokens.GetAnonymousSessionAsync();
+        AnonymousSession started = await customers.StartAnonymousSessionAsync();
+
+        Assert.Equal(string.Empty, started.SessionId);
+    }
+
+    [Fact]
+    public async Task Starting_a_session_without_storefront_credentials_throws()
+    {
+        StubHttpMessageHandler endpoint = AnonymousEndpoint();
+        using DefaultTokenProvider tokens = TokenProvider(endpoint, o => o.Credentials.Storefront = null);
+        CustomerService customers = Create(new StubHttpMessageHandler(HttpStatusCode.OK, "{}"), tokens);
+
+        EmporixConfigurationException failure =
+            await Assert.ThrowsAsync<EmporixConfigurationException>(() => customers.StartAnonymousSessionAsync());
+
+        Assert.Equal(
+            "The call requires an anonymous token, but Credentials.Storefront is not set.",
+            failure.Message);
+        Assert.Equal(0, endpoint.CallCount);
+    }
+
+    [Fact]
+    public async Task A_rejected_anonymous_login_is_an_authentication_failure()
+    {
+        StubHttpMessageHandler endpoint = new(HttpStatusCode.BadRequest, """{"message":"Unknown client_id"}""");
+        using DefaultTokenProvider tokens = TokenProvider(endpoint);
+        CustomerService customers = Create(new StubHttpMessageHandler(HttpStatusCode.OK, "{}"), tokens);
+
+        EmporixAuthenticationException failure =
+            await Assert.ThrowsAsync<EmporixAuthenticationException>(() => customers.StartAnonymousSessionAsync());
+
+        Assert.Equal(HttpStatusCode.BadRequest, failure.StatusCode);
+        Assert.Contains("Unknown client_id", failure.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task A_started_session_shows_its_tokens_neither_in_ToString_nor_in_the_log()
+    {
+        CapturingLoggerProvider log = new();
+        using ILoggerFactory loggerFactory = LoggerFactory.Create(
+            builder => builder.AddProvider(log).SetMinimumLevel(LogLevel.Trace));
+        using DefaultTokenProvider tokens = TokenProvider(AnonymousEndpoint(), loggerFactory: loggerFactory);
+        CustomerService customers = Create(new StubHttpMessageHandler(HttpStatusCode.OK, "{}"), tokens);
+
+        AnonymousSession session = await customers.StartAnonymousSessionAsync();
+
+        // Something was logged about this very session, so the checks below look
+        // at real lines rather than at nothing.
+        Assert.Contains(log.Lines, line => line.Contains("session-1", StringComparison.Ordinal));
+        Assert.DoesNotContain(log.Lines, line => line.Contains("anon-1", StringComparison.Ordinal));
+        Assert.DoesNotContain(log.Lines, line => line.Contains("refresh-1", StringComparison.Ordinal));
+        Assert.DoesNotContain("anon-1", session.ToString(), StringComparison.Ordinal);
+        Assert.DoesNotContain("refresh-1", session.ToString(), StringComparison.Ordinal);
     }
 
     // ---------- Addresses ----------
