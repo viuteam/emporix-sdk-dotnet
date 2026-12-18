@@ -15,7 +15,7 @@ namespace Viu.Emporix.Tests;
 /// without the <c>accessToken</c> that <c>specs/customer.yml</c> requires. The
 /// path exists, so the path check passed, and its unit test asserted the same
 /// call the code built. When this check first ran, it found six more, one of
-/// them the specification's own mistake.
+/// them the specification's own mistake. PR #168 fixed the logout.
 /// </para>
 /// <para>
 /// The names a call can send are read from the source, as its path is: every
@@ -91,9 +91,6 @@ public class SpecQueryTests
     /// </remarks>
     private static readonly Dictionary<string, string> KnownOmissions = new(StringComparer.Ordinal)
     {
-        ["GET /customer/{}/logout omits accessToken"] =
-            "Sends the customer token as the bearer only; the specification and the Node SDK send it as "
-            + "accessToken too. Fixed by viuteam/emporix-sdk-dotnet#168, still open when this check landed.",
         ["POST /customer/{}/socialLogin omits code"] = SocialLogin,
         ["POST /customer/{}/socialLogin omits redirect_uri"] = SocialLogin,
         ["PUT /coupon/{}/coupons/{} omits partial"] =
