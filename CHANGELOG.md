@@ -9,6 +9,22 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.29.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.28.1...v0.29.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **price:** PriceService.SearchAsync takes a PriceModels.SearchPrices and returns IReadOnlyList of PriceModels.ItemPricesResponse instead of a query string with paging and a page of GetPrice. PriceService.MatchAsync takes a PriceModels.Match instead of a PriceModels.SearchPrices.
+
+### Fixed
+
+* **price:** search prices by item ids and match with the match body ([#176](https://github.com/viuteam/emporix-sdk-dotnet/issues/176)) ([8415db5](https://github.com/viuteam/emporix-sdk-dotnet/commit/8415db5c30312b8da5d874274b77142e0f6127cb))
+
+
+### Documentation
+
+* **ai:** document agent routing and reserved agent ids ([#175](https://github.com/viuteam/emporix-sdk-dotnet/issues/175)) ([d402a65](https://github.com/viuteam/emporix-sdk-dotnet/commit/d402a6561de75904cd9ab9d43f3cbcdd0624e64b))
+
 ## [0.28.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.28.0...v0.28.1) (2026-12-18)
 
 
