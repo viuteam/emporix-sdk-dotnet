@@ -1025,13 +1025,13 @@ namespace Viu.Emporix.QuoteModels
         public string? Path { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("newValue")]
-        public object? NewValue { get; set; } = default!;
+        public System.Text.Json.JsonElement? NewValue { get; set; } = default!;
 
         /// <summary>
         /// Value before update.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("previousValue")]
-        public object? PreviousValue { get; set; } = default!;
+        public System.Text.Json.JsonElement? PreviousValue { get; set; } = default!;
 
         /// <summary>
         /// ID of the user who modified the item.
