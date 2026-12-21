@@ -79,6 +79,54 @@ namespace Viu.Emporix.QuoteModels
     }
 
     /// <summary>
+    /// Message to add to a quote with the `ADD` operation on the `/message` path. It is accepted only when the quote is in the `IN_PROGRESS` status.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class QuoteAddMessage
+    {
+
+        /// <summary>
+        /// The message text. It cannot be blank and cannot be longer than 500 characters.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("value")]
+        public string Value { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// Comment stored in a quote history entry for the `/comment` path (`ADD` for a message added with the `/message` path, or `REPLACE`). It appears only in the quote history, not in the request.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class QuoteHistoryComment
+    {
+
+        /// <summary>
+        /// The text of the comment or of the message. The `userType` property of the history entry shows whether a customer or an employee wrote it.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("employeeComment")]
+        public string? EmployeeComment { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
     /// Quote status.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -139,10 +187,13 @@ namespace Viu.Emporix.QuoteModels
         public System.Collections.Generic.ICollection<string>? Details { get; set; } = default!;
 
         /// <summary>
-        /// Machine-readable code of the error. Present only for the quote completeness checks, which run when the status is changed to `OPEN` or `ACCEPTED`, and when a change would leave an `OPEN` quote incomplete:
+        /// Machine-readable code of the error. Present for the quote completeness checks, which run when the status is changed to `OPEN` or `ACCEPTED`, and when a change would leave an `OPEN` quote incomplete:
         /// <br/>- `QUOTE_ITEMS_WITHOUT_PRICE` - an item has no price.
         /// <br/>- `QUOTE_ADDRESS_MISSING` - the quote has no billing or shipping address.
         /// <br/>- `QUOTE_ITEMS_WITHOUT_TAX_CLASS` - an item with an `EXTERNAL` price or product has no tax class, so the tax cannot be calculated.
+        /// <br/>
+        /// <br/>It is also present when a customer tries to change the status of a quote that is in the `IN_PROGRESS` status:
+        /// <br/>- `QUOTE_NOT_OPEN_FOR_CUSTOMER` - the quote waits for the merchant, so the customer cannot change its status. To respond, the customer adds a message with the `add` operation on the `/message` path.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("errorCode")]
         [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<ErrorResponseErrorCode>))]
@@ -851,7 +902,7 @@ namespace Viu.Emporix.QuoteModels
         /// ID of the item.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("itemId")]
-        public string? ItemId { get; set; } = default!;
+        public string ItemId { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -882,11 +933,23 @@ namespace Viu.Emporix.QuoteModels
         public PatchOperationOp Op { get; set; } = default!;
 
         /// <summary>
-        /// JSON Pointer path of the quote field to update. The `/companyName` value is deprecated; use `/legalEntityId` instead.
+        /// JSON Pointer path of the quote field to update. In the forms below, replace `{itemId}` with the ID of a quote item and `{mixinsPath}` with the path inside the mixins, for example `/items/2298854309b06d4c6d3cf1zfe/price` or `/metadata/mixins/newAttributes`. Supported forms:
+        /// <br/>
+        /// <br/>* `/status`, `/validTo`, `/comment`, `/message`, `/billingAddressId`, `/shippingAddressId`, `/companyName`, `/legalEntityId`, `/customerId`, `/shipping`, `/restriction`, `/customerReference`, `/customerComment`
+        /// <br/>* `/items`
+        /// <br/>* `/items/{itemId}`
+        /// <br/>* `/items/{itemId}/price`
+        /// <br/>* `/items/{itemId}/mixins/{mixinsPath}`
+        /// <br/>* `/items/{itemId}/metadata/mixins/{mixinsPath}`
+        /// <br/>* `/items/{itemId}/product/mixins/{mixinsPath}`
+        /// <br/>* `/items/{itemId}/product/metadata/mixins/{mixinsPath}`
+        /// <br/>* `/mixins/{mixinsPath}`
+        /// <br/>* `/metadata/mixins/{mixinsPath}`
+        /// <br/>
+        /// <br/>The `/companyName` value is deprecated; use `/legalEntityId` instead.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("path")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationPath>))]
-        public PatchOperationPath Path { get; set; } = default!;
+        public string Path { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("value")]
         public System.Text.Json.JsonElement? Value { get; set; } = default!;
@@ -944,20 +1007,31 @@ namespace Viu.Emporix.QuoteModels
         public QuoteHistoryEntryOp? Op { get; set; } = default!;
 
         /// <summary>
-        /// Path that indicates on which element the update has been executed.
+        /// Path that indicates on which element the update has been executed. Contains the real item ID and mixins path, as sent in the update, for example `/items/2298854309b06d4c6d3cf1zfe/price`. Possible forms:
+        /// <br/>
+        /// <br/>* `/quote`
+        /// <br/>* `/status`, `/validTo`, `/comment`, `/billingAddressId`, `/shippingAddressId`, `/companyName`, `/legalEntityId`, `/customerId`, `/shipping`, `/restriction`, `/customerReference`, `/customerComment`
+        /// <br/>* `/items`
+        /// <br/>* `/items/{itemId}`
+        /// <br/>* `/items/{itemId}/price`
+        /// <br/>* `/items/{itemId}/mixins/{mixinsPath}`
+        /// <br/>* `/items/{itemId}/metadata/mixins/{mixinsPath}`
+        /// <br/>* `/items/{itemId}/product/mixins/{mixinsPath}`
+        /// <br/>* `/items/{itemId}/product/metadata/mixins/{mixinsPath}`
+        /// <br/>* `/mixins/{mixinsPath}`
+        /// <br/>* `/metadata/mixins/{mixinsPath}`
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("path")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<QuoteHistoryEntryPath>))]
-        public QuoteHistoryEntryPath? Path { get; set; } = default!;
+        public string? Path { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("newValue")]
-        public System.Text.Json.JsonElement? NewValue { get; set; } = default!;
+        public object? NewValue { get; set; } = default!;
 
         /// <summary>
         /// Value before update.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("previousValue")]
-        public System.Text.Json.JsonElement? PreviousValue { get; set; } = default!;
+        public object? PreviousValue { get; set; } = default!;
 
         /// <summary>
         /// ID of the user who modified the item.
@@ -966,13 +1040,13 @@ namespace Viu.Emporix.QuoteModels
         public string? UserId { get; set; } = default!;
 
         /// <summary>
-        /// First name of the user who modified the item.
+        /// First name of the user who modified the item. It can be empty for a customer other than the one the quote belongs to, when the name could not be retrieved.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("userFirstName")]
         public string? UserFirstName { get; set; } = default!;
 
         /// <summary>
-        /// Last name of the user who modified the item.
+        /// Last name of the user who modified the item. It can be empty for a customer other than the one the quote belongs to, when the name could not be retrieved.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("userLastName")]
         public string? UserLastName { get; set; } = default!;
@@ -1178,6 +1252,9 @@ namespace Viu.Emporix.QuoteModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"QUOTE_ITEMS_WITHOUT_TAX_CLASS")]
         QUOTE_ITEMS_WITHOUT_TAX_CLASS = 2,
+
+        [System.Runtime.Serialization.EnumMember(Value = @"QUOTE_NOT_OPEN_FOR_CUSTOMER")]
+        QUOTE_NOT_OPEN_FOR_CUSTOMER = 3,
 
     }
 
@@ -1782,97 +1859,6 @@ namespace Viu.Emporix.QuoteModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<PatchOperationPath>))]
-    public enum PatchOperationPath
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/status")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/status")]
-        _status = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/validTo")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/validTo")]
-        _validTo = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/comment")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/comment")]
-        _comment = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/billingAddressId")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/billingAddressId")]
-        _billingAddressId = 3,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/shippingAddressId")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/shippingAddressId")]
-        _shippingAddressId = 4,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/companyName")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/companyName")]
-        _companyName = 5,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/legalEntityId")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/legalEntityId")]
-        _legalEntityId = 6,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/customerId")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerId")]
-        _customerId = 7,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/shipping")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/shipping")]
-        _shipping = 8,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/restriction")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/restriction")]
-        _restriction = 9,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/customerReference")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerReference")]
-        _customerReference = 10,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/customerComment")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerComment")]
-        _customerComment = 11,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items")]
-        _items = 12,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}")]
-        _items__itemId_ = 13,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/price")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/price")]
-        _items__itemId__price = 14,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/mixins/{mixinsPath}")]
-        _items__itemId__mixins__mixinsPath_ = 15,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/metadata/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/metadata/mixins/{mixinsPath}")]
-        _items__itemId__metadata_mixins__mixinsPath_ = 16,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/product/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/product/mixins/{mixinsPath}")]
-        _items__itemId__product_mixins__mixinsPath_ = 17,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/product/metadata/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/product/metadata/mixins/{mixinsPath}")]
-        _items__itemId__product_metadata_mixins__mixinsPath_ = 18,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/mixins/{mixinsPath}")]
-        _mixins__mixinsPath_ = 19,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/metadata/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/metadata/{mixinsPath}")]
-        _metadata__mixinsPath_ = 20,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<QuoteHistoryEntryOp>))]
     public enum QuoteHistoryEntryOp
     {
@@ -1888,101 +1874,6 @@ namespace Viu.Emporix.QuoteModels
 
         [System.Runtime.Serialization.EnumMember(Value = @"CREATE")]
         CREATE = 3,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<QuoteHistoryEntryPath>))]
-    public enum QuoteHistoryEntryPath
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/quote")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/quote")]
-        _quote = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/status")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/status")]
-        _status = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/validTo")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/validTo")]
-        _validTo = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/comment")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/comment")]
-        _comment = 3,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/billingAddressId")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/billingAddressId")]
-        _billingAddressId = 4,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/shippingAddressId")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/shippingAddressId")]
-        _shippingAddressId = 5,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/companyName")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/companyName")]
-        _companyName = 6,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/legalEntityId")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/legalEntityId")]
-        _legalEntityId = 7,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/customerId")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerId")]
-        _customerId = 8,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/shipping")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/shipping")]
-        _shipping = 9,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/restriction")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/restriction")]
-        _restriction = 10,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/customerReference")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerReference")]
-        _customerReference = 11,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/customerComment")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/customerComment")]
-        _customerComment = 12,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items")]
-        _items = 13,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}")]
-        _items__itemId_ = 14,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/price")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/price")]
-        _items__itemId__price = 15,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/mixins/{mixinsPath}")]
-        _items__itemId__mixins__mixinsPath_ = 16,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/metadata/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/metadata/mixins/{mixinsPath}")]
-        _items__itemId__metadata_mixins__mixinsPath_ = 17,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/product/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/product/mixins/{mixinsPath}")]
-        _items__itemId__product_mixins__mixinsPath_ = 18,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/items/{itemId}/product/metadata/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/items/{itemId}/product/metadata/mixins/{mixinsPath}")]
-        _items__itemId__product_metadata_mixins__mixinsPath_ = 19,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/mixins/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/mixins/{mixinsPath}")]
-        _mixins__mixinsPath_ = 20,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"/metadata/{mixinsPath}")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("/metadata/{mixinsPath}")]
-        _metadata__mixinsPath_ = 21,
 
     }
 

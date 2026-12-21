@@ -1823,21 +1823,24 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     /// <summary>
-    /// Optional. Indicates which cloud LLM provider API the self-hosted endpoint is compatible with (OPENAI, GOOGLE, or ANTHROPIC). Applies when `provider` is `self_hosted_ollama` or `self_hosted_vllm`. Used to select the correct request/response conventions for that backend. Ignored for other providers.
+    /// Optional. Indicates which cloud LLM provider API the self-hosted endpoint is compatible with (`openai`, `google`, or `anthropic`). Applies when `provider` is `self_hosted_ollama` or `self_hosted_vllm`. Used to select the correct request/response conventions for that backend. Ignored for other providers. Values are returned in lowercase; input is case-insensitive.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<LlmBaseProvider>))]
     public enum LlmBaseProvider
     {
 
-        [System.Runtime.Serialization.EnumMember(Value = @"ANTHROPIC")]
-        ANTHROPIC = 0,
+        [System.Runtime.Serialization.EnumMember(Value = @"openai")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("openai")]
+        Openai = 0,
 
-        [System.Runtime.Serialization.EnumMember(Value = @"GOOGLE")]
-        GOOGLE = 1,
+        [System.Runtime.Serialization.EnumMember(Value = @"google")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("google")]
+        Google = 1,
 
-        [System.Runtime.Serialization.EnumMember(Value = @"OPENAI")]
-        OPENAI = 2,
+        [System.Runtime.Serialization.EnumMember(Value = @"anthropic")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("anthropic")]
+        Anthropic = 2,
 
     }
 
@@ -1855,7 +1858,7 @@ namespace Viu.Emporix.AiServiceModels
         public string Model { get; set; } = default!;
 
         /// <summary>
-        /// Value between 0.1 and 1.0 (inclusive), in steps of 0.1. The lower value the more creative (but less stable) the model is.
+        /// Value between 0.0 and 1.0 (inclusive), in steps of 0.1. The lower the value, the more deterministic and stable the output; the higher the value, the more creative and varied it is. When omitted, the default of the model provider applies.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("temperature")]
         public float? Temperature { get; set; } = default!;
@@ -1952,7 +1955,7 @@ namespace Viu.Emporix.AiServiceModels
         public string Model { get; set; } = default!;
 
         /// <summary>
-        /// Value between 0.1 and 1.0 (inclusive), in steps of 0.1. The lower value the more creative (but less stable) the model is.
+        /// Value between 0.0 and 1.0 (inclusive), in steps of 0.1. The lower the value, the more deterministic and stable the output; the higher the value, the more creative and varied it is. When omitted, the default of the model provider applies.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("temperature")]
         public float? Temperature { get; set; } = default!;
@@ -2616,10 +2619,10 @@ namespace Viu.Emporix.AiServiceModels
     {
 
         /// <summary>
-        /// List of events that trigger the agent.
+        /// List of Commerce Events that trigger the agent. At least one event is required. Use the event names returned by the Listing commerce events endpoint (`GET /ai-service/{tenant}/agentic/commerce-events`); other values are rejected with `400`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("events")]
-        public string Events { get; set; } = default!;
+        public System.Collections.Generic.ICollection<string> Events { get; set; } = new System.Collections.ObjectModel.Collection<string>();
 
         [System.Text.Json.Serialization.JsonPropertyName("filter")]
         public System.Text.Json.JsonElement? Filter { get; set; } = default!;

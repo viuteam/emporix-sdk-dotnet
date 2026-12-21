@@ -575,6 +575,8 @@ paths:
       description: |
         Retrieves changes related to a quote with a given ID.
 
+        A message added to a quote in the `IN_PROGRESS` status with the `ADD` operation on the `/message` path is returned as an entry with the `ADD` operation and the `/comment` path. The text is in the `employeeComment` property of the `newValue` object, and the `userType` property shows whether a customer or an employee wrote the message.
+
         When the request uses a B2B customer token, the quote must be linked to the legal entity from the token; otherwise, the request fails with the `404` status code.
       operationId: GET-quote-retrieve-quote-history
       parameters:
@@ -710,6 +712,16 @@ paths:
                       userLastName: Muller
                       userType: EMPLOYEE
                       modifiedAt: '2024-04-02T13:06:15.280Z'
+                    - id: 6447b45cac0475131f3a6265
+                      op: ADD
+                      path: /comment
+                      newValue:
+                        employeeComment: Could you deliver the order before Friday?
+                      userId: 8e2f4a1b7c3d9e0f12345678
+                      userFirstName: Anna
+                      userLastName: Kowalska
+                      userType: CUSTOMER
+                      modifiedAt: '2024-04-03T09:12:41.102Z'
         '401':
           $ref: '#/components/responses/Unathorized_401'
         '403':
@@ -1044,28 +1056,18 @@ paths:
           - `remove` - removing an item from the items list
           - `replace` - replacing an item with given ID with new definition which may contain custom price proposal or defined price
 
-        The `/customerId` path changes the customer of the quote. A customer with an owning site can be the customer of a quote only for that site. A customer has an owning site when the customer's `siteCode` is set. If the owning site differs from the `siteCode` of the quote, the request fails with the `400` status code and the quote keeps its customer.
+        The following rules apply to individual paths:
+          - `/message` – adds a message to a quote in the `IN_PROGRESS` status. It must be the only operation in the request. See [Adding a message to a quote in progress](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#adding-a-message-to-a-quote-in-progress).
+          - `/status` – a customer cannot change the status of a quote in the `IN_PROGRESS` status, also to the same status. Such a request fails with the `400` status code and the `QUOTE_NOT_OPEN_FOR_CUSTOMER` error code. To respond to the merchant, the customer adds a message with the `add` operation on the `/message` path. A quote must be complete to be `OPEN` or `ACCEPTED`. See [Quote completeness](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#quote-completeness).
+          - `/customerId` – a customer with an owning site can be assigned only to a quote for that site. See [Changing the customer or company of a quote](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#changing-the-customer-or-company-of-a-quote).
+          - `/legalEntityId` – links the quote to a company and fills the company name. Removing it changes the quote to B2C. See [Changing the customer or company of a quote](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#changing-the-customer-or-company-of-a-quote).
+          - `/items/{itemId}` – replaces the item. Use it to add the first price or to change the tax class. To change only the net value of an existing price, use `/items/{itemId}/price`. See [Items without a price](https://app.gitbook.com/s/d4POTWomuSS7d3dnh4Dg/api-guides/quotes/quote/quote#items-without-a-price).
 
-        After events are saved, some of the information is retrieved in the async way from other services: full price definition is based on the provided price ID, and the full product name is based on the provided product ID.
+        A request that breaks one of these rules fails with the `400` status code.
 
-        The `/legalEntityId` path links the quote to a legal entity and fills the company name from it. The legal entity must be assigned to the quote billing address; otherwise, the request fails with the `400` status code.
+        When the request uses a B2B customer token, the quote must be linked to the legal entity from the token; otherwise, the request fails with the `404` status code. When the approval process is enabled, a customer who is not the quote owner needs a permission from the approval service to update the quote, and a quote can be accepted only after the approval check passes. Otherwise, the request fails with the `403` status code.
 
-        A legal entity without locations is an exception. You can link it to a quote that has addresses, as long as the same request does not change the billing address. In this case, the following happens:
-          - The quote is linked to the company and becomes B2B.
-          - The billing and shipping addresses of the quote are removed.
-          - The quote is calculated as net only, and it cannot be set to `OPEN` or `ACCEPTED` until both addresses are set again.
-
-        If the same request also sends an address for such a legal entity, the request fails with the `400` status code.
-
-        Removing `/legalEntityId` or `/companyName` clears both the company and `legalEntityId`, and changes the quote to B2C.
-
-        When the request uses a B2B customer token, the quote must be linked to the legal entity from the token; otherwise, the request fails with the `404` status code. When the approval process is enabled, a customer who is not the quote owner can update the quote only if the approval service permits it for the legal entity from the token, and a quote can be accepted only after the approval check passes. Otherwise, the request fails with the `403` status code.
-
-        Use the `replace` operation on the `/items/{itemId}` path to add the first price to an item without a price or to change the tax class. For this, send a price, for example of the `EXTERNAL` type. The `/items/{itemId}/price` path changes only `price.totalNetValue` of an existing price of any type; the price ID, list price, tax class, and type are kept. For an item without a price, this path fails with the `400` status code.
-
-        An employee can change the status from `CREATING` or `OPEN` to `IN_PROGRESS`; the `quoteReasonId` is optional then.
-
-        Changing the status to `OPEN` or `ACCEPTED`, or any change that would leave an `OPEN` quote incomplete, fails with the `400` status code and an `errorCode` when an item has no price (`QUOTE_ITEMS_WITHOUT_PRICE`), the quote has no billing or shipping address (`QUOTE_ADDRESS_MISSING`), or an item with an `EXTERNAL` price or product has no tax class (`QUOTE_ITEMS_WITHOUT_TAX_CLASS`). Sending an empty or `null` value for `/billingAddressId` or `/shippingAddressId` is a request validation error: it fails with the `400` status code and without an `errorCode`.
+        Full price definitions and product names are retrieved asynchronously after the update.
 
         ***
 
@@ -1073,8 +1075,9 @@ paths:
         One of the scopes is required.
 
         * The `quote.quote_manage_own` scope allows customers to modify only their own quotes.
-        * Customers can update the `status`, `customerReference`, and `customerComment` fields.
-        * Customer status updates are limited to `ACCEPTED`, `DECLINED`, and `IN_PROGRESS`.
+        * Customers can update the `status`, `customerReference`, and `customerComment` fields, and add a message with the `add` operation on the `/message` path.
+        * Customer status updates are limited to `ACCEPTED`, `DECLINED`, and `IN_PROGRESS`, and are possible only when the quote is in the `OPEN` status.
+        * Only employees can use the `replace` operation on the `/comment` path. For customers, it fails with the `403` status code.
         * Either the `quote.quote_manage_external_prices` scope or the `cart.cart_manage_external_prices` scope is required for every change of a price of the `EXTERNAL` type: when the sent price is external, when the stored price of the changed item is external, and when such an item is removed. Without one of them, the request fails with the `403` status code.
 
         ***
@@ -1094,6 +1097,22 @@ paths:
                     status: Bad Request
                     errorCode: QUOTE_ITEMS_WITHOUT_PRICE
                     message: The quote cannot be OPEN while any of its items has no price.
+                Customer changes the status of a quote in progress:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    errorCode: QUOTE_NOT_OPEN_FOR_CUSTOMER
+                    message: The quote in status 'IN_PROGRESS' waits for the merchant, the customer cannot change its status. Add a message instead.
+                Message added to a quote that is not in progress:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: A message can be added only in status 'IN_PROGRESS', but the status is 'OPEN'
+                Message sent together with another operation:
+                  value:
+                    code: 400
+                    status: Bad Request
+                    message: ADD /message must be the only operation of the request
                 Unsupported content language:
                   value:
                     code: 400
@@ -1104,7 +1123,7 @@ paths:
         '401':
           $ref: '#/components/responses/Unathorized_401'
         '403':
-          description: Permission denied due to insufficient rights. This may happen when request does not contain sufficient scopes for given query values.
+          description: Permission denied due to insufficient rights. This may happen when request does not contain sufficient scopes for given query values, or when a customer tries to change a quote of another customer or to replace the comment of a quote.
           content:
             application/json:
               schema:
@@ -1392,6 +1411,12 @@ paths:
                     value:
                       value: IN_PROGRESS
                       comment: Volume discount offered
+              Add a message to a quote in progress:
+                value:
+                  - op: ADD
+                    path: /message
+                    value:
+                      value: Could you deliver the order before Friday?
               Set comment to a quote:
                 value:
                   - op: REPLACE
@@ -1809,6 +1834,26 @@ components:
             taxRate:
               type: number
               description: The tax rate of the item.
+    QuoteAddMessage:
+      type: object
+      description: Message to add to a quote with the `ADD` operation on the `/message` path. It is accepted only when the quote is in the `IN_PROGRESS` status.
+      properties:
+        value:
+          type: string
+          minLength: 1
+          maxLength: 500
+          description: The message text. It cannot be blank and cannot be longer than 500 characters.
+          example: Could you deliver the order before Friday?
+      required:
+        - value
+    QuoteHistoryComment:
+      type: object
+      description: Comment stored in a quote history entry for the `/comment` path (`ADD` for a message added with the `/message` path, or `REPLACE`). It appears only in the quote history, not in the request.
+      properties:
+        employeeComment:
+          type: string
+          description: The text of the comment or of the message. The `userType` property of the history entry shows whether a customer or an employee wrote it.
+          example: Could you deliver the order before Friday?
     QuoteUpdateStatus:
       type: object
       description: Quote status.
@@ -1859,14 +1904,18 @@ components:
         errorCode:
           type: string
           description: |-
-            Machine-readable code of the error. Present only for the quote completeness checks, which run when the status is changed to `OPEN` or `ACCEPTED`, and when a change would leave an `OPEN` quote incomplete:
+            Machine-readable code of the error. Present for the quote completeness checks, which run when the status is changed to `OPEN` or `ACCEPTED`, and when a change would leave an `OPEN` quote incomplete:
             - `QUOTE_ITEMS_WITHOUT_PRICE` - an item has no price.
             - `QUOTE_ADDRESS_MISSING` - the quote has no billing or shipping address.
             - `QUOTE_ITEMS_WITHOUT_TAX_CLASS` - an item with an `EXTERNAL` price or product has no tax class, so the tax cannot be calculated.
+
+            It is also present when a customer tries to change the status of a quote that is in the `IN_PROGRESS` status:
+            - `QUOTE_NOT_OPEN_FOR_CUSTOMER` - the quote waits for the merchant, so the customer cannot change its status. To respond, the customer adds a message with the `add` operation on the `/message` path.
           enum:
             - QUOTE_ITEMS_WITHOUT_PRICE
             - QUOTE_ADDRESS_MISSING
             - QUOTE_ITEMS_WITHOUT_TAX_CLASS
+            - QUOTE_NOT_OPEN_FOR_CUSTOMER
           example: QUOTE_ITEMS_WITHOUT_PRICE
     QuoteIdResponse:
       type: object
@@ -2643,6 +2692,8 @@ components:
         itemId:
           type: string
           description: ID of the item.
+      required:
+        - itemId
     QuoteUpdateRequest:
       type: array
       description: Quote update operation list.
@@ -2660,29 +2711,21 @@ components:
         path:
           type: string
           description: |-
-            JSON Pointer path of the quote field to update. The `/companyName` value is deprecated; use `/legalEntityId` instead.
-          enum:
-            - /status
-            - /validTo
-            - /comment
-            - /billingAddressId
-            - /shippingAddressId
-            - /companyName
-            - /legalEntityId
-            - /customerId
-            - /shipping
-            - /restriction
-            - /customerReference
-            - /customerComment
-            - /items
-            - '/items/{itemId}'
-            - '/items/{itemId}/price'
-            - '/items/{itemId}/mixins/{mixinsPath}'
-            - '/items/{itemId}/metadata/mixins/{mixinsPath}'
-            - '/items/{itemId}/product/mixins/{mixinsPath}'
-            - '/items/{itemId}/product/metadata/mixins/{mixinsPath}'
-            - '/mixins/{mixinsPath}'
-            - '/metadata/{mixinsPath}'
+            JSON Pointer path of the quote field to update. In the forms below, replace `{itemId}` with the ID of a quote item and `{mixinsPath}` with the path inside the mixins, for example `/items/2298854309b06d4c6d3cf1zfe/price` or `/metadata/mixins/newAttributes`. Supported forms:
+
+            * `/status`, `/validTo`, `/comment`, `/message`, `/billingAddressId`, `/shippingAddressId`, `/companyName`, `/legalEntityId`, `/customerId`, `/shipping`, `/restriction`, `/customerReference`, `/customerComment`
+            * `/items`
+            * `/items/{itemId}`
+            * `/items/{itemId}/price`
+            * `/items/{itemId}/mixins/{mixinsPath}`
+            * `/items/{itemId}/metadata/mixins/{mixinsPath}`
+            * `/items/{itemId}/product/mixins/{mixinsPath}`
+            * `/items/{itemId}/product/metadata/mixins/{mixinsPath}`
+            * `/mixins/{mixinsPath}`
+            * `/metadata/mixins/{mixinsPath}`
+
+            The `/companyName` value is deprecated; use `/legalEntityId` instead.
+          example: /items/2298854309b06d4c6d3cf1zfe/price
         value:
           $ref: '#/components/schemas/QuoteUpdateValues'
       required:
@@ -2694,6 +2737,7 @@ components:
         - $ref: '#/components/schemas/QuoteItemsReplaceUpdate'
         - $ref: '#/components/schemas/QuoteItemUpdatePrice'
         - $ref: '#/components/schemas/QuoteUpdateStatus'
+        - $ref: '#/components/schemas/QuoteAddMessage'
         - $ref: '#/components/schemas/QuoteShipping'
         - $ref: '#/components/schemas/QuoteItemIds'
         - type: string
@@ -2720,39 +2764,34 @@ components:
             - CREATE
           type: string
         path:
-          description: Path that indicates on which element the update has been executed.
-          enum:
-            - /quote
-            - /status
-            - /validTo
-            - /comment
-            - /billingAddressId
-            - /shippingAddressId
-            - /companyName
-            - /legalEntityId
-            - /customerId
-            - /shipping
-            - /restriction
-            - /customerReference
-            - /customerComment
-            - /items
-            - '/items/{itemId}'
-            - '/items/{itemId}/price'
-            - '/items/{itemId}/mixins/{mixinsPath}'
-            - '/items/{itemId}/metadata/mixins/{mixinsPath}'
-            - '/items/{itemId}/product/mixins/{mixinsPath}'
-            - '/items/{itemId}/product/metadata/mixins/{mixinsPath}'
-            - '/mixins/{mixinsPath}'
-            - '/metadata/{mixinsPath}'
           type: string
+          description: |-
+            Path that indicates on which element the update has been executed. Contains the real item ID and mixins path, as sent in the update, for example `/items/2298854309b06d4c6d3cf1zfe/price`. Possible forms:
+
+            * `/quote`
+            * `/status`, `/validTo`, `/comment`, `/billingAddressId`, `/shippingAddressId`, `/companyName`, `/legalEntityId`, `/customerId`, `/shipping`, `/restriction`, `/customerReference`, `/customerComment`
+            * `/items`
+            * `/items/{itemId}`
+            * `/items/{itemId}/price`
+            * `/items/{itemId}/mixins/{mixinsPath}`
+            * `/items/{itemId}/metadata/mixins/{mixinsPath}`
+            * `/items/{itemId}/product/mixins/{mixinsPath}`
+            * `/items/{itemId}/product/metadata/mixins/{mixinsPath}`
+            * `/mixins/{mixinsPath}`
+            * `/metadata/mixins/{mixinsPath}`
+          example: /items/2298854309b06d4c6d3cf1zfe/price
         newValue:
           allOf:
-            - $ref: '#/components/schemas/QuoteUpdateValues'
+            - anyOf:
+                - $ref: '#/components/schemas/QuoteUpdateValues'
+                - $ref: '#/components/schemas/QuoteHistoryComment'
             - type: object
               description: New value after the update.
         previousValue:
           allOf:
-            - $ref: '#/components/schemas/QuoteUpdateValues'
+            - anyOf:
+                - $ref: '#/components/schemas/QuoteUpdateValues'
+                - $ref: '#/components/schemas/QuoteHistoryComment'
             - type: object
               description: Value before update.
           description: Value before update.
@@ -2761,10 +2800,10 @@ components:
           description: ID of the user who modified the item.
         userFirstName:
           type: string
-          description: First name of the user who modified the item.
+          description: First name of the user who modified the item. It can be empty for a customer other than the one the quote belongs to, when the name could not be retrieved.
         userLastName:
           type: string
-          description: Last name of the user who modified the item.
+          description: Last name of the user who modified the item. It can be empty for a customer other than the one the quote belongs to, when the name could not be retrieved.
         userType:
           enum:
             - EMPLOYEE

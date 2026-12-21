@@ -119,7 +119,7 @@ namespace Viu.Emporix.WebhookModels
         /// Unique identifier of the event. Multiple entries may share the same `eventType`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("eventType")]
-        public string? EventType { get; set; } = default!;
+        public string EventType { get; set; } = default!;
 
         /// <summary>
         /// Optional secret key which could be used to sign the message. This secret is used in `HMAC SHA 256` algorithm which encrypts the payload. Then this value is encoded to `BASE256` and included in `emporix-event-signature` header of HTTP request. It has higher priority than `secretKey` on root level. Each event can have defined a separated secret key.
@@ -128,10 +128,10 @@ namespace Viu.Emporix.WebhookModels
         public string? SecretKey { get; set; } = default!;
 
         /// <summary>
-        /// Destination URL where event should be sent. It has higher priority than `destinationUrl` on root level. Each event can have defined a separated destination url.
+        /// Destination URL where events of this entry are sent. Required for every entry, including entries created or replaced with `PATCH`. Once an event type has entries, its events go only to the entries, not to the root `destinationUrl`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("destinationUrl")]
-        public string? DestinationUrl { get; set; } = default!;
+        public string DestinationUrl { get; set; } = default!;
 
         /// <summary>
         /// List of key-value pairs which can decorate outgoing HTTP POST request as headers. The size limit for this list is `10`. It has higher priority than `headers` on root level. Each event can have defined a separated headers.
@@ -215,10 +215,10 @@ namespace Viu.Emporix.WebhookModels
         public string? SecretKey { get; set; } = default!;
 
         /// <summary>
-        /// Destination URL where event should be sent.
+        /// Destination URL for subscribed events whose event type has no entry in `eventsConfiguration`.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("destinationUrl")]
-        public string? DestinationUrl { get; set; } = default!;
+        public string DestinationUrl { get; set; } = default!;
 
         /// <summary>
         /// List of key-value pairs which can decorate outgoing HTTP POST request as headers. The size limit for this list is `10`.
