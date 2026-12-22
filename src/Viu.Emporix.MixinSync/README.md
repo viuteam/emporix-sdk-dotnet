@@ -64,6 +64,25 @@ tenant lives on another environment; it has to be an absolute https URL:
 }
 ```
 
+`mixins` is optional too. Without it `pull` and `check` take every mixin of the
+tenant, which on a shared tenant means the types and the drift of schemas other
+teams own. With it they take only the keys listed, and `pull` stops when the
+tenant has no mixin of a listed key:
+
+```json
+{
+  "tenant": "acme",
+  "namespace": "Acme.Mixins",
+  "out": "src/Acme.Shop/Mixins/Generated",
+  "lockFile": "src/Acme.Shop/Mixins/mixins.lock.json",
+  "mixins": ["deliveryOptions"]
+}
+```
+
+Schemas of custom entity types are mixins like any other, with the type id as
+the entity. Versions up to 0.29.0 could not read a tenant that had any: `pull`
+and `check` stopped on the first such schema.
+
 Credentials come from `EMPORIX_BACKEND_CLIENT_ID` and `EMPORIX_BACKEND_SECRET` —
 the Schema Service is seller-side — so the file holds nothing secret and belongs
 in version control.
@@ -89,6 +108,11 @@ string q = MixinQuery.For(Mixins.DeliveryOptions)
     .Build()
     .Build();
 ```
+
+`SchemaUrls` holds the URLs of the tenant you generated from. Every tenant hosts
+its own copy of a schema, so code that runs against several tenants, say one per
+environment, writes back the URL the entity already carries in
+`metadata.mixins` instead.
 
 The generated code is Native AOT compatible and reflection-free, matching the
 SDK's own guarantees.

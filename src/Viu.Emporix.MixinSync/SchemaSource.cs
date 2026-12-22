@@ -103,12 +103,19 @@ public sealed class SchemaSource
 
             string body = await fetch(url) ?? AttributeSchema.FromAttributes(schema.Attributes ?? []);
 
-            foreach (SchemaType type in schema.Types ?? [])
+            // A predefined entity type or the id of a custom entity type: both
+            // carry mixins, so neither is skipped.
+            foreach (string type in schema.Types ?? [])
             {
+                if (string.IsNullOrWhiteSpace(type))
+                {
+                    continue;
+                }
+
                 mixins.Add(new RawMixin
                 {
                     Key = key,
-                    Entity = type.ToString(),
+                    Entity = type,
                     Version = (int)version.Value,
                     Url = url,
                     Schema = body,

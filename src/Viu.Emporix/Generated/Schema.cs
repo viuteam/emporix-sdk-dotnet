@@ -129,92 +129,10 @@ namespace Viu.Emporix.SchemaModels
     }
 
     /// <summary>
-    /// Type which the schema should be assigned to. Can be one of the predefined values or any custom schema type id.
-    /// </summary>
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<SchemaType>))]
-    public enum SchemaType
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"AVAILABILITY")]
-        AVAILABILITY = 0,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CART")]
-        CART = 1,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CART_ITEM")]
-        CART_ITEM = 2,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CATEGORY")]
-        CATEGORY = 3,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"COMPANY")]
-        COMPANY = 4,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"COUPON")]
-        COUPON = 5,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CUSTOMER")]
-        CUSTOMER = 6,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CUSTOMER_ADDRESS")]
-        CUSTOMER_ADDRESS = 7,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"LOCATION")]
-        LOCATION = 8,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"ORDER")]
-        ORDER = 9,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"ORDER_ENTRY")]
-        ORDER_ENTRY = 10,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"PRODUCT")]
-        PRODUCT = 11,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"QUOTE")]
-        QUOTE = 12,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"RETURN")]
-        RETURN = 13,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"PRICE_LIST")]
-        PRICE_LIST = 14,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"SITE")]
-        SITE = 15,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CUSTOM_ENTITY")]
-        CUSTOM_ENTITY = 16,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"VENDOR")]
-        VENDOR = 17,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"VENDOR_LOCATION")]
-        VENDOR_LOCATION = 18,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"MEDIA")]
-        MEDIA = 19,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CATALOG")]
-        CATALOG = 20,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"BRAND")]
-        BRAND = 21,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"LABEL")]
-        LABEL = 22,
-
-        [System.Runtime.Serialization.EnumMember(Value = @"CLASSIFICATION")]
-        CLASSIFICATION = 23,
-
-    }
-
-    /// <summary>
     /// List of types to which assign the schema.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SchemaTypes : System.Collections.ObjectModel.Collection<SchemaType>
+    public partial class SchemaTypes : System.Collections.ObjectModel.Collection<string>
     {
 
     }
@@ -578,7 +496,7 @@ namespace Viu.Emporix.SchemaModels
         /// List of types which schema should be assigned to.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("types")]
-        public System.Collections.Generic.ICollection<SchemaType> Types { get; set; } = new System.Collections.ObjectModel.Collection<SchemaType>();
+        public System.Collections.Generic.ICollection<string> Types { get; set; } = new System.Collections.ObjectModel.Collection<string>();
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -752,7 +670,7 @@ namespace Viu.Emporix.SchemaModels
         /// List of types to which schema should be assigned.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("types")]
-        public System.Collections.Generic.ICollection<SchemaType>? Types { get; set; } = default!;
+        public System.Collections.Generic.ICollection<string>? Types { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public SchemaMetadata? Metadata { get; set; } = default!;

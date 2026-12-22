@@ -158,4 +158,61 @@ public class MixinRuntimeTests
         Assert.Equal("Plastic", read?.Packaging);
         Assert.Equal(1.25, read?.Weight);
     }
+
+    [Theory]
+    [InlineData("https://res.cloudinary.com/saas-ag/raw/upload/schemata2/acme/pageContent_v2.json", 2)]
+    [InlineData("https://res.cloudinary.com/saas-ag/raw/upload/v1691386216/schemata2/acme/delivery_options_v13.json", 13)]
+    [InlineData("https://cdn.emporix.io/deliveryOptionsMixIn.v6.json", 6)]
+    public void The_saved_version_is_read_from_both_spellings_of_the_schema_url(string url, int version)
+    {
+        // The Schema Service hands out «{id}_v{N}.json»; only «.v{N}.» was
+        // recognized, so its URLs read as having no version. The Cloudinary
+        // segment «/v1691386216/» is not a schema version and must not win.
+        Dictionary<string, string> metadata = new(StringComparer.Ordinal) { ["m"] = url };
+
+        Assert.Equal(version, MixinReader.SavedVersion(metadata, "m"));
+    }
+
+    [Fact]
+    public void An_undeclared_attribute_survives_a_read_and_a_write()
+    {
+        // An attribute added to the schema after the types were generated. Read,
+        // it lands in AdditionalProperties as a JsonElement; written back, the
+        // context has to know JsonElement, as every generated one now does.
+        MixinDescriptor<TestOpenMixin> page = OpenMixin(TestOpenMixinContext.Default.TestOpenMixin);
+        JsonElement mixins = JsonSerializer.Deserialize(
+            """{"pageContent":{"content":{"de":"Alt"},"hours":{"de":"Mo"}}}""",
+            TestJsonContext.Default.JsonElement);
+
+        TestOpenMixin value = MixinReader.Read(mixins, page)!;
+        value.Content = new Dictionary<string, string?> { ["de"] = "Neu" };
+
+        Assert.Equal(
+            """{"pageContent":{"content":{"de":"Neu"},"hours":{"de":"Mo"}}}""",
+            MixinWriter.Create().Set(page, value).Values.GetRawText());
+    }
+
+    [Fact]
+    public void Without_json_element_in_the_context_an_undeclared_attribute_cannot_be_written()
+    {
+        // Pins why the generator declares JsonElement: the contexts it emitted
+        // up to 0.29.0 threw here.
+        MixinDescriptor<TestOpenMixin> page = OpenMixin(TestOpenMixinWithoutElementContext.Default.TestOpenMixin);
+        JsonElement mixins = JsonSerializer.Deserialize(
+            """{"pageContent":{"hours":{"de":"Mo"}}}""", TestJsonContext.Default.JsonElement);
+
+        TestOpenMixin value = MixinReader.Read(mixins, page)!;
+
+        Assert.Throws<NotSupportedException>(() => MixinWriter.Create().Set(page, value));
+    }
+
+    private static MixinDescriptor<TestOpenMixin> OpenMixin(System.Text.Json.Serialization.Metadata.JsonTypeInfo<TestOpenMixin> typeInfo) => new()
+    {
+        Key = "pageContent",
+        Entity = "CATEGORY",
+        Url = "https://res.cloudinary.com/saas-ag/raw/upload/schemata2/acme/pageContent_v2.json",
+        Version = 2,
+        TypeInfo = typeInfo,
+        Attributes = new Dictionary<string, string>(StringComparer.Ordinal) { ["Content"] = "content" },
+    };
 }

@@ -424,6 +424,43 @@ public class MixinSyncTests
     }
 
     [Fact]
+    public async Task A_schema_of_a_custom_entity_type_does_not_break_the_listing()
+    {
+        // Custom entities have schemas too, assigned to their own type id. With
+        // SchemaType a closed enum the whole page failed to parse, so pull and
+        // check stopped on any tenant that used custom entities.
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, """
+            [
+              {"id":"note","types":["DOCUMENT"],"metadata":{"version":1,"url":"https://cdn/note_v1.json"}},
+              {"id":"delivery","types":["PRODUCT"],"metadata":{"version":6,"url":"https://cdn/delivery_v6.json"}}
+            ]
+            """);
+        IOptions<EmporixOptions> options = Options.Create(new EmporixOptions { Tenant = "acme" });
+        SchemaService schemas = new(new EmporixHttpClient(new HttpClient(handler), options), options);
+
+        PaginatedItems<SchemaResponse> page = await schemas.ListAsync();
+
+        Assert.Equal(["DOCUMENT", "PRODUCT"], page.Items.SelectMany(schema => schema.Types!).ToArray());
+    }
+
+    [Fact]
+    public async Task A_custom_entity_type_becomes_a_raw_mixin_like_a_predefined_one()
+    {
+        // Custom instances carry mixins as well, so their schemas are not skipped.
+        SchemaResponse schema = new()
+        {
+            Id = "note",
+            Types = ["DOCUMENT", ""],
+            Metadata = new SchemaMetadata { Version = 1, Url = "https://cdn/note_v1.json" },
+        };
+
+        IReadOnlyList<RawMixin> mixins = await SchemaSource.ToRawMixins(
+            [schema], _ => Task.FromResult<string?>("""{"type":"object"}"""));
+
+        Assert.Equal("DOCUMENT", Assert.Single(mixins).Entity);
+    }
+
+    [Fact]
     public async Task The_schema_listing_passes_a_q_filter_when_given_one()
     {
         StubHttpMessageHandler handler = new(HttpStatusCode.OK, "[]");
@@ -443,7 +480,7 @@ public class MixinSyncTests
         SchemaResponse schema = new()
         {
             Id = "deliveryOptions",
-            Types = [SchemaType.PRODUCT, SchemaType.CATEGORY],
+            Types = ["PRODUCT", "CATEGORY"],
             Metadata = new SchemaMetadata { Version = 6, Url = "https://cdn/d.v6.json" },
         };
 
@@ -460,9 +497,9 @@ public class MixinSyncTests
     {
         SchemaResponse[] unusable =
         [
-            new() { Id = null, Types = [SchemaType.PRODUCT], Metadata = new SchemaMetadata { Version = 1, Url = "u" } },
-            new() { Id = "a", Types = [SchemaType.PRODUCT], Metadata = new SchemaMetadata { Version = null, Url = "u" } },
-            new() { Id = "b", Types = [SchemaType.PRODUCT], Metadata = new SchemaMetadata { Version = 1, Url = null } },
+            new() { Id = null, Types = ["PRODUCT"], Metadata = new SchemaMetadata { Version = 1, Url = "u" } },
+            new() { Id = "a", Types = ["PRODUCT"], Metadata = new SchemaMetadata { Version = null, Url = "u" } },
+            new() { Id = "b", Types = ["PRODUCT"], Metadata = new SchemaMetadata { Version = 1, Url = null } },
         ];
 
         Assert.Empty(await SchemaSource.ToRawMixins(unusable, _ => Task.FromResult<string?>("{}")));
@@ -474,7 +511,7 @@ public class MixinSyncTests
         SchemaResponse schema = new()
         {
             Id = "deliveryOptions",
-            Types = [SchemaType.PRODUCT],
+            Types = ["PRODUCT"],
             Metadata = new SchemaMetadata { Version = 6, Url = "https://cdn/gone.v6.json" },
             Attributes = [new SchemaAttribute { Key = "packaging", Type = SchemaAttributeType.TEXT }],
         };
@@ -621,7 +658,7 @@ public class MixinSyncTests
     [Fact]
     public void An_entity_name_with_an_underscore_becomes_one_pascal_case_member()
     {
-        // SchemaType values are SCREAMING_SNAKE. Reusing the schema-key
+        // Predefined entity types are SCREAMING_SNAKE. Reusing the schema-key
         // conversion here produced SharedOnCUSTOMERADDRESS, because that one
         // preserves interior capitals so deliveryOptions stays DeliveryOptions.
         IReadOnlyDictionary<string, string> files = Generator.Generate(
@@ -632,4 +669,113 @@ public class MixinSyncTests
 
         Assert.Contains("SharedOnCustomerAddress =", files["Registry.g.cs"], StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData("DOCUMENT", "SharedOnDocument =")]
+    [InlineData("approval-request", "SharedOnApprovalRequest =")]
+    [InlineData("2fa.device", "SharedOnEntity2faDevice =")]
+    public void A_custom_entity_type_id_becomes_a_valid_member_name(string entity, string member)
+    {
+        // Custom entity type ids are the tenant's choice. Split on underscores
+        // only, «approval-request» became «SharedOnApproval-request», which does
+        // not compile; a leading digit cannot start a member either.
+        IReadOnlyDictionary<string, string> files = Generator.Generate(
+        [
+            new RawMixin { Key = "shared", Entity = "PRODUCT", Version = 1, Url = "https://cdn/s_v1.json",
+                Schema = """{"type":"object","properties":{"a":{"type":"string"}}}""" },
+            new RawMixin { Key = "shared", Entity = entity, Version = 1, Url = "https://cdn/s_v1.json",
+                Schema = """{"type":"object","properties":{"a":{"type":"string"}}}""" },
+        ], "Acme.Mixins");
+
+        Assert.Contains(member, files["Registry.g.cs"], StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Generated_contexts_declare_json_element_for_undeclared_attributes()
+    {
+        IReadOnlyDictionary<string, string> files = Generator.Generate(
+        [
+            new RawMixin { Key = "delivery", Entity = "PRODUCT", Version = 6, Url = "https://cdn/d.v6.json",
+                Schema = """{"type":"object","properties":{"packaging":{"type":"string"}}}""" },
+        ], "Acme.Mixins");
+
+        Assert.Contains(
+            "JsonSerializable(typeof(System.Text.Json.JsonElement))",
+            files["Delivery.Context.g.cs"],
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_configuration_without_mixins_selects_every_mixin()
+    {
+        RawMixin[] all = [Raw("a"), Raw("b")];
+
+        IReadOnlyList<RawMixin> selected = Config(host: null).Select(all, out IReadOnlyList<string> missing);
+
+        Assert.Equal(["a", "b"], selected.Select(m => m.Key).ToArray());
+        Assert.Empty(missing);
+    }
+
+    [Fact]
+    public void A_configuration_with_mixins_selects_those_and_names_the_ones_the_tenant_lacks()
+    {
+        MixinConfig config = Config(host: null);
+        config.Mixins = ["b", "typo"];
+
+        IReadOnlyList<RawMixin> selected = config.Select([Raw("a"), Raw("b"), Raw("b", "CATEGORY")], out IReadOnlyList<string> missing);
+
+        Assert.Equal(["PRODUCT", "CATEGORY"], selected.Select(m => m.Entity).ToArray());
+        Assert.All(selected, m => Assert.Equal("b", m.Key));
+        Assert.Equal(["typo"], missing);
+    }
+
+    [Fact]
+    public void An_empty_mixin_list_or_key_is_refused_by_name()
+    {
+        // An empty list would pull and lock nothing without a word.
+        string[][] refused = [[], ["a", " "]];
+
+        Assert.All(refused, keys =>
+        {
+            MixinConfig config = Config(host: null);
+            config.Mixins = keys;
+
+            ArgumentException error = Assert.Throws<ArgumentException>(config.Validate);
+
+            Assert.Contains("mixins", error.Message, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
+    public void The_mixin_list_is_read_from_the_configuration_file()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"emporix-mixins-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, """
+            {
+              "tenant": "acme",
+              "namespace": "Acme.Mixins",
+              "out": "out",
+              "lockFile": "mixins.lock.json",
+              "mixins": ["pageContent"]
+            }
+            """);
+
+        try
+        {
+            Assert.Equal(["pageContent"], MixinConfig.Load(path).Mixins);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
+    private static RawMixin Raw(string key, string entity = "PRODUCT") => new()
+    {
+        Key = key,
+        Entity = entity,
+        Version = 1,
+        Url = $"https://cdn/{key}_v1.json",
+        Schema = """{"type":"object"}""",
+    };
 }

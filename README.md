@@ -346,7 +346,8 @@ nothing secret:
 ```
 
 A tenant on another environment adds `"host": "https://api.example.org"`.
-Without it the tool uses `https://api.emporix.io`.
+Without it the tool uses `https://api.emporix.io`. To take only some of the
+tenant's mixins, list their keys: `"mixins": ["deliveryOptions"]`.
 
 `check` is the part worth automating. Emporix assigns a new schema version on
 every change, so put this in your own repository:

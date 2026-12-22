@@ -48,6 +48,37 @@ public sealed class MixinConfig
     /// <summary>Where the lockfile goes, relative to the config file.</summary>
     public string LockFile { get; set; } = string.Empty;
 
+    /// <summary>
+    /// The mixin keys to pull and check, or <see langword="null"/> for every
+    /// mixin of the tenant.
+    /// </summary>
+    /// <remarks>
+    /// A tenant's schemas belong to everyone who works on it. A service that
+    /// uses one mixin otherwise gets the types of all of them, and drift
+    /// whenever anyone changes any of them.
+    /// </remarks>
+    public IReadOnlyList<string>? Mixins { get; set; }
+
+    /// <summary>The mixins this configuration asks for.</summary>
+    /// <param name="mixins">What the tenant has.</param>
+    /// <param name="missing">Configured keys the tenant does not have.</param>
+    /// <returns>All of <paramref name="mixins"/> when no keys are configured, otherwise those with a configured key.</returns>
+    public IReadOnlyList<RawMixin> Select(IReadOnlyList<RawMixin> mixins, out IReadOnlyList<string> missing)
+    {
+        ArgumentNullException.ThrowIfNull(mixins);
+
+        if (Mixins is null)
+        {
+            missing = [];
+            return mixins;
+        }
+
+        HashSet<string> wanted = new(Mixins, StringComparer.Ordinal);
+        missing = [.. Mixins.Where(key => !mixins.Any(mixin => string.Equals(mixin.Key, key, StringComparison.Ordinal)))];
+
+        return [.. mixins.Where(mixin => wanted.Contains(mixin.Key))];
+    }
+
     /// <summary>Reads a configuration file.</summary>
     /// <param name="path">The file to read.</param>
     /// <returns>The configuration.</returns>
@@ -80,6 +111,15 @@ public sealed class MixinConfig
         Require(Namespace, "namespace");
         Require(Out, "out");
         Require(LockFile, "lockFile");
+
+        // An empty list would pull nothing and lock nothing, silently: absent
+        // is the way to ask for every mixin.
+        if (Mixins is not null && (Mixins.Count == 0 || Mixins.Any(string.IsNullOrWhiteSpace)))
+        {
+            throw new ArgumentException(
+                "The configuration value \"mixins\" is empty or holds an empty key. Leave it out to pull every mixin.",
+                "mixins");
+        }
 
         // Stricter than EmporixOptions, which also accepts http: the first
         // request to this host carries the backend secret. Only an absent value

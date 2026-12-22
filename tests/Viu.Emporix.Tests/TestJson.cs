@@ -69,3 +69,35 @@ internal sealed partial class TestJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(TestDeliveryMixin))]
 [JsonSerializable(typeof(TestLocalizedNote))]
 internal sealed partial class TestMixinContext : JsonSerializerContext;
+
+/// <summary>A stand-in for a generated mixin type that keeps undeclared attributes.</summary>
+/// <remarks>
+/// Shaped like what NJsonSchema emits for a schema without
+/// <c>additionalProperties: false</c>: undeclared attributes land in an
+/// <c>object</c>-valued extension dictionary, as <see cref="JsonElement"/>s.
+/// </remarks>
+internal sealed class TestOpenMixin
+{
+    private IDictionary<string, object>? _additionalProperties;
+
+    [JsonPropertyName("content")]
+    public IDictionary<string, string?>? Content { get; set; }
+
+    [JsonExtensionData]
+    public IDictionary<string, object> AdditionalProperties
+    {
+        get => _additionalProperties ??= new Dictionary<string, object>();
+        set => _additionalProperties = value;
+    }
+}
+
+/// <summary>The context the generator emits for <see cref="TestOpenMixin"/>.</summary>
+[JsonSourceGenerationOptions(DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(TestOpenMixin))]
+[JsonSerializable(typeof(JsonElement))]
+internal sealed partial class TestOpenMixinContext : JsonSerializerContext;
+
+/// <summary>The context the generator emitted up to 0.29.0, without <see cref="JsonElement"/>.</summary>
+[JsonSourceGenerationOptions(DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
+[JsonSerializable(typeof(TestOpenMixin))]
+internal sealed partial class TestOpenMixinWithoutElementContext : JsonSerializerContext;
