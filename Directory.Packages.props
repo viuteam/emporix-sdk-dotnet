@@ -60,7 +60,7 @@
       references to shared responses and schemas, past examples that carry
       anchors. The line scan SpecPathTests gets away with stops at two levels.
     -->
-    <PackageVersion Include="YamlDotNet" Version="18.1.1" />
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 
 </Project>
