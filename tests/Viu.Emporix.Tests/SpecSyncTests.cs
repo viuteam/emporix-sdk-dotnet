@@ -583,6 +583,47 @@ public class SpecSyncTests
     }
 
     [Fact]
+    public void The_closed_schema_type_enum_becomes_a_plain_string()
+    {
+        // The description allows any custom schema type id, the enum did not:
+        // GET /schemas failed to parse on a tenant with custom entities.
+        const string yaml = """
+            components:
+              schemas:
+                SchemaType:
+                  type: string
+                  description: Type which the schema should be assigned to. Can be one of the predefined values or any custom schema type id.
+                  enum: [AVAILABILITY, CART, CATEGORY, PRODUCT, CLASSIFICATION]
+                SchemaTypes:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/SchemaType'
+
+            """;
+
+        PatchOutcome outcome = SpecPatches.Apply("schema", yaml);
+
+        Assert.DoesNotContain("enum:", outcome.Yaml, StringComparison.Ordinal);
+        Assert.Contains(
+            "    SchemaType:\n      type: string\n      description: Type which the schema should be assigned to.",
+            outcome.Yaml,
+            StringComparison.Ordinal);
+        Assert.Contains("    SchemaTypes:\n      type: array\n", outcome.Yaml, StringComparison.Ordinal);
+        Assert.Empty(outcome.Stale);
+    }
+
+    [Fact]
+    public void The_vendored_schema_specification_has_no_schema_type_enum()
+    {
+        // The repair runs on fetch; the vendored file has to carry its result,
+        // or the next generate brings the enum back.
+        string yaml = File.ReadAllText(Path.Combine(SpecPathTests.FindRepositoryRoot().FullName, "specs", "schema.yml"));
+
+        Assert.Null(SpecPatches.ByService["schema"][0].Apply(yaml));
+        Assert.Contains("    SchemaType:\n      type: string\n      description:", yaml, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void A_union_with_an_array_branch_is_read_as_a_union()
     {
         // The configuration service's value. Generated as «object», it threw on

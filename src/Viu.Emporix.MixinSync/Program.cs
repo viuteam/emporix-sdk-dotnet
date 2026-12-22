@@ -60,7 +60,16 @@ static async Task<int> PullAsync(MixinConfig config, string configPath)
     using EmporixClient client = ClientFor(config);
     using HttpClient http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
-    IReadOnlyList<RawMixin> mixins = await new SchemaSource(client, http).ListAsync();
+    IReadOnlyList<RawMixin> mixins = config.Select(
+        await new SchemaSource(client, http).ListAsync(), out IReadOnlyList<string> missing);
+
+    // A typo in the list would otherwise write a snapshot without the mixin
+    // and delete its types on the next generate.
+    if (missing.Count > 0)
+    {
+        throw new InvalidOperationException(
+            $"The tenant has no mixin {string.Join(", ", missing.Select(key => $"\"{key}\""))}. Check \"mixins\" in the configuration.");
+    }
 
     string lockPath = Path.Combine(root, config.LockFile);
     string snapshotPath = SnapshotPathFor(lockPath, root);
@@ -141,7 +150,9 @@ static async Task<int> CheckAsync(MixinConfig config, string configPath)
     using EmporixClient client = ClientFor(config);
     using HttpClient http = new() { Timeout = TimeSpan.FromSeconds(30) };
 
-    IReadOnlyList<RawMixin> live = await new SchemaSource(client, http).ListAsync();
+    // A configured mixin the tenant lost is not an error here: the lockfile
+    // still has it, so Diff reports it as removed, which is drift.
+    IReadOnlyList<RawMixin> live = config.Select(await new SchemaSource(client, http).ListAsync(), out _);
     IReadOnlyList<string> drift = Lockfile.Diff(
         Lockfile.Read(Path.Combine(root, config.LockFile)),
         Lockfile.Build(live, DateTimeOffset.UtcNow));

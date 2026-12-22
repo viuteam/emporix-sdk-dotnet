@@ -135,6 +135,21 @@ internal static partial class SpecPatches
             // Same defect in both customer specifications, so one reason for both.
             ["customer"] = [PreferredSiteDefault()],
             ["customer-service"] = [PreferredSiteDefault()],
+            ["schema"] =
+            [
+                new SpecPatch(
+                    "upstream: SchemaType is described as «one of the predefined values or any "
+                    + "custom schema type id» but declared as a closed enum. A tenant with custom "
+                    + "entities gets their ids back in types, for example DOCUMENT, and the whole "
+                    + "page of GET /schemas failed to parse: emporix-mixins pull stopped on the "
+                    + "first such schema. Without the enum SchemaType is a plain string, as the "
+                    + "description says.",
+                    yaml =>
+                    {
+                        string next = SchemaTypeEnum().Replace(yaml, "${head}");
+                        return next == yaml ? null : next;
+                    }),
+            ],
             ["webhook"] = [DropDiscriminators("WebhookConfigUpdate and WebhookConfigCreation")],
         };
 
@@ -303,4 +318,16 @@ internal static partial class SpecPatches
         @"^(?<indent>[ ]+)discriminator:\n\k<indent>  propertyName: \w+\n\k<indent>  mapping:\n(?:\k<indent>    [^\n]+\n)+",
         RegexOptions.Multiline)]
     private static partial Regex DiscriminatorBlock();
+
+    /// <summary>
+    /// The <c>enum</c> line of the schema <c>SchemaType</c>, with its head kept.
+    /// </summary>
+    /// <remarks>
+    /// Anchored on the head rather than on the values, so a value Emporix adds
+    /// does not turn the repair stale, while a reshaped block does.
+    /// </remarks>
+    [GeneratedRegex(
+        @"(?<head>^    SchemaType:\n      type: string\n      description: [^\n]+\n)      enum: \[[^\]\n]*\]\n",
+        RegexOptions.Multiline)]
+    private static partial Regex SchemaTypeEnum();
 }

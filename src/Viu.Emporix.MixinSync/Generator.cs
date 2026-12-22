@@ -95,7 +95,11 @@ public static partial class Generator
         // names across schemas, and a shared context collides on same-named
         // nested types with SYSLIB1031 — an error under warnings-as-errors.
         // WhenWritingNull because a schema with additionalProperties:false has
-        // no use for an explicit null.
+        // no use for an explicit null. JsonElement because an attribute the type
+        // does not declare is read into AdditionalProperties as one: without it
+        // in the context, writing back a value that was read threw
+        // NotSupportedException, so a read-modify-write had to drop attributes
+        // added to the schema since the last generate.
         string context = $$"""
             {{Banner}}
             namespace {{mixinNamespace}}
@@ -104,6 +108,7 @@ public static partial class Generator
                 [System.Text.Json.Serialization.JsonSourceGenerationOptions(
                     DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
                 [System.Text.Json.Serialization.JsonSerializable(typeof({{emitted}}))]
+                [System.Text.Json.Serialization.JsonSerializable(typeof(System.Text.Json.JsonElement))]
                 public sealed partial class {{identifier}}Context
                     : System.Text.Json.Serialization.JsonSerializerContext;
             }
@@ -196,17 +201,26 @@ public static partial class Generator
         return table;
     }
 
-    // Entity types arrive as SCREAMING_SNAKE from the SchemaType enum, so they
-    // need the opposite treatment to a schema key: lower-case the run and
-    // capitalise each segment. Identifier would leave CUSTOMER_ADDRESS as
-    // CUSTOMERADDRESS, because it preserves interior capitals on purpose —
-    // deliveryOptions has to stay DeliveryOptions.
+    // Predefined entity types arrive as SCREAMING_SNAKE, so they need the
+    // opposite treatment to a schema key: lower-case the run and capitalise each
+    // segment. Identifier would leave CUSTOMER_ADDRESS as CUSTOMERADDRESS,
+    // because it preserves interior capitals on purpose — deliveryOptions has
+    // to stay DeliveryOptions. Custom entity type ids are chosen by the tenant,
+    // so any character that cannot be part of a C# name separates segments.
     private static string EntityMember(string entity)
-        => string.Concat(entity
-            .Split('_', StringSplitOptions.RemoveEmptyEntries)
+    {
+        string member = string.Concat(EntitySeparator()
+            .Split(entity)
+            .Where(segment => segment.Length > 0)
             .Select(segment => string.Concat(
                 char.ToUpperInvariant(segment[0]),
                 segment[1..].ToLowerInvariant())));
+
+        return member.Length == 0 || !char.IsLetter(member[0]) ? $"Entity{member}" : member;
+    }
+
+    [GeneratedRegex(@"[^\p{L}\p{Nd}]+")]
+    private static partial Regex EntitySeparator();
 
     /// Emporix schema ids can be object ids, which cannot start a C# name.
     private static string Identifier(string value)

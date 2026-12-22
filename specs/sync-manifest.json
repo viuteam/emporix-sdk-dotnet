@@ -203,7 +203,7 @@
       "url": "https://raw.githubusercontent.com/emporix/api-references/refs/heads/main/utilities/schema/api-reference/api.yml",
       "specVersion": "",
       "fetchedAt": "2026-12-18T11:48:49.2251425+00:00",
-      "sha256": "bfd91279a0488e28af3cc64008bc070172c2f838950f028961db5374e568c627"
+      "sha256": "b6761a391a84d4fdb10ab110468915cb12625d4a89752ccaa92b35d787212643"
     },
     "search-service": {
       "url": "https://raw.githubusercontent.com/emporix/api-references/refs/heads/main/utilities/search-service/api-reference/api.yml",

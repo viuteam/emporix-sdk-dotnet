@@ -75,7 +75,10 @@ public static class MixinReader
         return VersionFromUrl(value.GetString());
     }
 
-    // Emporix puts the version in the file name: «…deliveryOptionsMixIn.v6.json».
+    // Emporix puts the version in the file name, spelled two ways:
+    // «…deliveryOptionsMixIn.v6.json», and «…/schemata2/{tenant}/{id}_v6.json»
+    // as the Schema Service hands it out. Only the first was recognized, so
+    // every URL of the Schema Service read as having no version.
     private static int? VersionFromUrl(string? url)
     {
         if (url is null)
@@ -83,7 +86,9 @@ public static class MixinReader
             return null;
         }
 
-        int marker = url.LastIndexOf(".v", StringComparison.Ordinal);
+        int marker = Math.Max(
+            url.LastIndexOf(".v", StringComparison.Ordinal),
+            url.LastIndexOf("_v", StringComparison.Ordinal));
 
         if (marker < 0)
         {
