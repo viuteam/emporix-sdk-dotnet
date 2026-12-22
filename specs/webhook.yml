@@ -1059,7 +1059,7 @@ components:
           description: Optional secret key which could be used to sign the message. This secret is used in `HMAC SHA 256` algorithm which encrypts the payload. Then this value is encoded to `BASE256` and included in `emporix-event-signature` header of HTTP request. It has higher priority than `secretKey` on root level. Each event can have defined a separated secret key.
         destinationUrl:
           type: string
-          description: Destination URL where event should be sent. It has higher priority than `destinationUrl` on root level. Each event can have defined a separated destination url.
+          description: Destination URL where events of this entry are sent. Required for every entry, including entries created or replaced with `PATCH`. Once an event type has entries, its events go only to the entries, not to the root `destinationUrl`.
         headers:
           allOf:
             - $ref: '#/components/schemas/HttpHeadersConfig'
@@ -1079,6 +1079,9 @@ components:
           default: true
           description: |-
             Per-endpoint activation switch. When `false`, events for this endpoint are dropped without filter evaluation, delivery, or retries; other endpoints are not affected. Omitted means active.
+      required:
+        - eventType
+        - destinationUrl
     EventsConfiguration:
       type: array
       description: |-
@@ -1102,7 +1105,7 @@ components:
           description: Optional secret key which could be used to sign the message. This secret is used in `HMAC SHA 256` algorithm which encrypts the payload. Then this value is encoded to `BASE256` and included in `emporix-event-signature` header of HTTP request.
         destinationUrl:
           type: string
-          description: Destination URL where event should be sent.
+          description: Destination URL for subscribed events whose event type has no entry in `eventsConfiguration`.
         headers:
           allOf:
             - $ref: '#/components/schemas/HttpHeadersConfig'
@@ -1110,6 +1113,8 @@ components:
         eventsConfiguration:
           $ref: '#/components/schemas/EventsConfiguration'
       description: HTTP config
+      required:
+        - destinationUrl
     WebhookConfigPartialUpdates:
       type: array
       items:
@@ -1158,6 +1163,7 @@ components:
           anyOf:
             - $ref: '#/components/schemas/SvixConfig'
             - $ref: '#/components/schemas/HttpConfig'
+            - $ref: '#/components/schemas/HttpHeadersConfig'
             - type: string
               description: Svix Api Key
             - type: boolean
@@ -1458,6 +1464,7 @@ components:
           $ref: '#/components/schemas/WebhookProviderConfiguration'
       required:
         - provider
+        - configuration
     SvixSharedWebhookConfigUpdate:
       allOf:
         - $ref: '#/components/schemas/WebhookConfigUpdate'
@@ -1498,6 +1505,7 @@ components:
       required:
         - provider
         - code
+        - configuration
     SvixSharedWebhookConfigCreation:
       allOf:
         - $ref: '#/components/schemas/WebhookConfigCreation'

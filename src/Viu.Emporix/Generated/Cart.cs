@@ -786,12 +786,9 @@ namespace Viu.Emporix.CartModels
         [System.Text.Json.Serialization.JsonPropertyName("lineTax")]
         public TaxValueWithQuantity? LineTax { get; set; } = default!;
 
-        /// <summary>
-        /// **This field is deprecated**. Please use `calculatedPrice.totalDiscounts.appliedDiscounts` instead. The `calculatedPrice.totalDiscount.appliedDiscounts` field provides the same value with updated functionality.
-        /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("couponDiscounts")]
         [System.Obsolete]
-        public CouponDiscounts? CouponDiscounts { get; set; } = default!;
+        public CouponDiscounts2? CouponDiscounts { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("itemPrice")]
         [System.Obsolete]
@@ -3707,6 +3704,22 @@ namespace Viu.Emporix.CartModels
 
         [System.Text.Json.Serialization.JsonPropertyName("currency")]
         public string Currency { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Obsolete]
+    public partial class CouponDiscounts2 : System.Collections.ObjectModel.Collection<CouponDiscount>
+    {
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

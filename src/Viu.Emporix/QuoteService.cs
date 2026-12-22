@@ -142,8 +142,24 @@ public sealed class QuoteService
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <remarks>
-    /// This is the seller's side: prices, items, validity. Whether it is allowed
+    /// <para>
+    /// Mostly the seller's side: prices, items, validity. Whether it is allowed
     /// depends on the quote's status — a quote already accepted does not change.
+    /// </para>
+    /// <para>
+    /// <see cref="PatchOperation.Path"/> is a string holding the real pointer,
+    /// such as <c>/items/{the item id}/price</c>; the specification used to list
+    /// the templates as an enum, which could not carry an item id.
+    /// </para>
+    /// <para>
+    /// A customer answers a quote in <c>IN_PROGRESS</c> by adding a message: an
+    /// <c>ADD</c> on <c>/message</c> whose value is <c>{"value": "…"}</c>, at most
+    /// 500 characters, the shape of <see cref="QuoteAddMessage"/>. It must be the
+    /// only operation in the request and is refused with <c>400</c> in any other
+    /// status. A customer changing the status of a quote in <c>IN_PROGRESS</c> gets
+    /// <c>400</c> with <see cref="ErrorResponseErrorCode.QUOTE_NOT_OPEN_FOR_CUSTOMER"/>,
+    /// and only an employee may <c>REPLACE</c> <c>/comment</c>.
+    /// </para>
     /// </remarks>
     public Task UpdateAsync(
         string quoteId,
@@ -227,7 +243,18 @@ public sealed class QuoteService
     /// <param name="auth">What to authorise with; a service token when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <remarks>
+    /// <para>
     /// Who changed what, and when — the record a negotiation leaves behind.
+    /// </para>
+    /// <para>
+    /// <see cref="QuoteHistoryEntry.NewValue"/> and
+    /// <see cref="QuoteHistoryEntry.PreviousValue"/> are raw JSON because their
+    /// shape depends on the path: a plain string for <c>/validTo</c>, an object
+    /// for <c>/status</c>. A message added on <c>/message</c> comes back as an
+    /// <c>ADD</c> on <c>/comment</c> with the text in <c>employeeComment</c> —
+    /// the shape of <see cref="QuoteHistoryComment"/> — whoever wrote it;
+    /// <see cref="QuoteHistoryEntry.UserType"/> says who.
+    /// </para>
     /// </remarks>
     public async Task<IReadOnlyList<QuoteHistoryEntry>> GetHistoryAsync(
         string quoteId,

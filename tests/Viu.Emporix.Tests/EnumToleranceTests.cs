@@ -90,13 +90,21 @@ public class EnumToleranceTests
     [Fact]
     public void A_value_that_differs_from_its_member_beyond_case_is_read()
     {
-        // No member is called /status — it is _status — so a case-insensitive
+        // No member is called /active — it is _active — so a case-insensitive
         // parse of the member names found nothing and the path read as unknown.
-        QuoteModels.QuoteHistoryEntry? entry = JsonSerializer.Deserialize(
-            """{"id":"h1","path":"/status"}""",
-            QuoteJsonContext.Default.QuoteHistoryEntry);
+        // The quote history path this was found on became a plain string on
+        // 2026-12-21, and no nullable property left has such a value, so the
+        // converter is driven directly.
+        NullOnUnknownEnumConverter<WebhookModels.WebhookConfigPartialUpdatePath> converter = new();
+        Utf8JsonReader reader = new("\"/active\""u8);
+        reader.Read();
 
-        Assert.Equal(QuoteModels.QuoteHistoryEntryPath._status, entry?.Path);
+        WebhookModels.WebhookConfigPartialUpdatePath? path = converter.Read(
+            ref reader,
+            typeof(WebhookModels.WebhookConfigPartialUpdatePath?),
+            WebhookJsonContext.Default.Options);
+
+        Assert.Equal(WebhookModels.WebhookConfigPartialUpdatePath._active, path);
     }
 
     [Fact]

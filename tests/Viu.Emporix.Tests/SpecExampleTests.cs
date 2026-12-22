@@ -166,6 +166,31 @@ public class SpecExampleTests
     }
 
     [Fact]
+    public async Task A_message_added_to_a_quote_reads_back_as_a_comment()
+    {
+        // The specification's example since 2026-12-21. The history values became
+        // an anyOf over the update values and this comment, which NSwag typed
+        // object; a fixer pin keeps them JsonElement.
+        StubHttpMessageHandler handler = new(
+            HttpStatusCode.OK,
+            """
+            [{"id":"6447b45cac0475131f3a6265","op":"ADD","path":"/comment",
+              "newValue":{"employeeComment":"Could you deliver the order before Friday?"},
+              "userId":"8e2f4a1b7c3d9e0f12345678","userFirstName":"Anna",
+              "userLastName":"Kowalska","userType":"CUSTOMER",
+              "modifiedAt":"2024-04-03T09:12:41.102Z"}]
+            """);
+
+        IReadOnlyList<QuoteModels.QuoteHistoryEntry> history =
+            await new QuoteService(Http(handler), Options()).GetHistoryAsync("q1");
+
+        Assert.Equal("/comment", history[0].Path);
+        Assert.Equal(
+            "Could you deliver the order before Friday?",
+            history[0].NewValue?.GetProperty("employeeComment").GetString());
+    }
+
+    [Fact]
     public async Task A_webhook_configuration_is_written_with_its_provider_and_configuration()
     {
         // Since 2026-12-09 the specification declares provider through a

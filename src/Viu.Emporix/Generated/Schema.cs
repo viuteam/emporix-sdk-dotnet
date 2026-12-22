@@ -66,8 +66,11 @@ namespace Viu.Emporix.SchemaModels
     public partial class ErrorResponse
     {
 
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        public string? Id { get; set; } = default!;
+        /// <summary>
+        /// ID of the schema, reference, or custom schema type that was not found. Returned with the `404` status code when one of these resources doesn't exist.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("schemaId")]
+        public string? SchemaId { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         public int Code { get; set; } = default!;
@@ -80,6 +83,12 @@ namespace Viu.Emporix.SchemaModels
 
         [System.Text.Json.Serialization.JsonPropertyName("errorCode")]
         public string? ErrorCode { get; set; } = default!;
+
+        /// <summary>
+        /// Problems found in the uploaded file. Returned with the `400` status code when a provided JSON Schema file can't be parsed.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fileDetails")]
+        public System.Collections.Generic.ICollection<FileDetails>? FileDetails { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("details")]
         public System.Collections.Generic.ICollection<Details>? Details { get; set; } = default!;
@@ -356,6 +365,17 @@ namespace Viu.Emporix.SchemaModels
         [System.Text.Json.Serialization.JsonPropertyName("attributes")]
         public System.Collections.Generic.ICollection<SchemaAttribute>? Attributes { get; set; } = default!;
 
+        /// <summary>
+        /// Decimal precision for array items whose `type` is `DECIMAL`. Defines the allowed decimal step for item values.
+        /// <br/>Allowed values:
+        /// <br/>* `-1` – no precision constraint
+        /// <br/>* a positive decimal step of the form `0.1`, `0.01`, `0.001`, and so on (`10^-n` where `n &gt;= 1`)
+        /// <br/>This property can only be provided when `type` is `DECIMAL`. If omitted for `DECIMAL` items, the default precision `0.01` is applied.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("precision")]
+        public double? Precision { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -395,6 +415,17 @@ namespace Viu.Emporix.SchemaModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("attributes")]
         public System.Collections.Generic.ICollection<SchemaFileAttributeResponse>? Attributes { get; set; } = default!;
+
+        /// <summary>
+        /// Decimal precision for array items whose `type` is `DECIMAL`. Defines the allowed decimal step for item values.
+        /// <br/>Allowed values:
+        /// <br/>* `-1` – no precision constraint
+        /// <br/>* a positive decimal step of the form `0.1`, `0.01`, `0.001`, and so on (`10^-n` where `n &gt;= 1`)
+        /// <br/>This property can only be provided when `type` is `DECIMAL`. If omitted for `DECIMAL` items, the default precision `0.01` is applied.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("precision")]
+        public double? Precision { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
@@ -1106,6 +1137,12 @@ namespace Viu.Emporix.SchemaModels
     {
 
         /// <summary>
+        /// ID of the processed custom instance. Returned for items that were processed successfully, not for failed items.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        public string? Id { get; set; } = default!;
+
+        /// <summary>
         /// Index of the processed item, matching the item position in request body.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("index")]
@@ -1408,6 +1445,33 @@ namespace Viu.Emporix.SchemaModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FileDetails
+    {
+
+        /// <summary>
+        /// Description of the problem.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("message")]
+        public string? Message { get; set; } = default!;
+
+        /// <summary>
+        /// Name of the property in the file that the problem refers to. Returned only for problems with a specific property.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("fieldName")]
+        public string? FieldName { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Details
     {
 
@@ -1569,6 +1633,18 @@ namespace Viu.Emporix.SchemaModels
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class Details2
     {
+
+        /// <summary>
+        /// Field that caused the error.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("field")]
+        public string? Field { get; set; } = default!;
+
+        /// <summary>
+        /// Type of the error.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string? Type { get; set; } = default!;
 
         /// <summary>
         /// Error details.

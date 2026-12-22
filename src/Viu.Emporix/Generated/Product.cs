@@ -360,10 +360,10 @@ namespace Viu.Emporix.ProductModels
         public string ProductId { get; set; } = default!;
 
         /// <summary>
-        /// Amount of bundled products. Must be a positive number.
+        /// Amount of the bundled product in the bundle. Must be greater than `0`. Fractional amounts, such as `1.5`, are allowed.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("amount")]
-        public int Amount { get; set; } = default!;
+        public double Amount { get; set; } = default!;
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

@@ -3478,9 +3478,9 @@ components:
       example: emporix_openai
     LlmBaseProvider:
       type: string
-      description: Optional. Indicates which cloud LLM provider API the self-hosted endpoint is compatible with (OPENAI, GOOGLE, or ANTHROPIC). Applies when `provider` is `self_hosted_ollama` or `self_hosted_vllm`. Used to select the correct request/response conventions for that backend. Ignored for other providers.
-      enum: [ ANTHROPIC, GOOGLE, OPENAI ]
-      example: OPENAI
+      description: Optional. Indicates which cloud LLM provider API the self-hosted endpoint is compatible with (`openai`, `google`, or `anthropic`). Applies when `provider` is `self_hosted_ollama` or `self_hosted_vllm`. Used to select the correct request/response conventions for that backend. Ignored for other providers. Values are returned in lowercase; input is case-insensitive.
+      enum: [ openai, google, anthropic ]
+      example: openai
     LlmConfigRequest:
       type: object
       description: 'LLM used by the agent. The value of `provider` determines which other properties apply: `openai`, `google` and `anthropic` require `token`; `self_hosted_ollama` and `self_hosted_vllm` require `selfHostedParams` and may set `baseProvider`.'
@@ -3492,8 +3492,8 @@ components:
         temperature:
           type: number
           format: float
-          description: Value between 0.1 and 1.0 (inclusive), in steps of 0.1. The lower value the more creative (but less stable) the model is.
-          enum: [ 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 ]
+          description: Value between 0.0 and 1.0 (inclusive), in steps of 0.1. The lower the value, the more deterministic and stable the output; the higher the value, the more creative and varied it is. When omitted, the default of the model provider applies.
+          enum: [ 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 ]
           example: 0.7
         maxTokens:
           type: integer
@@ -3583,8 +3583,8 @@ components:
         temperature:
           type: number
           format: float
-          description: Value between 0.1 and 1.0 (inclusive), in steps of 0.1. The lower value the more creative (but less stable) the model is.
-          enum: [ 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 ]
+          description: Value between 0.0 and 1.0 (inclusive), in steps of 0.1. The lower the value, the more deterministic and stable the output; the higher the value, the more creative and varied it is. When omitted, the default of the model provider applies.
+          enum: [ 0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0 ]
           example: 0.7
         maxTokens:
           type: integer
@@ -4034,8 +4034,14 @@ components:
       description: Configuration of a `commerce_events` trigger. Required when `type` is `commerce_events`.
       properties:
         events:
-          type: string
-          description: List of events that trigger the agent.
+          type: array
+          description: List of Commerce Events that trigger the agent. At least one event is required. Use the event names returned by the Listing commerce events endpoint (`GET /ai-service/{tenant}/agentic/commerce-events`); other values are rejected with `400`.
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: string
+          example:
+            - product.product-created
         filter:
           $ref: '#/components/schemas/CommerceEventTriggerFilter'
         eventScopes:

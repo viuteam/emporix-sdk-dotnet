@@ -654,6 +654,12 @@ internal static partial class GeneratedCodeFixer
 
             // The same day the tool output lost its oneOf of object and array.
             ["ai-service"] = ["ChatStreamToolResultData.Output"],
+
+            // On 2026-12-21 the history values became an allOf over an anyOf of
+            // the update values and the new history comment. NSwag types that
+            // object, where the oneOf before it left a dangling type and so
+            // JsonElement; the specification's own examples hold a plain string.
+            ["quote"] = ["QuoteHistoryEntry.NewValue", "QuoteHistoryEntry.PreviousValue"],
         };
 
     /// <summary>

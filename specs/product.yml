@@ -2504,8 +2504,9 @@ components:
           type: string
           description: Identifier of the bundled product.
         amount:
-          type: integer
-          description: Amount of bundled products. Must be a positive number.
+          type: number
+          description: Amount of the bundled product in the bundle. Must be greater than `0`. Fractional amounts, such as `1.5`, are allowed.
+          example: 1
       required:
         - productId
         - amount
