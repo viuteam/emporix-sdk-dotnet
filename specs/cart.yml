@@ -4319,6 +4319,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.totalFees` and `items[].calculatedPrice.fees` instead.
                             These fields provide the same values with updated functionality."
+                - deprecated: true
               deprecated: true
             totalPrice:
               allOf:
@@ -4326,6 +4327,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.finalPrice` instead.
                             The `calculatedPrice.finalPrice` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             subTotalPrice:
               allOf:
@@ -4333,6 +4335,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.price` or `calculatedPrice.discountedPrice` instead.
                             These fields provide the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             shipping:
               allOf:
@@ -4340,6 +4343,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.totalShipping` instead.
                             The `unitPrice` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             taxAggregate:
               allOf:
@@ -4347,6 +4351,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.finalPrice.taxAggregate` instead.
                             The `calculatedPrice.finalPrice.taxAggregate` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             subtotalAggregate:
               allOf:
@@ -4354,6 +4359,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.price` instead.
                             The `calculatedPrice.price` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             totalDiscount:
               allOf:
@@ -4361,6 +4367,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.totalDiscount` instead.
                             The `calculatedPrice.totalDiscount` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             itemFeesTotal:
               allOf:
@@ -4368,6 +4375,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.totalFee` instead.
                             The `unitPrice` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             paymentFeesTotal:
               allOf:
@@ -4375,6 +4383,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.paymentFees` instead.
                             The `calculatedPrice.paymentFees` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             totalAuthorizedAmount:
               allOf:
@@ -4382,6 +4391,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.upliftValue` instead.
                             The `calculatedPrice.upliftValue` field provides an information how much final price should be increased for card authorization."
+                - deprecated: true
               deprecated: true
     cartDTRestrictions:
       type: object
@@ -4711,6 +4721,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `unitPrice` instead.
                             The `unitPrice` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             linePrice:
               description: Externally calculated total line price (`unit price × quantity`). When provided, this overrides internal calculations.
@@ -4737,9 +4748,11 @@ components:
                 - rate
                 - quantity
             couponDiscounts:
-              $ref: '#/components/schemas/couponDiscounts'
-              description: "**This field is deprecated**. Please use `calculatedPrice.totalDiscounts.appliedDiscounts` instead.
-                The `calculatedPrice.totalDiscount.appliedDiscounts` field provides the same value with updated functionality."
+              allOf:
+                - $ref: '#/components/schemas/couponDiscounts'
+                - description: "**This field is deprecated**. Please use `calculatedPrice.totalDiscounts.appliedDiscounts` instead.
+                    The `calculatedPrice.totalDiscount.appliedDiscounts` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             itemPrice:
               allOf:
@@ -4747,6 +4760,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `unitPrice` instead.
                             The `unitPrice` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             itemTaxInfo:
               type: array
@@ -4760,6 +4774,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.fees` instead.
                             The `calculatedPrice.fees` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             authorizedAmount:
               allOf:
@@ -4767,6 +4782,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.upliftValue` instead.
                             The `calculatedPrice.upliftValue` field how much should be payment authorization increased for given item."
+                - deprecated: true
               deprecated: true
             totalDiscount:
               allOf:
@@ -4774,6 +4790,7 @@ components:
                 - type: object
                   description: "**This field is deprecated**. Please use `calculatedPrice.totalDiscount` instead.
                             The `calculatedPrice.totalDiscount` field provides the same value with updated functionality."
+                - deprecated: true
               deprecated: true
             externalFees:
               type: array

@@ -2008,11 +2008,13 @@ components:
         and:
           type: array
           description: Every child must match.
+          minItems: 1
           items:
             $ref: '#/components/schemas/QueryNode'
         or:
           type: array
           description: Any child must match.
+          minItems: 1
           items:
             $ref: '#/components/schemas/QueryNode'
         type:
