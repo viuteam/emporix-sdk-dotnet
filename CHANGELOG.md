@@ -9,6 +9,28 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.30.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.29.0...v0.30.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **mixins:** SchemaType is no longer an enum. SchemaResponse.Types and SchemaTypes hold strings, for example "PRODUCT" instead of SchemaType.PRODUCT.
+* sync Emporix specifications and keep quote history values as raw JSON ([#179](https://github.com/viuteam/emporix-sdk-dotnet/issues/179))
+
+### Added
+
+* sync Emporix specifications and keep quote history values as raw JSON ([#179](https://github.com/viuteam/emporix-sdk-dotnet/issues/179)) ([b080fee](https://github.com/viuteam/emporix-sdk-dotnet/commit/b080fee28092347f0f7156af5f1e57bfa6815364))
+
+
+### Fixed
+
+* **mixins:** read tenants with custom entity types, filter pull, keep undeclared attributes ([#182](https://github.com/viuteam/emporix-sdk-dotnet/issues/182)) ([3b30587](https://github.com/viuteam/emporix-sdk-dotnet/commit/3b30587ac458fa26862f96c81b8e2fb75cdf9c3a))
+
+
+### Dependencies
+
+* bump YamlDotNet to 18.1.2 for GHSA-r5w3-c3gf-w53h ([#181](https://github.com/viuteam/emporix-sdk-dotnet/issues/181)) ([eab4a9e](https://github.com/viuteam/emporix-sdk-dotnet/commit/eab4a9ec7c458bbda46635966e2f48a09b2e97c6))
+
 ## [0.29.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.28.1...v0.29.0) (2026-12-18)
 
 
