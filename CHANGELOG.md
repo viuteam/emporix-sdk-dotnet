@@ -9,6 +9,17 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.31.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.30.0...v0.31.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* sync Emporix specifications, reshape product sale-price mixin and AI file-tool types ([#183](https://github.com/viuteam/emporix-sdk-dotnet/issues/183))
+
+### Added
+
+* sync Emporix specifications, reshape product sale-price mixin and AI file-tool types ([#183](https://github.com/viuteam/emporix-sdk-dotnet/issues/183)) ([d10b206](https://github.com/viuteam/emporix-sdk-dotnet/commit/d10b206c8fc4965da6a7efc42731fb5c1678c690))
+
 ## [0.30.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.29.0...v0.30.0) (2026-12-22)
 
 
