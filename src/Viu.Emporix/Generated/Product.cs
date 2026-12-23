@@ -440,14 +440,32 @@ namespace Viu.Emporix.ProductModels
 
     }
 
+    /// <summary>
+    /// Mixins of the `salePricesData`.
+    /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class SalePricesData : System.Collections.ObjectModel.Collection<SalePrice>
+    public partial class SalePricesData
     {
+
+        /// <summary>
+        /// List of sale prices for the product.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("salePrices")]
+        public System.Collections.Generic.ICollection<SalePrice>? SalePrices { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
 
     }
 
     /// <summary>
-    /// Mixins of the `salePricesData`.
+    /// A single sale price of the product.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class SalePrice
@@ -456,8 +474,8 @@ namespace Viu.Emporix.ProductModels
         /// <summary>
         /// The sale price for the product.
         /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("salePricesAmount")]
-        public double? SalePricesAmount { get; set; } = default!;
+        [System.Text.Json.Serialization.JsonPropertyName("salePriceAmount")]
+        public double SalePriceAmount { get; set; } = default!;
 
         /// <summary>
         /// The start date of the sale price.

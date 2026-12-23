@@ -44,7 +44,7 @@ paths:
             **Note**: For catalog requests, localized fields (such as `name`, `description`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
       requestBody:
         content:
@@ -220,14 +220,14 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available translations
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not available exception is thrown. This list must contains any possible extension for internationalized fields included in sort param.
           schema:
             type: string
-            example: "*, 'en', 'en,de,fr', 'en-EN', 'fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5'"
+            example: '*'
             default: '*'
       responses:
         "200":
@@ -367,14 +367,14 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available translations
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not available exception is thrown. This list must contains any possible extension for internationalized fields included in sort param.
           schema:
             type: string
-            example: "*, 'en', 'en,de,fr', 'en-EN', 'fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5'"
+            example: '*'
             default: '*'
       responses:
         "200":
@@ -461,7 +461,7 @@ paths:
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not available exception is thrown.
           schema:
             type: string
-            example: "*, 'en', 'en,de,fr', 'en-EN', 'fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5'"
+            example: '*'
             default: '*'
       responses:
         "200":
@@ -854,8 +854,6 @@ components:
           to: 2023-07-24T20:44:43.169Z
         publishedSites:
           - Main
-        categoryIds:
-          - "3249485"
     CreateCatalogResponse:
       required:
         - id

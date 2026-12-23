@@ -23,6 +23,8 @@ paths:
 
         Set `siteAware` to `true` when custom instances or products that use this mixin may store per-site overlays. Overlay keys use the form `{mixinName}__{siteCode}`. On custom instances, only schemas with `siteAware: true` accept those overlay keys.
 
+        To limit the number of characters in text values, set `minLength` and `maxLength` on `TEXT` attributes, or in `arrayType` for a list of text. The limits work for all entities that use mixins. They are not available for localized attributes. For an example, see [How to limit the length of text values](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/schema#how-to-limit-the-length-of-text-values).
+
         The tenant's `languageSchemaVersion` configuration determines how localized attributes are generated. Set that Configuration Service key to `v2` before you send localized `OBJECT` attributes. See [Creating configurations](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#post-configuration-tenant-configurations) and [Updating a configuration](https://developer.emporix.io/api-documentation/api-guides/configuration/configuration-service/api-reference/tenant-configurations#put-configuration-tenant-configurations-propertykey). The following rules apply:
 
         * With `v2`, localized `TEXT` attributes use language maps. Localized `OBJECT` attributes use maps whose keys are BCP 47 language tags and whose values are nested objects. Localized `TEXT` or `OBJECT` array items use the same v2 map shapes.
@@ -355,6 +357,15 @@ paths:
       description: |-
         Updates a single schema. Each update releases a new version of the JSON Schema file.
 
+        You can add, change, or remove `minLength` and `maxLength` on `TEXT` attributes that are not localized, and in `arrayType` for lists of text. To remove a limit, omit it in the request or send `null`. The same validation as when creating a schema applies.
+
+        The schema URL in the `metadata.mixins` of an entity, for example a product or a custom instance, determines which schema version the values are validated against. If the URL points to an earlier version, the limits of that version apply, even if a newer version exists. To apply the new limits, replace the URL with the URL of the new version.
+
+        For custom instances, the following rules also apply:
+
+        * If you create or upsert a custom instance without the schema URL, Schema Service uses the latest schema version assigned to the custom entity type and saves its URL in `metadata.mixins`.
+        * If you patch a custom instance, the URL already saved in the custom instance applies, unless the patch changes it.
+
         You can set or clear `siteAware` on update. The flag is versioned with the schema attributes snapshot.
 
         The tenant's `languageSchemaVersion` configuration applies the same localized attribute generation rules as when creating a schema.
@@ -498,6 +509,8 @@ paths:
         The parser recognizes v2 localized `TEXT` fields that reference `languageValue_v2.json` or `languageValueNullable_v2.json`, including references used as array items. It also recognizes localized `OBJECT` language maps defined with `patternProperties`, including localized `OBJECT` array items.
 
         When you use the parsed representation to create or update a schema with `languageSchemaVersion` set to `v2`, Schema Service preserves these v2 localized shapes.
+
+        The parser also reads `minLength` and `maxLength` from `TEXT` attributes that are not localized, including list items (in `arrayType`) and `TEXT` attributes nested in a plain `OBJECT` attribute, and returns them in the response. No limits are read for localized fields. A file with a limit that is negative, not an integer, or greater than `2147483647` is rejected as a whole with `400`. A whole number written with a fraction in a file, such as `6.0`, is read as `6`, while a request to create or update a schema with such a value returns `400`. The parser does not compare `minLength` with `maxLength`. That check runs when you create or update the schema.
       operationId: POST-schema-parse-schema-file
       requestBody:
         content:
@@ -2427,6 +2440,28 @@ components:
             * a positive decimal step of the form `0.1`, `0.01`, `0.001`, and so on (`10^-n` where `n >= 1`)
             This property can only be provided when `type` is `DECIMAL`. If omitted for `DECIMAL` items, the default precision `0.01` is applied.
           example: 0.01
+        minLength:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 2147483647
+          format: int32
+          description: |
+            The minimum number of characters of the value. Optional. Omit it or send `null` for no minimum.
+            You can only provide it when `type` is `TEXT` and `localized` is not `true`. The limit applies to each array item. A limit on localized items, or on a `TEXT` attribute nested in localized `OBJECT` items, is rejected with `400`.
+            Characters are counted as Unicode code points. The value must be `0` or greater and cannot exceed `maxLength`.
+          example: 3
+        maxLength:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 2147483647
+          format: int32
+          description: |
+            The maximum number of characters of the value. Optional. Omit it or send `null` for no maximum.
+            You can only provide it when `type` is `TEXT` and `localized` is not `true`. The limit applies to each array item. A limit on localized items, or on a `TEXT` attribute nested in localized `OBJECT` items, is rejected with `400`.
+            Characters are counted as Unicode code points. The value must be `0` or greater and cannot be lower than `minLength`.
+          example: 255
       required:
         - type
     SchemaFileAttributeArrayType:
@@ -2458,6 +2493,26 @@ components:
             * a positive decimal step of the form `0.1`, `0.01`, `0.001`, and so on (`10^-n` where `n >= 1`)
             This property can only be provided when `type` is `DECIMAL`. If omitted for `DECIMAL` items, the default precision `0.01` is applied.
           example: 0.01
+        minLength:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          format: int32
+          description: |
+            The minimum number of characters of the value. Not returned when the attribute has no minimum.
+            It is returned only when `type` is `TEXT`, `localized` is not `true`, and the list is not nested in a localized `OBJECT`. The limit applies to each array item.
+            Characters are counted as Unicode code points. The value is `0` or greater.
+          example: 3
+        maxLength:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          format: int32
+          description: |
+            The maximum number of characters of the value. Not returned when the attribute has no maximum.
+            It is returned only when `type` is `TEXT`, `localized` is not `true`, and the list is not nested in a localized `OBJECT`. The limit applies to each array item.
+            Characters are counted as Unicode code points. The value is `0` or greater.
+          example: 255
       required:
         - type
     SchemaFileAttributeResponse:
@@ -2481,6 +2536,26 @@ components:
           description: Nested properties of an `OBJECT` attribute.
           items:
             $ref: '#/components/schemas/SchemaFileAttributeResponse'
+        minLength:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          format: int32
+          description: |
+            The minimum number of characters of the value. Not returned when the attribute has no minimum.
+            It is returned only for an attribute of `TEXT` type that is not localized and is not nested in a localized `OBJECT`. The limits of a list of text are returned in `arrayType` instead.
+            Characters are counted as Unicode code points. The value is `0` or greater.
+          example: 3
+        maxLength:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          format: int32
+          description: |
+            The maximum number of characters of the value. Not returned when the attribute has no maximum.
+            It is returned only for an attribute of `TEXT` type that is not localized and is not nested in a localized `OBJECT`. The limits of a list of text are returned in `arrayType` instead.
+            Characters are counted as Unicode code points. The value is `0` or greater.
+          example: 255
         arrayType:
           description: Parsed type information for items of an `ARRAY` attribute.
           allOf:
@@ -2516,6 +2591,28 @@ components:
             If omitted for a `DECIMAL` attribute, the default precision `0.01` is applied.
           default: 0.01
           example: 0.01
+        minLength:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 2147483647
+          format: int32
+          description: |
+            The minimum number of characters of the value. Optional. Omit it or send `null` for no minimum.
+            You can only provide it for an attribute of `TEXT` type. For a list of text, provide the limits in `arrayType` instead. For a `TEXT` attribute inside an `OBJECT` attribute, set the limits on the nested attribute. A limit set on an `ARRAY` or `OBJECT` attribute is rejected. Limits are not available for localized attributes: a limit on a `TEXT` attribute with `metadata.localized` set to `true`, or on a `TEXT` attribute nested at any depth in a localized `OBJECT` attribute or in the items of a list of localized `OBJECT`s, is rejected with `400`.
+            Characters are counted as Unicode code points. The value must be `0` or greater and cannot exceed `maxLength`.
+          example: 3
+        maxLength:
+          type: integer
+          nullable: true
+          minimum: 0
+          maximum: 2147483647
+          format: int32
+          description: |
+            The maximum number of characters of the value. Optional. Omit it or send `null` for no maximum.
+            You can only provide it for an attribute of `TEXT` type. For a list of text, provide the limits in `arrayType` instead. For a `TEXT` attribute inside an `OBJECT` attribute, set the limits on the nested attribute. A limit set on an `ARRAY` or `OBJECT` attribute is rejected. Limits are not available for localized attributes: a limit on a `TEXT` attribute with `metadata.localized` set to `true`, or on a `TEXT` attribute nested at any depth in a localized `OBJECT` attribute or in the items of a list of localized `OBJECT`s, is rejected with `400`.
+            Characters are counted as Unicode code points. The value must be `0` or greater and cannot be lower than `minLength`.
+          example: 255
         metadata:
           $ref: '#/components/schemas/SchemaAttributeMetadata'
         values:

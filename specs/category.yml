@@ -119,14 +119,14 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
         - name: X-Total-Count
           in: header
@@ -825,14 +825,14 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
         - name: X-Total-Count
           in: header
@@ -950,7 +950,7 @@ paths:
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
       requestBody:
         content:
@@ -958,28 +958,6 @@ paths:
             schema:
               $ref: '#/components/schemas/CategoryCreateRequest'
             examples:
-              Regular category create:
-                value:
-                  parentId: 056bcaf6-66b8-4ddd-9489-65c5f6449e74
-                  localizedName:
-                    en: Floor Care
-                    de: Bodenpflege
-                  localizedDescription:
-                    en: Floor Care
-                    de: Bodenpflege
-                  localizedSlug:
-                    en: Floor-Care
-                    de: Bodenpflege
-                  ecn:
-                    - AX6784
-                    - '123078'
-                    - SJUIOKM
-                  validity:
-                    from: '2022-01-05T12:44:51.871Z'
-                    to: '2022-12-05T23:59:59.000Z'
-                  position: 5
-                  published: true
-                  mixins: {}
               Root category create 1:
                 value:
                   localizedName:
@@ -1004,6 +982,28 @@ paths:
               Root category create 2:
                 value:
                   parentId: root
+                  localizedName:
+                    en: Floor Care
+                    de: Bodenpflege
+                  localizedDescription:
+                    en: Floor Care
+                    de: Bodenpflege
+                  localizedSlug:
+                    en: Floor-Care
+                    de: Bodenpflege
+                  ecn:
+                    - AX6784
+                    - '123078'
+                    - SJUIOKM
+                  validity:
+                    from: '2022-01-05T12:44:51.871Z'
+                    to: '2022-12-05T23:59:59.000Z'
+                  position: 5
+                  published: true
+                  mixins: {}
+              Regular category create:
+                value:
+                  parentId: 056bcaf6-66b8-4ddd-9489-65c5f6449e74
                   localizedName:
                     en: Floor Care
                     de: Bodenpflege
@@ -1190,14 +1190,14 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
         - name: X-Total-Count
           in: header
@@ -1461,14 +1461,14 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
       responses:
         '200':
@@ -1582,7 +1582,7 @@ paths:
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
       requestBody:
         content:
@@ -1790,7 +1790,7 @@ paths:
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
       responses:
         '204':
@@ -1904,7 +1904,7 @@ paths:
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
       requestBody:
         content:
@@ -2226,14 +2226,14 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
         - name: X-Total-Count
           in: header
@@ -2860,14 +2860,14 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
         - name: X-Total-Count
           in: header
@@ -3040,14 +3040,14 @@ paths:
         - name: Accept-Language
           in: header
           description: |
-            List of properties used to project and sort the results, separated by commas.
+            List of language codes acceptable for the response.
             Possible values:
             * `*` - each internationalized field is returned as a map containing all available (specified in tenant configuration) translations. This is also the default behaviour if the header is not set.
             * `en`, `en,de` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown. First language is the one with highest priority.
             * `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5` - each internationalized field is returned as a map containing translation specified by a header value. If translation is not supported by tenant configuration then exception is thrown.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
         - name: X-Total-Count
           in: header
@@ -3268,7 +3268,7 @@ paths:
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
       requestBody:
         content:
@@ -3364,7 +3364,7 @@ paths:
             **Note**: For category requests, localized fields (such as `localizedName`, `localizedDescription`, `localizedSlug`) must always be provided as maps of language codes to values, regardless of the Content-Language header value.
           schema:
             type: string
-            example: '`*`, `en`, `en,de,fr`, `en-EN`, `fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7`'
+            example: '*'
             default: '*'
       responses:
         '200':

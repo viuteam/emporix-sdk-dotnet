@@ -209,7 +209,9 @@ namespace Viu.Emporix.AiServiceModels
     /// <br/>* `teams`
     /// <br/>* `search`
     /// <br/>
-    /// <br/>The built-in file generator (type `file`) is returned only in agent responses and is not a creatable tool type. See `FileNativeToolResponse`.
+    /// <br/>The built-in file generator (type `file`) is returned only in agent responses. A tool that you create with type `file` does not enable it. See `FileNativeToolResponse`.
+    /// <br/>
+    /// <br/>The built-in Emporix documentation tool (type `documentation`) is returned only in agent responses. A tool that you create with type `documentation` does not enable it. See `DocumentationNativeToolResponse`.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<NativeToolType>))]
@@ -973,6 +975,98 @@ namespace Viu.Emporix.AiServiceModels
 
     }
 
+    /// <summary>
+    /// The built-in file generator has no settings. It lets the agent create downloadable text, Markdown, source code, CSV, JSON, YAML, XML, and PDF files, and generate images when the agent's model supports it.
+    /// <br/>
+    /// <br/>The built-in file generator is not stored as a tool. To enable it, add the reserved ID `file_generator` to the agent's `nativeTools`. Creating a tool with the ID `file_generator` returns `400`. A tool with type `file` and any other ID does not enable file or image generation. The agent creates files and images only when the caller's token includes the `media.asset_manage` scope.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class FileNativeToolResponse
+    {
+
+        /// <summary>
+        /// Reserved identifier of the built-in file generator.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<FileNativeToolResponseId>))]
+        public FileNativeToolResponseId Id { get; set; } = default!;
+
+        /// <summary>
+        /// Name of the tool.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string Name { get; set; } = default!;
+
+        /// <summary>
+        /// For `FileNativeToolResponse`, it has to be set to `file`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<FileNativeToolResponseType>))]
+        public FileNativeToolResponseType Type { get; set; } = default!;
+
+        /// <summary>
+        /// An indicator whether the tool is enabled. Always `true` for the built-in file generator.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enabled")]
+        public bool Enabled { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// The built-in Emporix documentation tool has no settings. It lets the agent search and read the Emporix documentation when it answers.
+    /// <br/>
+    /// <br/>The built-in Emporix documentation tool is not stored as a tool. To enable it, add the reserved ID `emporix_documentation` to the agent's `nativeTools`. Creating a tool with the ID `emporix_documentation` returns `400`. A tool with type `documentation` and any other ID does not enable the Emporix documentation tool. Unlike the built-in file generator, it does not require any extra scope in the caller's token.
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class DocumentationNativeToolResponse
+    {
+
+        /// <summary>
+        /// Reserved identifier of the built-in Emporix documentation tool.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("id")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DocumentationNativeToolResponseId>))]
+        public DocumentationNativeToolResponseId Id { get; set; } = default!;
+
+        /// <summary>
+        /// Name of the tool.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("name")]
+        public string Name { get; set; } = default!;
+
+        /// <summary>
+        /// For `DocumentationNativeToolResponse`, it has to be set to `documentation`.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DocumentationNativeToolResponseType>))]
+        public DocumentationNativeToolResponseType Type { get; set; } = default!;
+
+        /// <summary>
+        /// An indicator whether the tool is enabled. Always `true` for the built-in Emporix documentation tool.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("enabled")]
+        public bool Enabled { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class RagCustomNativeToolRequest : BaseNativeTool
     {
@@ -1067,7 +1161,7 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     /// <summary>
-    /// List of native tools enabled for the agent. It includes the built-in file generator (`file_generator`), which is not stored as a tool.
+    /// List of native tools enabled for the agent. When the agent lists their reserved IDs, it also includes the built-in file generator (`file_generator`) and the built-in Emporix documentation tool (`emporix_documentation`), which are not stored as tools.
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
     public partial class AgentNativeToolsResponse : System.Collections.ObjectModel.Collection<SlackNativeToolResponse>
@@ -4874,37 +4968,46 @@ namespace Viu.Emporix.AiServiceModels
     }
 
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    public partial class FileNativeToolResponse
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<FileNativeToolResponseId>))]
+    public enum FileNativeToolResponseId
     {
 
-        /// <summary>
-        /// Reserved identifier of the built-in file generator.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("id")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<Id>))]
-        public Id? Id { get; set; } = default!;
+        [System.Runtime.Serialization.EnumMember(Value = @"file_generator")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("file_generator")]
+        File_generator = 0,
 
-        /// <summary>
-        /// For `FileNativeToolResponse`, it has to be set to `file`.
-        /// </summary>
-        [System.Text.Json.Serialization.JsonPropertyName("type")]
-        [System.Text.Json.Serialization.JsonConverter(typeof(Viu.Emporix.NullOnUnknownEnumConverter<Type>))]
-        public Type? Type { get; set; } = default!;
+    }
 
-        [System.Text.Json.Serialization.JsonPropertyName("config")]
-        public object? Config { get; set; } = default!;
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<FileNativeToolResponseType>))]
+    public enum FileNativeToolResponseType
+    {
 
-        [System.Text.Json.Serialization.JsonPropertyName("metadata")]
-        public MetadataResponse? Metadata { get; set; } = default!;
+        [System.Runtime.Serialization.EnumMember(Value = @"file")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("file")]
+        File = 0,
 
-        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+    }
 
-        [System.Text.Json.Serialization.JsonExtensionData]
-        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
-        {
-            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
-            set { _additionalProperties = value; }
-        }
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DocumentationNativeToolResponseId>))]
+    public enum DocumentationNativeToolResponseId
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"emporix_documentation")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("emporix_documentation")]
+        Emporix_documentation = 0,
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<DocumentationNativeToolResponseType>))]
+    public enum DocumentationNativeToolResponseType
+    {
+
+        [System.Runtime.Serialization.EnumMember(Value = @"documentation")]
+        [System.Text.Json.Serialization.JsonStringEnumMemberName("documentation")]
+        Documentation = 0,
 
     }
 
@@ -5353,28 +5456,6 @@ namespace Viu.Emporix.AiServiceModels
             get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
             set { _additionalProperties = value; }
         }
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Id>))]
-    public enum Id
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"file_generator")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("file_generator")]
-        File_generator = 0,
-
-    }
-
-    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
-    [System.Text.Json.Serialization.JsonConverter(typeof(System.Text.Json.Serialization.JsonStringEnumConverter<Type>))]
-    public enum Type
-    {
-
-        [System.Runtime.Serialization.EnumMember(Value = @"file")]
-        [System.Text.Json.Serialization.JsonStringEnumMemberName("file")]
-        File = 0,
 
     }
 
