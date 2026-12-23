@@ -233,7 +233,7 @@ paths:
       operationId: POST-fee-create-item-fee
       requestBody:
         content:
-          'application:json':
+          application/json:
             schema:
               $ref: '#/components/schemas/ItemFee'
             examples:
@@ -1132,6 +1132,7 @@ components:
       name: Content-Language
       schema:
         type: string
+        example: '*'
     WithItems:
       description: |-
         Boolean parameter that enables the retrieval of item YRNs the fee is assigned to.

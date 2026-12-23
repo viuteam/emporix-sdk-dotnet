@@ -2492,7 +2492,9 @@ components:
         * `teams`
         * `search`
 
-        The built-in file generator (type `file`) is returned only in agent responses and is not a creatable tool type. See `FileNativeToolResponse`.
+        The built-in file generator (type `file`) is returned only in agent responses. A tool that you create with type `file` does not enable it. See `FileNativeToolResponse`.
+
+        The built-in Emporix documentation tool (type `documentation`) is returned only in agent responses. A tool that you create with type `documentation` does not enable it. See `DocumentationNativeToolResponse`.
     BaseNativeTool:
       type: object
       properties:
@@ -2952,30 +2954,64 @@ components:
               $ref: '#/components/schemas/SearchNativeToolConfig'
             metadata:
               $ref: '#/components/schemas/MetadataResponse'
-    FileNativeToolConfig:
+    FileNativeToolResponse:
       type: object
       description: |-
         The built-in file generator has no settings. It lets the agent create downloadable text, Markdown, source code, CSV, JSON, YAML, XML, and PDF files, and generate images when the agent's model supports it.
 
         The built-in file generator is not stored as a tool. To enable it, add the reserved ID `file_generator` to the agent's `nativeTools`. Creating a tool with the ID `file_generator` returns `400`. A tool with type `file` and any other ID does not enable file or image generation. The agent creates files and images only when the caller's token includes the `media.asset_manage` scope.
-      additionalProperties: false
-    FileNativeToolResponse:
-      allOf:
-        - type: object
-          properties:
-            id:
-              type: string
-              enum: [ file_generator ]
-              description: Reserved identifier of the built-in file generator.
-            type:
-              type: string
-              enum: [ file ]
-              description: For `FileNativeToolResponse`, it has to be set to `file`.
-              example: file
-            config:
-              $ref: '#/components/schemas/FileNativeToolConfig'
-            metadata:
-              $ref: '#/components/schemas/MetadataResponse'
+      properties:
+        id:
+          type: string
+          enum: [ file_generator ]
+          description: Reserved identifier of the built-in file generator.
+        name:
+          type: string
+          description: Name of the tool.
+          example: Built-in file generator
+        type:
+          type: string
+          enum: [ file ]
+          description: For `FileNativeToolResponse`, it has to be set to `file`.
+          example: file
+        enabled:
+          type: boolean
+          description: An indicator whether the tool is enabled. Always `true` for the built-in file generator.
+          example: true
+      required:
+        - id
+        - name
+        - type
+        - enabled
+    DocumentationNativeToolResponse:
+      type: object
+      description: |-
+        The built-in Emporix documentation tool has no settings. It lets the agent search and read the Emporix documentation when it answers.
+
+        The built-in Emporix documentation tool is not stored as a tool. To enable it, add the reserved ID `emporix_documentation` to the agent's `nativeTools`. Creating a tool with the ID `emporix_documentation` returns `400`. A tool with type `documentation` and any other ID does not enable the Emporix documentation tool. Unlike the built-in file generator, it does not require any extra scope in the caller's token.
+      properties:
+        id:
+          type: string
+          enum: [ emporix_documentation ]
+          description: Reserved identifier of the built-in Emporix documentation tool.
+        name:
+          type: string
+          description: Name of the tool.
+          example: Emporix documentation
+        type:
+          type: string
+          enum: [ documentation ]
+          description: For `DocumentationNativeToolResponse`, it has to be set to `documentation`.
+          example: documentation
+        enabled:
+          type: boolean
+          description: An indicator whether the tool is enabled. Always `true` for the built-in Emporix documentation tool.
+          example: true
+      required:
+        - id
+        - name
+        - type
+        - enabled
     RagCustomNativeToolRequest:
       allOf:
         - $ref: '#/components/schemas/BaseNativeTool'
@@ -3046,7 +3082,7 @@ components:
           - $ref: '#/components/schemas/SearchNativeToolResponse'
     AgentNativeToolsResponse:
       type: array
-      description: List of native tools enabled for the agent. It includes the built-in file generator (`file_generator`), which is not stored as a tool.
+      description: List of native tools enabled for the agent. When the agent lists their reserved IDs, it also includes the built-in file generator (`file_generator`) and the built-in Emporix documentation tool (`emporix_documentation`), which are not stored as tools.
       items:
         oneOf:
           - $ref: '#/components/schemas/SlackNativeToolResponse'
@@ -3055,6 +3091,7 @@ components:
           - $ref: '#/components/schemas/TeamsNativeToolResponse'
           - $ref: '#/components/schemas/SearchNativeToolResponse'
           - $ref: '#/components/schemas/FileNativeToolResponse'
+          - $ref: '#/components/schemas/DocumentationNativeToolResponse'
 
     ConversationResponse:
       type: object

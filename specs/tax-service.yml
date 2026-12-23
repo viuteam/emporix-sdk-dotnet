@@ -927,6 +927,7 @@ components:
       in: header
       schema:
         type: string
+        example: '*'
       name: Content-Language
       required: true
       description: |
