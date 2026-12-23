@@ -294,6 +294,24 @@ namespace Viu.Emporix.SchemaModels
         [System.Text.Json.Serialization.JsonPropertyName("precision")]
         public double? Precision { get; set; } = default!;
 
+        /// <summary>
+        /// The minimum number of characters of the value. Optional. Omit it or send `null` for no minimum.
+        /// <br/>You can only provide it when `type` is `TEXT` and `localized` is not `true`. The limit applies to each array item. A limit on localized items, or on a `TEXT` attribute nested in localized `OBJECT` items, is rejected with `400`.
+        /// <br/>Characters are counted as Unicode code points. The value must be `0` or greater and cannot exceed `maxLength`.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("minLength")]
+        public int? MinLength { get; set; } = default!;
+
+        /// <summary>
+        /// The maximum number of characters of the value. Optional. Omit it or send `null` for no maximum.
+        /// <br/>You can only provide it when `type` is `TEXT` and `localized` is not `true`. The limit applies to each array item. A limit on localized items, or on a `TEXT` attribute nested in localized `OBJECT` items, is rejected with `400`.
+        /// <br/>Characters are counted as Unicode code points. The value must be `0` or greater and cannot be lower than `minLength`.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("maxLength")]
+        public int? MaxLength { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -345,6 +363,24 @@ namespace Viu.Emporix.SchemaModels
         [System.Text.Json.Serialization.JsonPropertyName("precision")]
         public double? Precision { get; set; } = default!;
 
+        /// <summary>
+        /// The minimum number of characters of the value. Not returned when the attribute has no minimum.
+        /// <br/>It is returned only when `type` is `TEXT`, `localized` is not `true`, and the list is not nested in a localized `OBJECT`. The limit applies to each array item.
+        /// <br/>Characters are counted as Unicode code points. The value is `0` or greater.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("minLength")]
+        public int? MinLength { get; set; } = default!;
+
+        /// <summary>
+        /// The maximum number of characters of the value. Not returned when the attribute has no maximum.
+        /// <br/>It is returned only when `type` is `TEXT`, `localized` is not `true`, and the list is not nested in a localized `OBJECT`. The limit applies to each array item.
+        /// <br/>Characters are counted as Unicode code points. The value is `0` or greater.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("maxLength")]
+        public int? MaxLength { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -387,6 +423,24 @@ namespace Viu.Emporix.SchemaModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("attributes")]
         public System.Collections.Generic.ICollection<SchemaFileAttributeResponse>? Attributes { get; set; } = default!;
+
+        /// <summary>
+        /// The minimum number of characters of the value. Not returned when the attribute has no minimum.
+        /// <br/>It is returned only for an attribute of `TEXT` type that is not localized and is not nested in a localized `OBJECT`. The limits of a list of text are returned in `arrayType` instead.
+        /// <br/>Characters are counted as Unicode code points. The value is `0` or greater.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("minLength")]
+        public int? MinLength { get; set; } = default!;
+
+        /// <summary>
+        /// The maximum number of characters of the value. Not returned when the attribute has no maximum.
+        /// <br/>It is returned only for an attribute of `TEXT` type that is not localized and is not nested in a localized `OBJECT`. The limits of a list of text are returned in `arrayType` instead.
+        /// <br/>Characters are counted as Unicode code points. The value is `0` or greater.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("maxLength")]
+        public int? MaxLength { get; set; } = default!;
 
         /// <summary>
         /// Parsed type information for items of an `ARRAY` attribute.
@@ -446,6 +500,24 @@ namespace Viu.Emporix.SchemaModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("precision")]
         public double? Precision { get; set; } = 0.01D;
+
+        /// <summary>
+        /// The minimum number of characters of the value. Optional. Omit it or send `null` for no minimum.
+        /// <br/>You can only provide it for an attribute of `TEXT` type. For a list of text, provide the limits in `arrayType` instead. For a `TEXT` attribute inside an `OBJECT` attribute, set the limits on the nested attribute. A limit set on an `ARRAY` or `OBJECT` attribute is rejected. Limits are not available for localized attributes: a limit on a `TEXT` attribute with `metadata.localized` set to `true`, or on a `TEXT` attribute nested at any depth in a localized `OBJECT` attribute or in the items of a list of localized `OBJECT`s, is rejected with `400`.
+        /// <br/>Characters are counted as Unicode code points. The value must be `0` or greater and cannot exceed `maxLength`.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("minLength")]
+        public int? MinLength { get; set; } = default!;
+
+        /// <summary>
+        /// The maximum number of characters of the value. Optional. Omit it or send `null` for no maximum.
+        /// <br/>You can only provide it for an attribute of `TEXT` type. For a list of text, provide the limits in `arrayType` instead. For a `TEXT` attribute inside an `OBJECT` attribute, set the limits on the nested attribute. A limit set on an `ARRAY` or `OBJECT` attribute is rejected. Limits are not available for localized attributes: a limit on a `TEXT` attribute with `metadata.localized` set to `true`, or on a `TEXT` attribute nested at any depth in a localized `OBJECT` attribute or in the items of a list of localized `OBJECT`s, is rejected with `400`.
+        /// <br/>Characters are counted as Unicode code points. The value must be `0` or greater and cannot be lower than `minLength`.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("maxLength")]
+        public int? MaxLength { get; set; } = default!;
 
         [System.Text.Json.Serialization.JsonPropertyName("metadata")]
         public SchemaAttributeMetadata Metadata { get; set; } = new SchemaAttributeMetadata();

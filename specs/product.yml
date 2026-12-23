@@ -550,7 +550,7 @@ paths:
                     productType: BASIC
                     yrn: 'urn:yaas:saasag:caasproduct:product:myshop;545b4e3dfaee4c10def3db24'
                     taxClasses:
-                      EN: STANDARD
+                      DE: STANDARD
                     published: false
                     template:
                       id: 633d774f37937d425ce5570f
@@ -603,7 +603,7 @@ paths:
                       id: 633d774f37937d425ce5570f
                       version: 1
                     taxClasses:
-                      EN: STANDARD
+                      DE: STANDARD
                     relatedItems:
                       - refId: 631c6adac2d4ea73be34f0d1
                         type: ACCESSORY
@@ -654,7 +654,7 @@ paths:
                     yrn: 'urn:yaas:saasag:caasproduct:product:myshop;545b4e3dfaee4c10def3db24'
                     published: false
                     taxClasses:
-                      EN: STANDARD
+                      DE: STANDARD
                     template:
                       id: 633d774f37937d425ce5570f
                       version: 1
@@ -713,7 +713,7 @@ paths:
                     yrn: 'urn:yaas:saasag:caasproduct:product:myshop;545b4e3dfaee4c10def3db24'
                     published: false
                     taxClasses:
-                      EN: STANDARD
+                      DE: STANDARD
                     parentVariantId: 545b4e3dfaee4c10def3db24
                     productType: VARIANT
                     relatedItems:
@@ -772,7 +772,7 @@ paths:
                     published: true
                     sellable: false
                     taxClasses:
-                      EN: STANDARD
+                      DE: STANDARD
                     variants:
                       mobile-15-pro-l1:
                         version: 1
@@ -881,7 +881,7 @@ paths:
                     productType: DYNAMIC_VARIANT
                     published: true
                     taxClasses:
-                      EN: STANDARD
+                      DE: STANDARD
                     parentVariantId: mobile-15-pro-l1
                     parentVariantPath:
                       - mobile-15-pro-l1
@@ -1242,7 +1242,7 @@ paths:
 
         A product template defines a set of attributes which are common for all product instances based on that template.
       parameters:
-        - $ref: '#/components/parameters/header_content_language'
+        - $ref: '#/components/parameters/header_content_language_translations'
       requestBody:
         content:
           application/json:
@@ -1380,7 +1380,7 @@ paths:
                     version: 1
         description: ''
       parameters:
-        - $ref: '#/components/parameters/header_content_language'
+        - $ref: '#/components/parameters/header_content_language_translations'
     delete:
       summary: Deleting a product template
       operationId: DELETE-product-remove-template
@@ -1521,7 +1521,7 @@ components:
                     id: 633d774f37937d425ce5570f
                     version: 1
                   taxClasses:
-                    EN: STANDARD
+                    DE: STANDARD
                   productType: BASIC
                   relatedItems:
                     - refId: 631c6adac2d4ea73be34f0d1
@@ -1570,7 +1570,7 @@ components:
                     id: 633d774f37937d425ce5570f
                     version: 1
                   taxClasses:
-                    EN: STANDARD
+                    DE: STANDARD
                   productType: BUNDLE
                   relatedItems:
                     - refId: 631c6adac2d4ea73be34f0d1
@@ -1621,7 +1621,7 @@ components:
                   description: The world's best camera and camcorder in a waterproof smartphone.
                   published: false
                   taxClasses:
-                    EN: STANDARD
+                    DE: STANDARD
                   productType: PARENT_VARIANT
                   template:
                     id: 633d774f37937d425ce5570f
@@ -1681,7 +1681,7 @@ components:
                   description: The world's best camera and camcorder in a waterproof smartphone.
                   published: false
                   taxClasses:
-                    EN: STANDARD
+                    DE: STANDARD
                   productType: VARIANT
                   relatedItems:
                     - refId: 631c6adac2d4ea73be34f0d1
@@ -1824,38 +1824,27 @@ components:
                 description: The world best camera and camcorder in a waterproof smartphone.
                 published: false
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: BASIC
-            BASIC Product Creation - wtih additional attributes:
+            BASIC Product Creation - with additional attributes:
               value:
                 name: Smartphone X2
                 code: BASIC001
                 description: The world's best camera and camcorder in a waterproof smartphone.
                 published: false
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: BASIC
-                template:
-                  id: 634cea2740033d7c2e7b03a8
-                  version: 1
-                relatedItems:
-                  - refId: 634cea2740033d7c2e7b03a9
-                    type: CONSUMABLE
                 vendor:
-                  type: object
-                  properties:
-                    id:
-                      type: string
-                      example: VND001
-                    name:
-                      type: string
-                      example: Vendor1
+                  id: VND001
+                  name: Vendor1
                 mixins:
                   salePricesData:
-                    - salePriceStart: '2021-07-20T22:00:00.000+0000'
-                      salePriceAmount: 6.7
-                      salePriceEnd: '2021-07-25T21:59:59.000+0000'
-                      enabled: false
+                    salePrices:
+                      - salePriceStart: '2021-07-20T22:00:00.000Z'
+                        salePriceAmount: 6.7
+                        salePriceEnd: '2021-07-25T21:59:59.000Z'
+                        enabled: false
                   productCustomAttributes:
                     pricingMeasurePrice: 13
                     unitPricingMeasure:
@@ -1882,7 +1871,7 @@ components:
                 description: The world's best camera and camcorder in a waterproof smartphone.
                 published: false
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 bundledProducts:
                   - productId: 53a358901b2e9dd2718b5c12
                     amount: 1
@@ -1896,7 +1885,7 @@ components:
                 description: The world's best camera and camcorder in a waterproof smartphone.
                 published: false
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: PARENT_VARIANT
                 template:
                   id: 634cea2740033d7c2e7b03a8
@@ -1919,7 +1908,7 @@ components:
                 description: The world's best camera and camcorder in a waterproof smartphone.
                 published: true
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: VARIANT
                 parentVariantId: 5c335acea9812100098ffde0
                 relatedItems:
@@ -1946,7 +1935,7 @@ components:
                 published: true
                 sellable: false
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: DYNAMIC_VARIANT
             DYNAMIC_VARIANT Child Product Creation (L1 variant):
               value:
@@ -1957,7 +1946,7 @@ components:
                 code: MOBILE-15-PRO-L1
                 published: true
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: DYNAMIC_VARIANT
                 parentVariantId: mobile-15-pro
                 dynamicVariantType: H1_L1
@@ -2003,7 +1992,7 @@ components:
                 code: MOBILE-15-PRO-L2-RETAIL
                 published: true
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: DYNAMIC_VARIANT
                 parentVariantId: mobile-15-pro-l1
                 dynamicVariantType: H1_L2
@@ -2037,19 +2026,14 @@ components:
                 description: The world's best camera and camcorder in a waterproof smartphone.
                 published: false
                 taxClasses:
-                  EN: STANDARD
-                template:
-                  id: 634cea2740033d7c2e7b03a8
-                  version: 1
-                relatedItems:
-                  - refId: 634cea2740033d7c2e7b03a9
-                    type: CONSUMABLE
+                  DE: STANDARD
                 mixins:
                   salePricesData:
-                    - salePriceStart: '2021-07-20T22:00:00.000+0000'
-                      salePriceAmount: 6.7
-                      salePriceEnd: '2021-07-25T21:59:59.000+0000'
-                      enabled: false
+                    salePrices:
+                      - salePriceStart: '2021-07-20T22:00:00.000Z'
+                        salePriceAmount: 6.7
+                        salePriceEnd: '2021-07-25T21:59:59.000Z'
+                        enabled: false
                   productCustomAttributes:
                     pricingMeasurePrice: 13
                     unitPricingMeasure:
@@ -2077,7 +2061,7 @@ components:
                 description: The world's best camera and camcorder in a waterproof smartphone.
                 published: false
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: BUNDLE
                 bundledProducts:
                   - productId: 53a358901b2e9dd2718b5c12
@@ -2093,7 +2077,7 @@ components:
                 description: The world's best camera and camcorder in a waterproof smartphone.
                 published: false
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 template:
                   id: 634cea2740033d7c2e7b03a8
                   version: 1
@@ -2118,7 +2102,7 @@ components:
                 description: The world's best camera and camcorder in a waterproof smartphone.
                 published: true
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: VARIANT
                 parentVariantId: 214cah2245033d9d2a2b17f1
                 relatedItems:
@@ -2141,7 +2125,7 @@ components:
                 code: MOBILE-15-PRO-L1
                 published: true
                 taxClasses:
-                  EN: STANDARD
+                  DE: STANDARD
                 productType: DYNAMIC_VARIANT
                 dynamicVariantType: H1_L1
                 sellable: false
@@ -2554,13 +2538,22 @@ components:
       description: Flag indicating whether the product has been published or not.
       default: false
     salePricesData:
-      type: array
-      items:
-        $ref: '#/components/schemas/salePrice'
-    salePrice:
+      type: object
       description: Mixins of the `salePricesData`.
       properties:
-        salePricesAmount:
+        salePrices:
+          type: array
+          nullable: true
+          description: List of sale prices for the product.
+          items:
+            $ref: '#/components/schemas/salePrice'
+    salePrice:
+      type: object
+      description: A single sale price of the product.
+      required:
+        - salePriceAmount
+      properties:
+        salePriceAmount:
           type: number
           description: The sale price for the product.
         salePriceStart:
@@ -3842,6 +3835,30 @@ components:
       required: false
       schema:
         type: string
+        example: en
+      description: |
+        The Content-Language request HTTP header defines a language or multiple languages of the request body.
+
+        * If the `Content-Language` header is set to `*`, the localized fields should be provided as maps of translations, where the keys are language codes and values are the fields in their respective languages.
+        * If the `Content-Language` header is set to a specific language, the localized fields should be provided as strings.
+        * If the `Content-Language` header is empty, the endpoint interprets the localized fields as being provided in the default language or the languages defined in the Configuration Service.
+
+        **Note**: You can provide the localized fields only in languages defined in the Configuration Service. In case the fields are provided in languages that are not defined in the Configuration Service, the request is rejected.
+
+        Language codes are matched to the languages defined in the Configuration Service regardless of letter case and are resolved to the configured letter case. For example, if `de-DE` is configured, `de-de` is treated as `de-DE`. When you update a localized field, a translation that is already stored keeps the letter case of its key. For example, sending `de-de` updates the stored `de-DE` translation. If the `Content-Language` header is set to `*`, the keys in the maps of translations must match the configured letter case exactly.
+
+        The request is rejected with the `400` status in the following cases:
+        * A language code has an invalid format. A valid code is a language code of 2 or 3 letters, optionally followed by hyphen-separated subtags of 2 to 8 letters or digits, for example `en`, `en-US`, or `zh-Hant`.
+        * A localized field contains the same language more than once in different letter case, for example both `de-DE` and `de-de`.
+
+        For more information, see [Translations](https://developer.emporix.io/api-documentation/standard-practices/translations).
+    header_content_language_translations:
+      name: Content-Language
+      in: header
+      required: false
+      schema:
+        type: string
+        example: '*'
       description: |
         The Content-Language request HTTP header defines a language or multiple languages of the request body.
 
