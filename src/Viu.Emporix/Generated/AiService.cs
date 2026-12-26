@@ -2722,7 +2722,7 @@ namespace Viu.Emporix.AiServiceModels
         public System.Text.Json.JsonElement? Filter { get; set; } = default!;
 
         /// <summary>
-        /// Optional IAM scopes used to obtain an Emporix token when the agent runs from a Commerce Event. When omitted or empty, the agent does not receive `emporix-token`. Each value must be a scope the caller is allowed to grant.
+        /// Optional IAM scopes used to obtain an Emporix token when the agent runs from a Commerce Event. When omitted or empty, the agent does not receive `emporix-token`, and the built-in domain tools keep their default access. When set, the listed scopes replace that default access. Each value must be a scope the caller is allowed to grant.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("eventScopes")]
         public System.Collections.Generic.ICollection<string>? EventScopes { get; set; } = default!;
@@ -2778,8 +2778,10 @@ namespace Viu.Emporix.AiServiceModels
         /// <br/>Matching rules:
         /// <br/>- anonymous: always grants access.
         /// <br/>- customer: requires scope `ai.agentexecution_manage_own`.
-        /// <br/>- employee: requires scope `ai.agentexecution_manage`.
-        /// <br/>- integration: requires scope `ai.agentexecution_manage`.
+        /// <br/>- employee: requires a signed-in employee with scope `ai.agentexecution_manage`. A service access token does not match.
+        /// <br/>- integration: requires scope `ai.agentexecution_manage`. A service access token with this scope matches.
+        /// <br/>
+        /// <br/>Leave this field empty for agents started by a commerce event. The event run is not linked to a user, so a restriction such as `employee` rejects it.
         /// <br/>
         /// <br/>If no configured value matches, request is rejected with 403 Forbidden.
         /// <br/>
