@@ -4086,8 +4086,9 @@ components:
           description: >-
             Optional IAM scopes used to obtain an Emporix token when the agent
             runs from a Commerce Event. When omitted or empty, the agent does
-            not receive `emporix-token`. Each value must be a scope the caller
-            is allowed to grant.
+            not receive `emporix-token`, and the built-in domain tools keep their
+            default access. When set, the listed scopes replace that default
+            access. Each value must be a scope the caller is allowed to grant.
           items:
             type: string
           uniqueItems: true
@@ -4130,8 +4131,10 @@ components:
                 Matching rules:
                 - anonymous: always grants access.
                 - customer: requires scope `ai.agentexecution_manage_own`.
-                - employee: requires scope `ai.agentexecution_manage`.
-                - integration: requires scope `ai.agentexecution_manage`.
+                - employee: requires a signed-in employee with scope `ai.agentexecution_manage`. A service access token does not match.
+                - integration: requires scope `ai.agentexecution_manage`. A service access token with this scope matches.
+
+                Leave this field empty for agents started by a commerce event. The event run is not linked to a user, so a restriction such as `employee` rejects it.
 
                 If no configured value matches, request is rejected with 403 Forbidden.
               items:
