@@ -309,6 +309,36 @@ public class PlatformWaveTests
         Assert.True(IsRepeatable(handler));
     }
 
+    [Theory]
+    [InlineData(null, "*")]
+    [InlineData("en", null)]
+    public async Task Reading_custom_instances_asks_for_every_language_unless_one_is_configured(
+        string? configured,
+        string? expected)
+    {
+        // Found by a live call: without the header Emporix keeps the tenant's
+        // default language only, although its documentation says it keeps all. A
+        // configured language is left to the authentication handler, which skips a
+        // request that already names one.
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, "[]");
+        IOptions<EmporixOptions> options = Options();
+        options.Value.Credentials.Storefront = new EmporixStorefrontCredentials
+        {
+            ClientId = "public",
+            Context = new EmporixStorefrontContext { Language = configured },
+        };
+        CustomInstanceOperations recipes = new SchemaService(Http(handler), options).InstancesOf("recipe");
+
+        await recipes.ListAsync();
+        Assert.Equal(expected, handler.LastHeader("Accept-Language"));
+
+        await recipes.GetAsync("r1");
+        Assert.Equal(expected, handler.LastHeader("Accept-Language"));
+
+        await recipes.SearchAsync(JsonDocument.Parse("{}").RootElement);
+        Assert.Equal(expected, handler.LastHeader("Accept-Language"));
+    }
+
     [Fact]
     public async Task Writing_a_custom_instance_declares_every_language()
     {

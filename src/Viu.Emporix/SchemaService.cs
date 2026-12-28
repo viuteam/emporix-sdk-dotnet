@@ -26,6 +26,7 @@ public sealed class SchemaService
 {
     private readonly EmporixHttpClient _http;
     private readonly string _tenant;
+    private readonly bool _languageConfigured;
 
     internal SchemaService(EmporixHttpClient http, IOptions<EmporixOptions> options)
     {
@@ -34,6 +35,7 @@ public sealed class SchemaService
 
         _http = http;
         _tenant = options.Value.Tenant;
+        _languageConfigured = !string.IsNullOrWhiteSpace(options.Value.Credentials.Storefront?.Context?.Language);
     }
 
     private string BasePath => $"/schema/{_tenant}/schemas";
@@ -48,7 +50,8 @@ public sealed class SchemaService
         ArgumentException.ThrowIfNullOrWhiteSpace(type);
         return new CustomInstanceOperations(
             _http,
-            $"/schema/{_tenant}/custom-entities/{Uri.EscapeDataString(type)}/instances");
+            $"/schema/{_tenant}/custom-entities/{Uri.EscapeDataString(type)}/instances",
+            _languageConfigured);
     }
 
     /// <summary>Lists the schemas.</summary>
@@ -591,9 +594,15 @@ public sealed class CustomEntityOperations
 /// The stored records of one custom entity type.
 /// </summary>
 /// <remarks>
+/// <para>
 /// Reached through <see cref="SchemaService.InstancesOf"/>. An instance is
 /// arbitrary JSON — the SDK deliberately does not know its shape, because the
 /// point of a custom entity is that the tenant defines it.
+/// </para>
+/// <para>
+/// Localized fields, the name of the instance included, come back as a map of
+/// every language, unless <see cref="EmporixStorefrontContext.Language"/> is set.
+/// </para>
 /// </remarks>
 public sealed class CustomInstanceOperations
 {
@@ -604,11 +613,17 @@ public sealed class CustomInstanceOperations
 
     private readonly EmporixHttpClient _http;
     private readonly string _basePath;
+    private readonly IReadOnlyList<KeyValuePair<string, string>>? _readHeaders;
 
-    internal CustomInstanceOperations(EmporixHttpClient http, string basePath)
+    internal CustomInstanceOperations(EmporixHttpClient http, string basePath, bool languageConfigured)
     {
         _http = http;
         _basePath = basePath;
+
+        // A live call showed that Emporix keeps the default language only when the
+        // header is missing, in mixins too, where its documentation says it keeps
+        // all. A configured language is added by the authentication handler.
+        _readHeaders = languageConfigured ? null : [new("Accept-Language", EveryLanguage)];
     }
 
     /// <summary>Fetches one page of instances.</summary>
@@ -632,6 +647,7 @@ public sealed class CustomInstanceOperations
                 Path = _basePath,
                 Auth = Defaults.Service(auth),
                 Query = SchemaService.Paging(pageNumber, pageSize),
+                Headers = _readHeaders,
             },
             SchemaJsonContext.Default.JsonElement,
             cancellationToken).ConfigureAwait(false);
@@ -654,6 +670,7 @@ public sealed class CustomInstanceOperations
                 Method = HttpMethod.Get,
                 Path = $"{_basePath}/{Uri.EscapeDataString(id)}",
                 Auth = Defaults.Service(auth),
+                Headers = _readHeaders,
             },
             SchemaJsonContext.Default.JsonElement,
             cancellationToken).ConfigureAwait(false);
@@ -677,6 +694,7 @@ public sealed class CustomInstanceOperations
                 Method = HttpMethod.Post,
                 Path = $"{_basePath}/search",
                 Auth = Defaults.Service(auth),
+                Headers = _readHeaders,
                 Content = EmporixJsonContent.Create(query, SchemaJsonContext.Default.JsonElement),
                 Idempotent = true,
             },
