@@ -441,6 +441,17 @@ public sealed class CustomerService
     /// context, cart included. Start a session per person with
     /// <see cref="StartAnonymousSessionAsync"/> and pass it as
     /// <c>AuthContext.Raw(session.AccessToken)</c>.
+    /// <para>
+    /// When the selected <c>tokenExchange</c> configuration entry names a
+    /// <c>jwks_uri</c> and Emporix cannot load the identity provider's signing
+    /// keys from it, the call fails with <c>502</c> as an
+    /// <see cref="EmporixServerException"/>. The call is not repeated for you,
+    /// as no <c>POST</c> that issues a session is. Emporix puts the code,
+    /// <c>token_exchange_keys_unavailable</c>, in an <c>error</c> field, which
+    /// <see cref="EmporixApiException.ErrorCode"/> does not read; it is in
+    /// <see cref="EmporixApiException.RawBody"/>. Taken from the specification
+    /// as synced on 2026-12-28; not verified against a live tenant.
+    /// </para>
     /// </remarks>
     /// <example>
     /// <code>

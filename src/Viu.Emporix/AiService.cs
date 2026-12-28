@@ -201,6 +201,16 @@ public sealed class AiService
     /// than answering. Taken from the specification as synced on 2026-12-18;
     /// not verified against a live tenant.
     /// </para>
+    /// <para>
+    /// The default <paramref name="auth"/>, a service token, does not satisfy
+    /// an agent whose <see cref="AiServiceModels.BaseForAgentAndTemplate.RequiredScopes"/>
+    /// allow only <c>employee</c>: that value needs a signed-in employee, and
+    /// the call is refused with <c>403</c>. Add <c>integration</c> to the
+    /// agent's required scopes, which a service token holding
+    /// <c>ai.agentexecution_manage</c> matches, or pass the employee's own
+    /// context. Taken from the specification as synced on 2026-12-28; not
+    /// verified against a live tenant.
+    /// </para>
     /// </remarks>
     public async Task<IReadOnlyList<ChatResponse>> ChatAsync(
         AgenticRequest request,
