@@ -9,6 +9,13 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.31.2](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.31.1...v0.31.2) (2026-12-28)
+
+
+### Fixed
+
+* ask for every language when reading custom instances ([#189](https://github.com/viuteam/emporix-sdk-dotnet/issues/189)) ([0ab65f4](https://github.com/viuteam/emporix-sdk-dotnet/commit/0ab65f43504cee2c55875827bdd85037b4d90b9b))
+
 ## [0.31.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.31.0...v0.31.1) (2026-12-28)
 
 
