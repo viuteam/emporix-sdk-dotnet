@@ -9,6 +9,13 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.31.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.31.0...v0.31.1) (2026-12-28)
+
+
+### Fixed
+
+* send Content-Language with custom instances and AI agents ([#187](https://github.com/viuteam/emporix-sdk-dotnet/issues/187)) ([e0b4a33](https://github.com/viuteam/emporix-sdk-dotnet/commit/e0b4a332a15406beba218c489f1edb4f938c1683))
+
 ## [0.31.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.30.0...v0.31.0) (2026-12-23)
 
 
