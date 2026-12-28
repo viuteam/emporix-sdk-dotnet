@@ -52,7 +52,7 @@ internal static class EmporixJsonContent
     /// exactly what a retry after a 5xx or 401 needs. Serialization goes through
     /// the supplied type information, not reflection (ADR-0004).
     /// </remarks>
-    public static HttpContent Create<T>(T value, JsonTypeInfo<T> typeInfo)
+    public static HttpContent Create<T>(T value, JsonTypeInfo<T> typeInfo, string? contentLanguage = null)
     {
         ArgumentNullException.ThrowIfNull(typeInfo);
 
@@ -61,6 +61,13 @@ internal static class EmporixJsonContent
         {
             CharSet = "utf-8",
         };
+
+        if (!string.IsNullOrWhiteSpace(contentLanguage))
+        {
+            // .NET accepts this header on the content only. Among the headers of
+            // the request it is dropped without a word.
+            content.Headers.TryAddWithoutValidation("Content-Language", contentLanguage);
+        }
 
         return content;
     }

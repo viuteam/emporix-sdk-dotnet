@@ -530,6 +530,18 @@ public class OperationsWaveTests
     }
 
     [Fact]
+    public async Task The_language_of_an_agent_reaches_the_wire()
+    {
+        // It used to sit among the headers of the request, where .NET drops it.
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, """{"id":"a1"}""");
+        AiService ai = new(Http(handler), Options());
+
+        await ai.Agents.ReplaceAsync("a1", new AiServiceModels.AgentRequest(), contentLanguage: "de");
+
+        Assert.Equal(["de"], handler.LastRequest!.Content!.Headers.ContentLanguage);
+    }
+
+    [Fact]
     public async Task A_patch_body_is_a_list_of_operations_in_the_APIs_own_spelling()
     {
         // The operation names are uppercase on the wire. A camelCase «replace»

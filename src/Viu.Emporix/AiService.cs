@@ -800,8 +800,8 @@ public sealed class AiAgentOperations
                 Method = HttpMethod.Put,
                 Path = $"{BasePath}/{Uri.EscapeDataString(agentId)}",
                 Auth = Defaults.Service(auth),
-                Headers = AiOperations.ContentLanguage(contentLanguage),
-                Content = EmporixJsonContent.Create(agent, AiJsonContext.Default.AgentRequest),
+                Content = EmporixJsonContent.Create(
+                    agent, AiJsonContext.Default.AgentRequest, contentLanguage),
                 Idempotent = true,
             },
             AiJsonContext.Default.AiIdResponse,
@@ -1022,9 +1022,8 @@ public sealed class AiTemplateOperations
                 Method = HttpMethod.Post,
                 Path = $"{BasePath}/{Uri.EscapeDataString(templateId)}/agents",
                 Auth = Defaults.Service(auth),
-                Headers = AiOperations.ContentLanguage(contentLanguage),
                 Content = EmporixJsonContent.Create(
-                    agent, AiJsonContext.Default.AgentFromTemplateRequest),
+                    agent, AiJsonContext.Default.AgentFromTemplateRequest, contentLanguage),
             },
             AiJsonContext.Default.AiIdResponse,
             cancellationToken).ConfigureAwait(false);
@@ -2306,8 +2305,4 @@ internal static class AiOperations
     /// <summary>The <c>force</c> flag, sent only when the caller set it.</summary>
     public static List<KeyValuePair<string, string?>> Force(bool? force)
         => force is null ? [] : [new("force", force.Value ? "true" : "false")];
-
-    /// <summary>The <c>Content-Language</c> header, sent only when the caller set it.</summary>
-    public static List<KeyValuePair<string, string>> ContentLanguage(string? language)
-        => string.IsNullOrWhiteSpace(language) ? [] : [new("Content-Language", language)];
 }
