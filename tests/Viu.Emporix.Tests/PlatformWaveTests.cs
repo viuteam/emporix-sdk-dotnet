@@ -28,6 +28,11 @@ public class PlatformWaveTests
     private static bool IsRepeatable(StubHttpMessageHandler handler)
         => handler.LastRequest!.Options.TryGetValue(EmporixRequestOptions.Idempotent, out bool v) && v;
 
+    private static string? ContentLanguage(StubHttpMessageHandler handler)
+        => handler.LastRequest!.Content!.Headers.TryGetValues("Content-Language", out IEnumerable<string>? values)
+            ? string.Join(",", values)
+            : null;
+
     // ---------- Sequential identifiers ----------
 
     [Fact]
@@ -302,6 +307,38 @@ public class PlatformWaveTests
 
         Assert.Equal("/schema/acme/custom-entities/recipe/instances/search", Uri(handler));
         Assert.True(IsRepeatable(handler));
+    }
+
+    [Fact]
+    public async Task Writing_a_custom_instance_declares_every_language()
+    {
+        // Found by a live call: without the header Emporix accepts the tenant's
+        // default language only, and a patch of any field fails with 400 too once
+        // the stored name has another language.
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, "{}");
+        CustomInstanceOperations recipes = new SchemaService(Http(handler), Options()).InstancesOf("recipe");
+        JsonElement recipe = JsonDocument.Parse("""{"name":{"de":"Suppe","en":"Soup"}}""").RootElement;
+        SchemaModels.PatchOperation operation = new() { Op = SchemaModels.PatchOperationOp.Remove, Path = "/mixins/recipe/note" };
+
+        await recipes.CreateAsync(recipe);
+        Assert.Equal("*", ContentLanguage(handler));
+
+        await recipes.ReplaceAsync("r1", recipe);
+        Assert.Equal("*", ContentLanguage(handler));
+
+        await recipes.UpdateAsync("r1", [operation]);
+        Assert.Equal("*", ContentLanguage(handler));
+    }
+
+    [Fact]
+    public async Task Changing_several_custom_instances_declares_every_language()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, "[]");
+        SchemaService schemas = new(Http(handler), Options());
+
+        await schemas.InstancesOf("recipe").UpdateManyAsync(new SchemaModels.BulkPatchCustomInstanceRequest());
+
+        Assert.Equal("*", ContentLanguage(handler));
     }
 
     [Fact]

@@ -597,6 +597,11 @@ public sealed class CustomEntityOperations
 /// </remarks>
 public sealed class CustomInstanceOperations
 {
+    // The records carry their names as a map of languages. Without this Emporix
+    // accepts the tenant's default language only and fails with 400 for any other,
+    // in a patch of an unrelated field too once the stored name has one.
+    private const string EveryLanguage = "*";
+
     private readonly EmporixHttpClient _http;
     private readonly string _basePath;
 
@@ -692,7 +697,10 @@ public sealed class CustomInstanceOperations
                 Method = HttpMethod.Post,
                 Path = _basePath,
                 Auth = Defaults.Service(auth),
-                Content = EmporixJsonContent.Create(instance, SchemaJsonContext.Default.JsonElement),
+                Content = EmporixJsonContent.Create(
+                    instance,
+                    SchemaJsonContext.Default.JsonElement,
+                    EveryLanguage),
             },
             SchemaJsonContext.Default.IdResponse,
             cancellationToken).ConfigureAwait(false);
@@ -716,7 +724,10 @@ public sealed class CustomInstanceOperations
                 Method = HttpMethod.Put,
                 Path = $"{_basePath}/{Uri.EscapeDataString(id)}",
                 Auth = Defaults.Service(auth),
-                Content = EmporixJsonContent.Create(instance, SchemaJsonContext.Default.JsonElement),
+                Content = EmporixJsonContent.Create(
+                    instance,
+                    SchemaJsonContext.Default.JsonElement,
+                    EveryLanguage),
             },
             SchemaJsonContext.Default.IdResponse,
             cancellationToken).ConfigureAwait(false);
@@ -747,7 +758,8 @@ public sealed class CustomInstanceOperations
                 Auth = Defaults.Service(auth),
                 Content = EmporixJsonContent.Create(
                     body,
-                    SchemaJsonContext.Default.ListPatchOperation),
+                    SchemaJsonContext.Default.ListPatchOperation,
+                    EveryLanguage),
             },
             cancellationToken);
     }
@@ -812,7 +824,8 @@ public sealed class CustomInstanceOperations
                 Auth = Defaults.Service(auth),
                 Content = EmporixJsonContent.Create(
                     request,
-                    SchemaJsonContext.Default.BulkPatchCustomInstanceRequest),
+                    SchemaJsonContext.Default.BulkPatchCustomInstanceRequest,
+                    EveryLanguage),
             },
             SchemaJsonContext.Default.BulkResponse,
             cancellationToken).ConfigureAwait(false) ?? [];
