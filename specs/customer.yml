@@ -576,6 +576,24 @@ paths:
           $ref: '#/components/responses/401_unauthorized'
         '403':
           $ref: '#/components/responses/403_forbidden'
+        '502':
+          description: The signing keys of the identity provider could not be loaded from the `jwks_uri` address of the selected `tokenExchange` configuration entry. The response is returned only for entries with `jwks_uri`.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error:
+                    type: string
+                    description: Error code.
+                  message:
+                    type: string
+                    description: Description of the error.
+              examples:
+                Signing keys unavailable:
+                  value:
+                    error: token_exchange_keys_unavailable
+                    message: The signing keys of the identity provider could not be loaded.
       security: []
   '/customer/{tenant}/socialLogin':
     parameters:
