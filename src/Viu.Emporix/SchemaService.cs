@@ -590,6 +590,28 @@ public sealed class CustomEntityOperations
     }
 }
 
+/// <summary>Paging, order and total count for a search in custom instances.</summary>
+public sealed class CustomInstancePageOptions
+{
+    /// <summary>The page number. Emporix counts from 1.</summary>
+    public int PageNumber { get; init; } = 1;
+
+    /// <summary>The page size. Defaults to 60, as stated in the Emporix specification.</summary>
+    public int PageSize { get; init; } = 60;
+
+    /// <summary>
+    /// The attribute to sort by, such as <c>mixins.recipe.createdOn:desc</c>. By id when unset.
+    /// </summary>
+    /// <remarks>
+    /// Ascending when no direction is given; records without the attribute then
+    /// come first. Emporix adds the id as a tie-breaker, so pages do not overlap.
+    /// </remarks>
+    public string? Sort { get; init; }
+
+    /// <summary>Requests the total number of matches.</summary>
+    public bool IncludeTotalCount { get; init; }
+}
+
 /// <summary>
 /// The stored records of one custom entity type.
 /// </summary>
@@ -682,7 +704,8 @@ public sealed class CustomInstanceOperations
     /// <param name="cancellationToken">Cancels the call.</param>
     /// <remarks>
     /// A <c>POST</c> that only reads, so it is repeatable. The body's shape
-    /// depends on the entity type, which is why it is raw JSON.
+    /// depends on the entity type, which is why it is raw JSON. Emporix returns
+    /// the first 60 matches only; <see cref="SearchPageAsync"/> reaches the rest.
     /// </remarks>
     public async Task<System.Text.Json.JsonElement> SearchAsync(
         System.Text.Json.JsonElement query,
@@ -700,6 +723,56 @@ public sealed class CustomInstanceOperations
             },
             SchemaJsonContext.Default.JsonElement,
             cancellationToken).ConfigureAwait(false);
+
+    /// <summary>Fetches one page of the instances that match a filter.</summary>
+    /// <param name="query">A <c>q</c> filter such as <c>mixins.recipe.author.id:(a1,a2)</c>.</param>
+    /// <param name="options">Page number, page size, sort and total count.</param>
+    /// <param name="auth">What to authorise with; a service token when omitted.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="EmporixValidationException">Emporix rejected the filter.</exception>
+    public async Task<PaginatedItems<System.Text.Json.JsonElement>> SearchPageAsync(
+        string query,
+        CustomInstancePageOptions? options = null,
+        AuthContext auth = default,
+        CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(query);
+        options ??= new CustomInstancePageOptions();
+        ArgumentOutOfRangeException.ThrowIfLessThan(options.PageNumber, 1);
+        ArgumentOutOfRangeException.ThrowIfLessThan(options.PageSize, 1);
+
+        List<KeyValuePair<string, string?>> parameters = SchemaService.Paging(options.PageNumber, options.PageSize);
+
+        if (!string.IsNullOrWhiteSpace(options.Sort))
+        {
+            parameters.Add(new("sort", options.Sort));
+        }
+
+        List<KeyValuePair<string, string>> headers = [.. _readHeaders ?? []];
+
+        if (options.IncludeTotalCount)
+        {
+            headers.Add(new("X-Total-Count", "true"));
+        }
+
+        return await _http.SendPageAsync(
+            new EmporixRequest
+            {
+                Method = HttpMethod.Post,
+                Path = $"{_basePath}/search",
+                Auth = Defaults.Service(auth),
+                Query = parameters,
+                Headers = headers,
+                Content = EmporixJsonContent.Create(
+                    new System.Text.Json.Nodes.JsonObject { ["q"] = query },
+                    SchemaJsonContext.Default.JsonObject),
+                Idempotent = true,
+            },
+            SchemaJsonContext.Default.ListJsonElement,
+            options.PageNumber,
+            options.PageSize,
+            cancellationToken).ConfigureAwait(false);
+    }
 
     /// <summary>Stores an instance.</summary>
     /// <param name="instance">The record, as the tenant's type defines it.</param>

@@ -803,6 +803,7 @@ internal sealed partial class SequentialIdJsonContext : JsonSerializerContext;
 [JsonSerializable(typeof(Viu.Emporix.SchemaModels.ExportImportResponse))]
 [JsonSerializable(typeof(Viu.Emporix.SchemaModels.IdResponse))]
 [JsonSerializable(typeof(System.Text.Json.JsonElement))]
+[JsonSerializable(typeof(List<System.Text.Json.JsonElement>))]
 [JsonSerializable(typeof(System.Text.Json.Nodes.JsonObject))]
 internal sealed partial class SchemaJsonContext : JsonSerializerContext;
 
