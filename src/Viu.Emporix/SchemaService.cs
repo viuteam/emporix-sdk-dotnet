@@ -943,7 +943,13 @@ public sealed class CustomInstanceOperations
                 Method = method,
                 Path = $"{_basePath}/bulk",
                 Auth = Defaults.Service(auth),
-                Content = EmporixJsonContent.Create(instances, SchemaJsonContext.Default.JsonElement),
+
+                // The specification declares the header for a bulk patch only, but a
+                // live call showed that storing in bulk needs it as well.
+                Content = EmporixJsonContent.Create(
+                    instances,
+                    SchemaJsonContext.Default.JsonElement,
+                    method == HttpMethod.Delete ? null : EveryLanguage),
             },
             SchemaJsonContext.Default.BulkResponse,
             cancellationToken).ConfigureAwait(false) ?? [];
