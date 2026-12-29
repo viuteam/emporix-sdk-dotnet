@@ -363,8 +363,19 @@ Viu.Emporix.CustomInstanceOperations.ListAsync(int pageNumber = 1, int pageSize 
 Viu.Emporix.CustomInstanceOperations.ReplaceAsync(string! id, System.Text.Json.JsonElement instance, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.SchemaModels.IdResponse?>!
 Viu.Emporix.CustomInstanceOperations.ReplaceManyAsync(System.Text.Json.JsonElement instances, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Viu.Emporix.SchemaModels.BulkResponseEntry!>!>!
 Viu.Emporix.CustomInstanceOperations.SearchAsync(System.Text.Json.JsonElement query, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Text.Json.JsonElement>!
+Viu.Emporix.CustomInstanceOperations.SearchPageAsync(string! query, Viu.Emporix.CustomInstancePageOptions? options = null, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.PaginatedItems<System.Text.Json.JsonElement>!>!
 Viu.Emporix.CustomInstanceOperations.UpdateAsync(string! id, System.Collections.Generic.IEnumerable<Viu.Emporix.SchemaModels.PatchOperation!>! operations, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Viu.Emporix.CustomInstanceOperations.UpdateManyAsync(Viu.Emporix.SchemaModels.BulkPatchCustomInstanceRequest! request, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Viu.Emporix.SchemaModels.BulkResponseEntry!>!>!
+Viu.Emporix.CustomInstancePageOptions
+Viu.Emporix.CustomInstancePageOptions.CustomInstancePageOptions() -> void
+Viu.Emporix.CustomInstancePageOptions.IncludeTotalCount.get -> bool
+Viu.Emporix.CustomInstancePageOptions.IncludeTotalCount.init -> void
+Viu.Emporix.CustomInstancePageOptions.PageNumber.get -> int
+Viu.Emporix.CustomInstancePageOptions.PageNumber.init -> void
+Viu.Emporix.CustomInstancePageOptions.PageSize.get -> int
+Viu.Emporix.CustomInstancePageOptions.PageSize.init -> void
+Viu.Emporix.CustomInstancePageOptions.Sort.get -> string?
+Viu.Emporix.CustomInstancePageOptions.Sort.init -> void
 Viu.Emporix.CustomerAddressOperations
 Viu.Emporix.CustomerAddressOperations.AddTagsAsync(string! addressId, System.Collections.Generic.IEnumerable<string!>! tags, Viu.Emporix.AuthContext auth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task!
 Viu.Emporix.CustomerAddressOperations.CreateAsync(Viu.Emporix.CustomerModels.AddressCreateDto! address, Viu.Emporix.AuthContext auth, System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.CustomerModels.AddressDto?>!

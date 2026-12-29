@@ -9,6 +9,13 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.32.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.31.2...v0.32.0) (2026-12-29)
+
+
+### Added
+
+* search custom instances by page, with sort and total ([#192](https://github.com/viuteam/emporix-sdk-dotnet/issues/192)) ([ce42f2a](https://github.com/viuteam/emporix-sdk-dotnet/commit/ce42f2a89b441d72e791cc393e07b71b22c0ca12))
+
 ## [0.31.2](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.31.1...v0.31.2) (2026-12-28)
 
 
