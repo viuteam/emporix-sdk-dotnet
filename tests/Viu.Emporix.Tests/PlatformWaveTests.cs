@@ -439,6 +439,25 @@ public class PlatformWaveTests
     }
 
     [Fact]
+    public async Task Storing_several_custom_instances_declares_every_language()
+    {
+        // Found by a live call: the header is missing in the specification, but
+        // without it Emporix refuses every record whose name has a second language.
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, "[]");
+        CustomInstanceOperations recipes = new SchemaService(Http(handler), Options()).InstancesOf("recipe");
+        JsonElement soups = JsonDocument.Parse("""[{"id":"r1","name":{"de":"Suppe","en":"Soup"}}]""").RootElement;
+
+        await recipes.CreateManyAsync(soups);
+        Assert.Equal("*", ContentLanguage(handler));
+
+        await recipes.ReplaceManyAsync(soups);
+        Assert.Equal("*", ContentLanguage(handler));
+
+        await recipes.DeleteManyAsync(soups);
+        Assert.Null(ContentLanguage(handler));
+    }
+
+    [Fact]
     public async Task Changing_several_custom_instances_declares_every_language()
     {
         StubHttpMessageHandler handler = new(HttpStatusCode.OK, "[]");
