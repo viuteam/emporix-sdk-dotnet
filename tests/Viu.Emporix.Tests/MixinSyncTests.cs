@@ -770,6 +770,24 @@ public class MixinSyncTests
         }
     }
 
+    [Theory]
+    [InlineData("", false)]
+    [InlineData(""", "enforceRequired": true""", true)]
+    public void Required_attributes_are_enforced_only_when_the_configuration_says_so(string setting, bool expected)
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"emporix-mixins-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, $$"""{"tenant":"acme","namespace":"Acme.Mixins","out":"out","lockFile":"lock.json"{{setting}} }""");
+
+        try
+        {
+            Assert.Equal(expected, MixinConfig.Load(path).EnforceRequired);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     private static RawMixin Raw(string key, string entity = "PRODUCT") => new()
     {
         Key = key,

@@ -59,6 +59,18 @@ public sealed class MixinConfig
     /// </remarks>
     public IReadOnlyList<string>? Mixins { get; set; }
 
+    /// <summary>
+    /// Whether reading a mixin that lacks an attribute its schema requires fails.
+    /// </summary>
+    /// <remarks>
+    /// Off by default. An entity keeps the schema version it was saved with, so
+    /// one saved before an attribute became required stays valid without it, and
+    /// a storefront has to go on showing that entity. Turn it on where acting on
+    /// half a record is worse than not reading it: without it a missing enum
+    /// reads as its first value and a missing number as 0.
+    /// </remarks>
+    public bool EnforceRequired { get; set; }
+
     /// <summary>The mixins this configuration asks for.</summary>
     /// <param name="mixins">What the tenant has.</param>
     /// <param name="missing">Configured keys the tenant does not have.</param>

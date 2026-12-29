@@ -1,12 +1,7 @@
-using System.Diagnostics.CodeAnalysis;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
-using System.Runtime.Loader;
 using System.Text;
-using System.Text.Json.Nodes;
-using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
 using Viu.Emporix.MixinSync;
 
 namespace Viu.Emporix.Tests;
@@ -111,9 +106,9 @@ public sealed class MixinLocalizedTests : IDisposable
             return content["de"] + "|" + (content["en"] ?? "null");
             """);
 
-        Assert.Equal("<p>Text</p>|null", Call(assembly, "Inspect", mixins));
-        AssertSameJson(mixins, Call(assembly, "RoundTrip", mixins));
-        Assert.Equal("mixins.texts.content.de:Text", Call(assembly, "Query", mixins));
+        Assert.Equal("<p>Text</p>|null", GeneratedMixins.Call(assembly, "Inspect", mixins));
+        GeneratedMixins.AssertSameJson(mixins, GeneratedMixins.Call(assembly, "RoundTrip", mixins));
+        Assert.Equal("mixins.texts.content.de:Text", GeneratedMixins.Call(assembly, "Query", mixins));
     }
 
     [Fact]
@@ -138,8 +133,8 @@ public sealed class MixinLocalizedTests : IDisposable
             """,
             """return System.Linq.Enumerable.First(value.Content!).Value!;""");
 
-        Assert.Equal("<p>Text</p>", Call(assembly, "Inspect", mixins));
-        AssertSameJson(mixins, Call(assembly, "RoundTrip", mixins));
+        Assert.Equal("<p>Text</p>", GeneratedMixins.Call(assembly, "Inspect", mixins));
+        GeneratedMixins.AssertSameJson(mixins, GeneratedMixins.Call(assembly, "RoundTrip", mixins));
     }
 
     [Fact]
@@ -191,11 +186,6 @@ public sealed class MixinLocalizedTests : IDisposable
         Assert.Empty(_server.Requests);
     }
 
-    private static void AssertSameJson(string expected, string actual)
-        => Assert.True(
-            JsonNode.DeepEquals(JsonNode.Parse(expected), JsonNode.Parse(actual)),
-            $"Expected {expected}{Environment.NewLine}but got {actual}");
-
     // Compiles everything the generator wrote, the registry and the contexts
     // included, together with a typed probe. The probe keeps the reflection down
     // to one call with strings, and makes the compiler check the property types.
@@ -227,50 +217,11 @@ public sealed class MixinLocalizedTests : IDisposable
             }
             """;
 
-        CSharpCompilation compilation = CSharpCompilation.Create(
-            "GeneratedLocalizedMixins",
-            Generate(schema).Values.Append(probe).Select(source => CSharpSyntaxTree.ParseText(source)),
-            MixinGeneratorCompilationTests.ReferenceAssemblies(),
-            new CSharpCompilationOptions(
-                OutputKind.DynamicallyLinkedLibrary,
-                nullableContextOptions: NullableContextOptions.Enable));
-
-        CSharpGeneratorDriver.Create(JsonSourceGenerator())
-            .RunGeneratorsAndUpdateCompilation(compilation, out Compilation complete, out _);
-
-        using MemoryStream image = new();
-        Assert.Empty(complete.Emit(image).Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+        Assembly assembly = GeneratedMixins.Compile(Generate(schema).Values.Append(probe));
         Assert.Empty(_server.Requests);
-        image.Position = 0;
 
-        return Load(image);
+        return assembly;
     }
-
-    private const string TestOnly = "Tests are never trimmed or published ahead of time.";
-
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = TestOnly)]
-    private static Assembly Load(Stream image)
-        => new AssemblyLoadContext("generated mixins", isCollectible: true).LoadFromStream(image);
-
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = TestOnly)]
-    [UnconditionalSuppressMessage("Trimming", "IL2072", Justification = TestOnly)]
-    private static ISourceGenerator JsonSourceGenerator()
-    {
-        string path = typeof(MixinLocalizedTests).Assembly
-            .GetCustomAttributes<AssemblyMetadataAttribute>()
-            .Single(a => string.Equals(a.Key, "JsonSourceGeneratorPath", StringComparison.Ordinal))
-            .Value!;
-
-        Type generator = Assembly.LoadFrom(path)
-            .GetType("System.Text.Json.SourceGeneration.JsonSourceGenerator", throwOnError: true)!;
-
-        return ((IIncrementalGenerator)Activator.CreateInstance(generator)!).AsSourceGenerator();
-    }
-
-    [UnconditionalSuppressMessage("Trimming", "IL2026", Justification = TestOnly)]
-    [UnconditionalSuppressMessage("Trimming", "IL2075", Justification = TestOnly)]
-    private static string Call(Assembly assembly, string method, string argument)
-        => (string)assembly.GetType("Probe")!.GetMethod(method)!.Invoke(null, [argument])!;
 
     /// <summary>Serves the fixtures over HTTP and records what was asked for.</summary>
     private sealed class DefinitionServer : IDisposable

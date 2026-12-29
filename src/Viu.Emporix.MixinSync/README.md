@@ -38,6 +38,10 @@ A localized text becomes `IDictionary<string, string>` under
 0.27.0 typed both as numbers, which no text could be read into: run `generate`
 again after updating the tool.
 
+An enum value reads and writes as the schema spells it, in lists as well.
+Versions up to 0.32.0 could not read a list of enum values, and wrote `paper` as
+`Paper`: run `generate` again here too.
+
 ## Configuration
 
 `emporix-mixins.json`, beside your solution:
@@ -78,6 +82,13 @@ tenant has no mixin of a listed key:
   "mixins": ["deliveryOptions"]
 }
 ```
+
+`enforceRequired` is off unless you set it to `true`. Reading a mixin that lacks
+an attribute its schema requires, or holds `null` there, then throws a
+`JsonException`, and the properties are `required` in C#. Without it a missing
+enum reads as its first value and a missing number as 0. Leave it off where old
+entities have to stay readable: Emporix keeps an entity on the schema version it
+was saved with, so one saved before an attribute became required is still valid.
 
 Schemas of custom entity types are mixins like any other, with the type id as
 the entity. Versions up to 0.29.0 could not read a tenant that had any: `pull`
