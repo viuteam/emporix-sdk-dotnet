@@ -9,6 +9,13 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.33.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.32.0...v0.33.0) (2026-12-29)
+
+
+### Added
+
+* read enum lists in generated mixins and refuse incomplete values on request ([#194](https://github.com/viuteam/emporix-sdk-dotnet/issues/194)) ([0567db0](https://github.com/viuteam/emporix-sdk-dotnet/commit/0567db0bae77e61f876c8334f6035f7afbf700d7))
+
 ## [0.32.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.31.2...v0.32.0) (2026-12-29)
 
 
