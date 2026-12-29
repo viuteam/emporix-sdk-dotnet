@@ -309,6 +309,84 @@ public class PlatformWaveTests
         Assert.True(IsRepeatable(handler));
     }
 
+    [Fact]
+    public async Task A_page_of_a_custom_instance_search_names_page_size_and_sort_in_the_address()
+    {
+        // The filter travels in the body and the rest in the address. A live call
+        // showed that Emporix sorts by an attribute of a mixin too.
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, "[]");
+        CustomInstanceOperations recipes = new SchemaService(Http(handler), Options()).InstancesOf("recipe");
+
+        await recipes.SearchPageAsync(
+            "mixins.recipe.author:(a1,a2)",
+            new CustomInstancePageOptions { PageNumber = 3, PageSize = 20, Sort = "mixins.recipe.createdOn:desc" });
+
+        Uri address = Assert.Single(handler.RequestUris);
+        Assert.Equal(HttpMethod.Post, Assert.Single(handler.RequestMethods));
+        Assert.Equal("/schema/acme/custom-entities/recipe/instances/search", address.AbsolutePath);
+        Assert.Equal("?pageNumber=3&pageSize=20&sort=mixins.recipe.createdOn:desc", System.Uri.UnescapeDataString(address.Query));
+        Assert.Equal("""{"q":"mixins.recipe.author:(a1,a2)"}""", Assert.Single(handler.RequestBodies));
+        Assert.Equal("*", handler.LastHeader("Accept-Language"));
+        Assert.True(IsRepeatable(handler));
+    }
+
+    [Fact]
+    public async Task A_custom_instance_search_leaves_out_what_the_caller_did_not_ask_for()
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, "[]");
+        SchemaService schemas = new(Http(handler), Options());
+
+        PaginatedItems<JsonElement> page = await schemas.InstancesOf("recipe").SearchPageAsync("id:r1");
+
+        Assert.Equal("?pageNumber=1&pageSize=60", Assert.Single(handler.RequestUris).Query);
+        Assert.Null(handler.LastHeader("X-Total-Count"));
+        Assert.Empty(page.Items);
+        Assert.Null(page.TotalCount);
+        Assert.False(page.HasNextPage);
+    }
+
+    [Fact]
+    public async Task A_custom_instance_search_reports_the_total_and_whether_more_follow()
+    {
+        // Without a page, the search stops after sixty records and nothing says so.
+        StubHttpMessageHandler handler = new((_, call) =>
+        {
+            HttpResponseMessage response = StubHttpMessageHandler.Json(
+                HttpStatusCode.OK, call == 1 ? """[{"id":"r1"},{"id":"r2"}]""" : """[{"id":"r3"}]""");
+            response.Headers.Add("X-Total-Count", "3");
+            return response;
+        });
+        CustomInstanceOperations recipes = new SchemaService(Http(handler), Options()).InstancesOf("recipe");
+
+        PaginatedItems<JsonElement> first = await recipes.SearchPageAsync(
+            "id:(r1,r2,r3)", new CustomInstancePageOptions { PageSize = 2, IncludeTotalCount = true });
+        PaginatedItems<JsonElement> last = await recipes.SearchPageAsync(
+            "id:(r1,r2,r3)", new CustomInstancePageOptions { PageNumber = 2, PageSize = 2, IncludeTotalCount = true });
+
+        Assert.Equal("true", handler.HeaderAt(0, "X-Total-Count"));
+        Assert.Equal("*", handler.HeaderAt(0, "Accept-Language"));
+        Assert.Equal(["r1", "r2"], first.Items.Select(item => item.GetProperty("id").GetString()));
+        Assert.Equal(3, first.TotalCount);
+        Assert.True(first.HasNextPage);
+        Assert.Equal("r3", Assert.Single(last.Items).GetProperty("id").GetString());
+        Assert.False(last.HasNextPage);
+    }
+
+    [Theory]
+    [InlineData("", 1, 60)]
+    [InlineData("id:r1", 0, 60)]
+    [InlineData("id:r1", 1, 0)]
+    public async Task A_custom_instance_search_refuses_an_empty_filter_and_an_impossible_page(string query, int page, int size)
+    {
+        StubHttpMessageHandler handler = new(HttpStatusCode.OK, "[]");
+        SchemaService schemas = new(Http(handler), Options());
+
+        await Assert.ThrowsAnyAsync<ArgumentException>(() => schemas.InstancesOf("recipe").SearchPageAsync(
+            query, new CustomInstancePageOptions { PageNumber = page, PageSize = size }));
+
+        Assert.Equal(0, handler.CallCount);
+    }
+
     [Theory]
     [InlineData(null, "*")]
     [InlineData("en", null)]

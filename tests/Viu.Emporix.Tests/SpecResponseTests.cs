@@ -109,6 +109,7 @@ public class SpecResponseTests
         ["GET /schema/{}/custom-entities/{}/instances reads JsonElement, declared List<SchemaModels.CustomInstanceResponse>"] = TenantDefined,
         ["GET /schema/{}/custom-entities/{}/instances/{} reads JsonElement, declared SchemaModels.CustomInstanceResponse"] = TenantDefined,
         ["POST /schema/{}/custom-entities/{}/instances/search reads JsonElement, declared List<SchemaModels.CustomInstanceResponse>"] = TenantDefined,
+        ["POST /schema/{}/custom-entities/{}/instances/search reads List<JsonElement>, declared List<SchemaModels.CustomInstanceResponse>"] = TenantDefined,
         ["GET /site/{}/sites/{}/mixins reads JsonElement, declared free-form object"] =
             "A mixin is arbitrary JSON under a name of the tenant's choosing; the specification declares only an open object.",
         ["GET /site/{}/sites/{}/mixins/{} reads JsonElement, declared free-form object"] =
