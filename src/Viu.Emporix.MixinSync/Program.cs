@@ -131,7 +131,7 @@ static int Generate(MixinConfig config, string configPath)
         File.Delete(stale);
     }
 
-    IReadOnlyDictionary<string, string> files = Generator.Generate(mixins, config.Namespace);
+    IReadOnlyDictionary<string, string> files = Generator.Generate(mixins, config.Namespace, config.EnforceRequired);
 
     foreach ((string name, string content) in files)
     {

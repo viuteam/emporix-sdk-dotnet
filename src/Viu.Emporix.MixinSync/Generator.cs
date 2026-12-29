@@ -20,13 +20,15 @@ public static partial class Generator
     /// <summary>Generates every file for a set of mixins.</summary>
     /// <param name="mixins">The mixins, as pulled.</param>
     /// <param name="rootNamespace">The namespace the generated code goes under.</param>
+    /// <param name="enforceRequired">See <see cref="MixinConfig.EnforceRequired"/>.</param>
     /// <returns>File name to content, including <c>Registry.g.cs</c>.</returns>
     /// <exception cref="InvalidOperationException">
     /// Two attributes of one mixin normalise to the same C# name.
     /// </exception>
     public static IReadOnlyDictionary<string, string> Generate(
         IEnumerable<RawMixin> mixins,
-        string rootNamespace)
+        string rootNamespace,
+        bool enforceRequired = false)
     {
         ArgumentNullException.ThrowIfNull(mixins);
         ArgumentException.ThrowIfNullOrWhiteSpace(rootNamespace);
@@ -49,7 +51,7 @@ public static partial class Generator
             string identifier = Identifier(mixin.Key);
             string mixinNamespace = $"{rootNamespace}.{identifier}";
 
-            (string types, string context, string typeName) = Emit(mixin, identifier, mixinNamespace);
+            (string types, string context, string typeName) = Emit(mixin, identifier, mixinNamespace, enforceRequired);
             IReadOnlyDictionary<string, string> attributes = AttributeTable(types, mixin.Key);
 
             files[$"{identifier}.g.cs"] = types;
@@ -72,14 +74,15 @@ public static partial class Generator
     private static (string Types, string Context, string TypeName) Emit(
         RawMixin mixin,
         string identifier,
-        string mixinNamespace)
+        string mixinNamespace,
+        bool enforceRequired)
     {
         string requested = $"{identifier}MixinV{mixin.Version.ToString(CultureInfo.InvariantCulture)}";
 
         JsonSchema schema = JsonSchema
             .FromJsonAsync(LanguageDefinitions.Inline(mixin.Schema)).GetAwaiter().GetResult();
 
-        string types = new CSharpGenerator(schema, new CSharpGeneratorSettings
+        string types = EnumsByName(new CSharpGenerator(schema, new CSharpGeneratorSettings
         {
             Namespace = mixinNamespace,
             ClassStyle = CSharpClassStyle.Poco,
@@ -87,7 +90,8 @@ public static partial class Generator
             GenerateDataAnnotations = false,
             GenerateNullableReferenceTypes = true,
             GenerateOptionalPropertiesAsNullable = true,
-        }).GenerateFile(requested);
+            UseRequiredKeyword = enforceRequired,
+        }).GenerateFile(requested));
 
         string emitted = RootType(types, requested);
 
@@ -99,14 +103,24 @@ public static partial class Generator
         // does not declare is read into AdditionalProperties as one: without it
         // in the context, writing back a value that was read threw
         // NotSupportedException, so a read-modify-write had to drop attributes
-        // added to the schema since the last generate.
+        // added to the schema since the last generate. UseStringEnumConverter
+        // because NJsonSchema converts a property that is an enum, but not one
+        // that is a list or a map of them: those were read as numbers, and one
+        // such attribute made the whole mixin unreadable. RespectNullableAnnotations
+        // because «required» only asks for the attribute to be there, and null
+        // in it is no value either.
+        string nullable = enforceRequired
+            ? $",{Environment.NewLine}        RespectNullableAnnotations = true"
+            : string.Empty;
+
         string context = $$"""
             {{Banner}}
             namespace {{mixinNamespace}}
             {
                 /// <summary>Serialization for the «{{mixin.Key}}» mixin.</summary>
                 [System.Text.Json.Serialization.JsonSourceGenerationOptions(
-                    DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+                    DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+                    UseStringEnumConverter = true{{nullable}})]
                 [System.Text.Json.Serialization.JsonSerializable(typeof({{emitted}}))]
                 [System.Text.Json.Serialization.JsonSerializable(typeof(System.Text.Json.JsonElement))]
                 public sealed partial class {{identifier}}Context
@@ -117,6 +131,18 @@ public static partial class Generator
 
         return ($"{Banner}{Environment.NewLine}{types}", context, emitted);
     }
+
+    // NJsonSchema records a declared value in EnumMember, which the converter of
+    // System.Text.Json ignores, and names the C# member in its own style: «paper»
+    // was written as Paper, and «in-progress» could not be read. The generator of
+    // the SDK's own types has the same two rules, see GeneratedCodeFixer. The
+    // comment asks for what UseStringEnumConverter does.
+    private static string EnumsByName(string types) => DeclaredEnumValue()
+        .Replace(types, "[System.Text.Json.Serialization.JsonStringEnumMemberName(")
+        .Replace(
+            "        // TODO(system.text.json): Add ItemConverterType with enum converter when supported" + Environment.NewLine,
+            string.Empty,
+            StringComparison.Ordinal);
 
     // By name rather than by position: a type the schema references is emitted
     // ahead of the mixin's own. Taking the first class bound the descriptor to
@@ -256,6 +282,14 @@ public static partial class Generator
         """JsonPropertyName\("(?<json>[^"]+)"\)\]\s*(?:(?:\[|//)[^\r\n]*\s+)*public\s+[^\r\n{;]+?\s+(?<clr>\w+)\s*\{""",
         RegexOptions.None)]
     private static partial Regex PropertyPattern();
+
+    // Not a value that is empty or starts or ends with a space: the converter
+    // throws on such a name when the registry is first used, which would take
+    // every mixin of the tenant with it.
+    [GeneratedRegex(
+        """\[System\.Runtime\.Serialization\.EnumMember\(Value = (?=@"\S(?:[^\r\n]*\S)?"\)\])""",
+        RegexOptions.None)]
+    private static partial Regex DeclaredEnumValue();
 
     [GeneratedRegex(
         """public\s+partial\s+class\s+(?<name>\w+)""",
