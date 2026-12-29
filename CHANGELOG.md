@@ -9,6 +9,13 @@ by Release Please when its release pull request is merged, and the sections belo
 it are generated from the commit history — see
 [docs/releasing.md](docs/releasing.md).
 
+## [0.33.1](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.33.0...v0.33.1) (2026-12-29)
+
+
+### Documentation
+
+* document the token exchange 502 and the employee restriction on agent chat ([#191](https://github.com/viuteam/emporix-sdk-dotnet/issues/191)) ([71a57f0](https://github.com/viuteam/emporix-sdk-dotnet/commit/71a57f0e1dd32c3dce83f5b9d880b8f6c21a880b))
+
 ## [0.33.0](https://github.com/viuteam/emporix-sdk-dotnet/compare/v0.32.0...v0.33.0) (2026-12-29)
 
 
