@@ -1,12 +1,1 @@
 #nullable enable
-Viu.Emporix.CustomInstanceOperations.SearchPageAsync(string! query, Viu.Emporix.CustomInstancePageOptions? options = null, Viu.Emporix.AuthContext auth = default(Viu.Emporix.AuthContext), System.Threading.CancellationToken cancellationToken = default(System.Threading.CancellationToken)) -> System.Threading.Tasks.Task<Viu.Emporix.PaginatedItems<System.Text.Json.JsonElement>!>!
-Viu.Emporix.CustomInstancePageOptions
-Viu.Emporix.CustomInstancePageOptions.CustomInstancePageOptions() -> void
-Viu.Emporix.CustomInstancePageOptions.IncludeTotalCount.get -> bool
-Viu.Emporix.CustomInstancePageOptions.IncludeTotalCount.init -> void
-Viu.Emporix.CustomInstancePageOptions.PageNumber.get -> int
-Viu.Emporix.CustomInstancePageOptions.PageNumber.init -> void
-Viu.Emporix.CustomInstancePageOptions.PageSize.get -> int
-Viu.Emporix.CustomInstancePageOptions.PageSize.init -> void
-Viu.Emporix.CustomInstancePageOptions.Sort.get -> string?
-Viu.Emporix.CustomInstancePageOptions.Sort.init -> void
