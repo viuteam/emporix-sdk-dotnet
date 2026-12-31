@@ -234,6 +234,11 @@ internal static partial class SpecPatches
     /// backwards leaves the type anonymous with no error.</item>
     /// <item>Two schemas in one document that share a title collide, and one of
     /// them stays anonymous after all. Titles are unique per specification.</item>
+    /// <item>An inline schema under the <c>items</c> of an object's property is
+    /// not anonymous: it is named after the property, and a <c>title</c> there
+    /// changes nothing. <c>CustomInstanceRestriction.anyOf</c> in IAM became a
+    /// class called <c>AnyOf</c> with and without one, so renaming such a type
+    /// is not a job for this helper.</item>
     /// </list>
     /// <para>
     /// <para>
