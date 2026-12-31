@@ -114,6 +114,68 @@ public class PlatformWaveTests
         Assert.Equal("/iam/acme/groups/g%2F1?forceDelete=true", Uri(handler, 1));
     }
 
+    [Fact]
+    public async Task A_group_replace_keeps_restrictions_unless_the_caller_sends_a_list()
+    {
+        // Emporix keeps the stored customInstanceRestrictions when the field is
+        // missing or null, removes them for an empty list and replaces them for
+        // a non-empty one. A replace that sent [] by default would wipe every
+        // group's restrictions; one that could not send [] could never clear
+        // them. Each condition is a JsonElement, as the specification declares
+        // a union of an «in» and an «is» shape, so both must reach the wire.
+        StubHttpMessageHandler handler = new(HttpStatusCode.NoContent, string.Empty);
+        IamService iam = new(Http(handler), Options());
+
+        using JsonDocument fixedValues = JsonDocument.Parse(
+            """{"field":"mixins.document.companyCode","in":["0101","0102"]}""");
+        using JsonDocument dynamicValue = JsonDocument.Parse(
+            """{"field":"mixins.document.approverId","is":"CURRENT_USER"}""");
+
+        await iam.Groups.ReplaceAsync("g1", new IamModels.GroupUpdateRequest());
+        await iam.Groups.ReplaceAsync("g1", new IamModels.GroupUpdateRequest
+        {
+            CustomInstanceRestrictions = [],
+        });
+        await iam.Groups.ReplaceAsync("g1", new IamModels.GroupUpdateRequest
+        {
+            CustomInstanceRestrictions =
+            [
+                new IamModels.CustomInstanceRestriction
+                {
+                    Type = "DOCUMENT",
+                    AnyOf =
+                    [
+                        new IamModels.AnyOf { AllOf = [fixedValues.RootElement] },
+                        new IamModels.AnyOf { AllOf = [dynamicValue.RootElement] },
+                    ],
+                },
+            ],
+        });
+
+        Assert.Equal(HttpMethod.Put, handler.RequestMethods[2]);
+        Assert.Equal("/iam/acme/groups/g1", Uri(handler, 2));
+
+        using JsonDocument untouched = JsonDocument.Parse(handler.RequestBodies[0]);
+        Assert.False(untouched.RootElement.TryGetProperty("customInstanceRestrictions", out _));
+
+        using JsonDocument cleared = JsonDocument.Parse(handler.RequestBodies[1]);
+        JsonElement none = cleared.RootElement.GetProperty("customInstanceRestrictions");
+        Assert.Equal(JsonValueKind.Array, none.ValueKind);
+        Assert.Equal(0, none.GetArrayLength());
+
+        using JsonDocument restricted = JsonDocument.Parse(handler.RequestBodies[2]);
+        JsonElement restriction = restricted.RootElement.GetProperty("customInstanceRestrictions")[0];
+        Assert.Equal("DOCUMENT", restriction.GetProperty("type").GetString());
+        JsonElement sets = restriction.GetProperty("anyOf");
+        Assert.Equal(2, sets.GetArrayLength());
+        Assert.Equal(
+            "0102",
+            sets[0].GetProperty("allOf")[0].GetProperty("in")[1].GetString());
+        Assert.Equal(
+            "CURRENT_USER",
+            sets[1].GetProperty("allOf")[0].GetProperty("is").GetString());
+    }
+
     // ---------- Webhook failed messages and jobs ----------
 
     [Fact]

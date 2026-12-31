@@ -579,8 +579,30 @@ public sealed class IamGroupOperations
 
     /// <summary>Creates a group.</summary>
     /// <param name="group">The group to create.</param>
-    /// <param name="auth">What to authorise with; a service token when omitted.</param>
+    /// <param name="auth">
+    /// What to authorise with; a service token when omitted. It needs
+    /// <c>iam.group_manage</c>.
+    /// </param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// <para>
+    /// <see cref="GroupCreateRequest.CustomInstanceRestrictions"/> limits which
+    /// custom instances of a type the members can view and manage. It only
+    /// narrows access the group's access controls already grant, and cannot be
+    /// combined with <c>b2b.legalEntityId</c>. Each condition inside
+    /// <see cref="AnyOf.AllOf"/> is a
+    /// <see cref="System.Text.Json.JsonElement"/>, because the specification
+    /// declares it as a union of two shapes without a discriminator: either
+    /// <c>{"field": "mixins.document.companyCode", "in": ["0101"]}</c> or
+    /// <c>{"field": "mixins.document.approverId", "is": "CURRENT_USER"}</c>.
+    /// A malformed restriction is answered with <c>400</c>.
+    /// </para>
+    /// <para>
+    /// Until the specification synced on 2026-12-31 it named
+    /// <c>iam.group_read</c> for this call. The restrictions are taken from
+    /// the specification; not verified against a live tenant.
+    /// </para>
+    /// </remarks>
     public async Task<GroupIdResponse?> CreateAsync(
         GroupCreateRequest group,
         AuthContext auth = default,
@@ -605,8 +627,32 @@ public sealed class IamGroupOperations
     /// <summary>Replaces a group.</summary>
     /// <param name="groupId">The group id.</param>
     /// <param name="group">The new state.</param>
-    /// <param name="auth">What to authorise with; a service token when omitted.</param>
+    /// <param name="auth">
+    /// What to authorise with; a service token when omitted. It needs
+    /// <c>iam.group_manage</c>.
+    /// </param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <remarks>
+    /// <para>
+    /// <see cref="GroupUpdateRequest.CustomInstanceRestrictions"/> is the one
+    /// field this replace does not overwrite blindly: left <see langword="null"/>
+    /// the stored restrictions stay, an empty list removes them all, and a
+    /// non-empty list replaces them. The system groups <c>CUSTOMER</c>,
+    /// <c>BO_USER</c>, <c>BO_MANAGER</c>, <c>BO_ADMIN</c> and
+    /// <c>SUPPORT_USER</c> take none, and neither does a group with
+    /// <c>b2b.legalEntityId</c>; to add one, send an empty list in the same
+    /// request. See <see cref="CreateAsync"/> for the shape of a condition.
+    /// </para>
+    /// <para>
+    /// Emporix answers <c>409</c> when <c>metadata.version</c> is not the
+    /// latest, or when another request changed the group at the same time —
+    /// which can happen without a version whenever the request sets
+    /// restrictions or <c>b2b.legalEntityId</c>. The SDK does not repeat it:
+    /// fetch the group with <see cref="GetAsync"/> and send the request again.
+    /// Taken from the specification as synced on 2026-12-31; not verified
+    /// against a live tenant.
+    /// </para>
+    /// </remarks>
     public Task ReplaceAsync(
         string groupId,
         GroupUpdateRequest group,
