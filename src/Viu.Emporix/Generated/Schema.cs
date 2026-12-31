@@ -1139,7 +1139,7 @@ namespace Viu.Emporix.SchemaModels
         public int? Index { get; set; } = default!;
 
         /// <summary>
-        /// HTTP Status Code.
+        /// HTTP Status Code. If the restrictions of the user's groups do not allow the user to manage the custom instance, the code is `403` if the user can view it, and `404` if they cannot.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("code")]
         public int? Code { get; set; } = default!;

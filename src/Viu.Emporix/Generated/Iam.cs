@@ -454,6 +454,15 @@ namespace Viu.Emporix.IamModels
         [System.Text.Json.Serialization.JsonPropertyName("restrictions")]
         public Restrictions? Restrictions { get; set; } = default!;
 
+        /// <summary>
+        /// Restrictions that limit which custom instances the group members can view and manage. A restriction applies to a user only if every group that gives them the same access to the type restricts it. Each custom entity type can appear only once in the list.
+        /// <br/>
+        /// <br/>You cannot set custom instance restrictions on a group that has `b2b.legalEntityId`.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("customInstanceRestrictions")]
+        public System.Collections.Generic.ICollection<CustomInstanceRestriction>? CustomInstanceRestrictions { get; set; } = default!;
+
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 
         [System.Text.Json.Serialization.JsonExtensionData]
@@ -514,6 +523,22 @@ namespace Viu.Emporix.IamModels
 
         [System.Text.Json.Serialization.JsonPropertyName("restrictions")]
         public Restrictions? Restrictions { get; set; } = default!;
+
+        /// <summary>
+        /// Restrictions that limit which custom instances the group members can view and manage. A restriction applies to a user only if every group that gives them the same access to the type restricts it. Each custom entity type can appear only once in the list.
+        /// <br/>
+        /// <br/>* If the field is missing or `null`, the stored restrictions stay unchanged.
+        /// <br/>* An empty list removes all restrictions.
+        /// <br/>* A non-empty list replaces all stored restrictions.
+        /// <br/>
+        /// <br/>You cannot set custom instance restrictions on the following groups:
+        /// <br/>
+        /// <br/>* Groups whose `code` is `CUSTOMER`, `BO_USER`, `BO_MANAGER`, `BO_ADMIN`, or `SUPPORT_USER`.
+        /// <br/>* Groups that have `b2b.legalEntityId`. To add `b2b.legalEntityId` to a group that has custom instance restrictions, remove the restrictions by sending an empty list in the same request.
+        /// <br/>
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("customInstanceRestrictions")]
+        public System.Collections.Generic.ICollection<CustomInstanceRestriction>? CustomInstanceRestrictions { get; set; } = default!;
 
         /// <summary>
         /// Metadata of the updated group.
@@ -672,6 +697,12 @@ namespace Viu.Emporix.IamModels
         public Restrictions? Restrictions { get; set; } = default!;
 
         /// <summary>
+        /// Restrictions that limit which custom instances the group members can view and manage. A restriction applies to a user only if every group that gives them the same access to the type restricts it. The field is missing if the group has no such restrictions, or if the request is authorized only by the `iam.group_read_own` scope.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("customInstanceRestrictions")]
+        public System.Collections.Generic.ICollection<CustomInstanceRestriction>? CustomInstanceRestrictions { get; set; } = default!;
+
+        /// <summary>
         /// Custom group attributes that need to be included directly in the `mixins` object.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("mixins")]
@@ -698,6 +729,91 @@ namespace Viu.Emporix.IamModels
     }
 
     /// <summary>
+    /// Limits which custom instances of one custom entity type the members of a group can view and manage.
+    /// <br/>
+    /// <br/>**How a restriction works with scopes**
+    /// <br/>
+    /// <br/>* A restriction only limits access and does not grant it. The same group must also have an access control that contains a scope for reading or managing the custom instances, for example `custom.document_read` for one type or `schema.custominstance_read` for all types. Otherwise, the restriction has no effect.
+    /// <br/>* A restriction applies to all scopes that the group gives for the type, including `schema.custominstance_read` and `schema.custominstance_manage`.
+    /// <br/>* Some scopes give users access only to their own custom instances, for example `custom.{lowerCaseType}_read_own`. In this case, a custom instance must belong to the user and also match the restrictions that apply to the user.
+    /// <br/>
+    /// <br/>**How restrictions of several groups work together**
+    /// <br/>
+    /// <br/>If a user belongs to several groups, the widest access applies. It is determined for each custom entity type, and separately for viewing and managing. A group can give the following access for viewing:
+    /// <br/>
+    /// <br/>* `schema.custominstance_read` or `custom.{lowerCaseType}_read` without a restriction: all custom instances of the type.
+    /// <br/>* `schema.custominstance_read` or `custom.{lowerCaseType}_read` with a restriction: the custom instances that match the restriction.
+    /// <br/>* `custom.{lowerCaseType}_read_own` without a restriction: all custom instances that the user owns.
+    /// <br/>* `custom.{lowerCaseType}_read_own` with a restriction: the custom instances that the user owns and that match the restriction.
+    /// <br/>
+    /// <br/>The same applies to managing with the `schema.custominstance_manage`, `custom.{lowerCaseType}_manage`, and `custom.{lowerCaseType}_manage_own` scopes. If several groups give the same level of access with restrictions, the user can access the custom instances that match at least one of them.
+    /// <br/>
+    /// <br/>The following rules apply:
+    /// <br/>
+    /// <br/>* If one group gives a user access to the custom instances of all owners without a restriction, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect.
+    /// <br/>* Viewing and managing are checked separately. For example, one group allows a user to view and manage custom instances with a restriction, and another group allows the user only to view them without a restriction. The user can then view all custom instances of the type, but manage only the ones that match the restriction.
+    /// <br/>* A restriction that limits what a user can view also limits what the user can manage.
+    /// <br/>* A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.document_read` scope and a restriction to the company code `0101`. Group B has the `custom.document_read_own` scope and no restriction. A member of both groups can view only the documents with the company code `0101`. They cannot view their own documents with other company codes.
+    /// <br/>* Predefined groups cannot have custom instance restrictions, but they can give access to custom instances. By default, the group with the `BO_USER` code (**CE User** in the Management Dashboard) lets its members view all custom instances. The groups with the `BO_MANAGER` (**CE Manager**), `BO_ADMIN` (**CE Administrators**), and `SUPPORT_USER` (**Support User**) codes let their members view and manage all custom instances. The restrictions of other groups do not limit this access.
+    /// <br/>* To check a specific user, see [Check which restrictions apply to a user](https://developer.emporix.io/api-documentation/api-guides/utilities/schema/schema#check-which-restrictions-apply-to-a-user).
+    /// <br/>
+    /// <br/>**What to check when you define a restriction**
+    /// <br/>
+    /// <br/>* The IAM Service does not check whether the custom entity type and the attributes exist. A restriction for a type that does not exist has no effect. A condition on an attribute that does not exist never matches, so the custom instances are not accessible through this condition.
+    /// <br/>* If you change a restriction, the change applies to each group member from their next request.
+    /// <br/>
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CustomInstanceRestriction
+    {
+
+        /// <summary>
+        /// Identifier of the custom entity type.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("type")]
+        public string Type { get; set; } = default!;
+
+        /// <summary>
+        /// Alternative sets of conditions. A custom instance matches the restriction if it meets all conditions of at least one set.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("anyOf")]
+        public System.Collections.Generic.ICollection<AnyOf> AnyOf { get; set; } = new System.Collections.ObjectModel.Collection<AnyOf>();
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
+    /// Compares one text attribute of the custom instance with fixed values (`in`) or with a dynamic value (`is`). Set either `in` or `is`, not both.
+    /// <br/>
+    /// <br/>* The whole value must match. The comparison is case-insensitive.
+    /// <br/>* If the attribute is a list, one matching element is enough.
+    /// <br/>* Numbers, localized texts, and missing attributes never match.
+    /// <br/>
+    /// </summary>
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class CustomInstanceRestrictionCondition
+    {
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    /// <summary>
     /// Definition of user scopes
     /// </summary>
     [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
@@ -711,7 +827,7 @@ namespace Viu.Emporix.IamModels
         public string? UserId { get; set; } = default!;
 
         /// <summary>
-        /// User scopes.
+        /// User scopes. If `customInstanceRestrictions` of the user's groups apply to the user, the list also contains internal scopes for these restrictions. The internal scopes do not grant access. Do not use them in your integration.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("scopes")]
         public string? Scopes { get; set; } = default!;
@@ -1473,6 +1589,27 @@ namespace Viu.Emporix.IamModels
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("legalEntityId")]
         public string? LegalEntityId { get; set; } = default!;
+
+        private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
+
+        [System.Text.Json.Serialization.JsonExtensionData]
+        public System.Collections.Generic.IDictionary<string, object> AdditionalProperties
+        {
+            get { return _additionalProperties ?? (_additionalProperties = new System.Collections.Generic.Dictionary<string, object>()); }
+            set { _additionalProperties = value; }
+        }
+
+    }
+
+    [System.CodeDom.Compiler.GeneratedCode("NJsonSchema", "14.8.0.0 (NJsonSchema v11.6.2.0 (Newtonsoft.Json v13.0.0.0))")]
+    public partial class AnyOf
+    {
+
+        /// <summary>
+        /// Set of conditions. A custom instance must meet all of them.
+        /// </summary>
+        [System.Text.Json.Serialization.JsonPropertyName("allOf")]
+        public System.Collections.Generic.ICollection<System.Text.Json.JsonElement> AllOf { get; set; } = new System.Collections.ObjectModel.Collection<System.Text.Json.JsonElement>();
 
         private System.Collections.Generic.IDictionary<string, object>? _additionalProperties;
 

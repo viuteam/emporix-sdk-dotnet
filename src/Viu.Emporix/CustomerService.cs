@@ -152,10 +152,24 @@ public sealed class CustomerService
     /// <exception cref="EmporixAuthenticationException">
     /// The credentials were rejected, or the response carried no token.
     /// </exception>
+    /// <exception cref="EmporixForbiddenException">
+    /// The password is correct, but the customer is inactive or on hold.
+    /// </exception>
     /// <remarks>
     /// <para>
     /// Passing the anonymous token the visitor already holds lets Emporix carry
     /// their guest cart into the new session.
+    /// </para>
+    /// <para>
+    /// Wrong credentials are always <c>401</c> with the same body — an unknown
+    /// address, a wrong password, an account without a password and a
+    /// temporarily locked account look alike. Emporix locks an account for a
+    /// while after too many failed attempts. With the default anonymous
+    /// context the SDK answers a <c>401</c> by renewing the anonymous token and
+    /// sending the login once more, so one wrong password may count as two
+    /// attempts. The <c>403</c> and the lockout are taken from the
+    /// specification as synced on 2026-12-31; not verified against a live
+    /// tenant.
     /// </para>
     /// <para>
     /// The customer session takes over the anonymous token's session id. A
@@ -365,14 +379,14 @@ public sealed class CustomerService
     /// </param>
     /// <param name="auth">What to authorise with; anonymous when omitted.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
-    /// <exception cref="EmporixNotFoundException">
-    /// No account exists for the address — on that site, in <c>SITE</c> scope.
-    /// </exception>
     /// <remarks>
-    /// The specification declares a <c>404</c> for an unknown address, so the
-    /// answer does reveal whether an account exists. In <c>SITE</c> scope a
-    /// missing <paramref name="site"/> is answered with <c>401</c>, not
-    /// <c>400</c>.
+    /// The call succeeds whether or not an account exists: for an unknown
+    /// address or an inactive customer Emporix answers <c>204</c> as well and
+    /// sends no email, so the answer does not reveal the account. Until the
+    /// specification synced on 2026-12-31 it declared a <c>404</c> for an
+    /// unknown address. In <c>SITE</c> scope a missing <paramref name="site"/>
+    /// is answered with <c>401</c>, not <c>400</c>. Taken from the
+    /// specification; not verified against a live tenant.
     /// </remarks>
     public Task RequestPasswordResetAsync(
         string email,
@@ -512,12 +526,26 @@ public sealed class CustomerService
     /// <param name="newPassword">The replacement.</param>
     /// <param name="auth">The customer's own context. Required.</param>
     /// <param name="cancellationToken">Cancels the call.</param>
+    /// <exception cref="EmporixAuthenticationException">
+    /// The current password is wrong, or the account is temporarily locked
+    /// after too many failed attempts: Emporix answers <c>401</c> to both.
+    /// </exception>
     /// <exception cref="EmporixValidationException">
-    /// The current password is wrong, or the new one fails the tenant's rules.
+    /// The new password fails the tenant's rules.
     /// </exception>
     /// <remarks>
+    /// <para>
     /// Emporix may invalidate existing sessions on success, so treat the
     /// caller's token as spent and sign in again.
+    /// </para>
+    /// <para>
+    /// Because a wrong password is a <c>401</c>, a customer context with
+    /// automatic refresh enabled renews the token and sends the request once
+    /// more before the exception reaches you, which Emporix may count as a
+    /// second failed attempt. The <c>401</c> for a wrong password is taken from
+    /// the specification as synced on 2026-12-31; not verified against a live
+    /// tenant.
+    /// </para>
     /// </remarks>
     public Task ChangePasswordAsync(
         string currentPassword,
