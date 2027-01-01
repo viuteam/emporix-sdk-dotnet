@@ -110,6 +110,8 @@ namespace Viu.Emporix.SearchServiceModels
 
         /// <summary>
         /// Indexes the field for equality, list, range, existence, and sort. Required for number, boolean, and date fields.
+        /// <br/>
+        /// <br/>Equality, list, and range filters and sorting are case-sensitive by default. If a custom instance restriction of a user group uses the field, they become case-insensitive after the index is rebuilt. This applies to all users, including users without restrictions. They stay case-insensitive after the restriction is removed.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("exact")]
         public bool? Exact { get; set; } = default!;

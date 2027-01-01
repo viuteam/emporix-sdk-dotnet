@@ -1145,21 +1145,13 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          description: Permission denied due to insufficient rights. This may happen when the request does not contain sufficient scopes for the given query values.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorResponse'
-              examples:
-                Forbidden:
-                  value:
-                    code: 403
-                    status: Forbidden
-                    message: You need to choose the required scope to complete this action.
-                    details:
-                      - message: 'Required scope(s): schema.custominstance_manage'
+          $ref: '#/components/responses/Custom_Instance_Forbidden_403'
+        '404':
+          $ref: '#/components/responses/Not_Found_404'
         '409':
           $ref: '#/components/responses/Conflict_409'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       security:
         - OAuth2:
             - schema.custominstance_manage
@@ -1324,7 +1316,9 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Missing_Read_Scope_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: GET-schema-retrieve-custom-instances
       security:
         - OAuth2:
@@ -1495,9 +1489,11 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Missing_Read_Scope_403'
         '404':
           $ref: '#/components/responses/Not_Found_404'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: GET-schema-retrieve-custom-instance
       security:
         - OAuth2:
@@ -1507,7 +1503,7 @@ paths:
     delete:
       summary: Deleting a custom instance
       description: |-
-        Deletes a custom instance.
+        Deletes a custom instance. If the custom instance does not exist, the request returns `204`. If it exists but the restrictions of the user's groups do not allow the user to manage it, the request returns `403` if the user can view it, and `404` if they cannot.
 
       tags:
         - Custom Instance
@@ -1517,7 +1513,11 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Forbidden_403'
+        '404':
+          $ref: '#/components/responses/Not_Found_404'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: DELETE-schema-remove-custom-instance
       security:
         - OAuth2:
@@ -1587,9 +1587,11 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Forbidden_403'
+        '404':
+          $ref: '#/components/responses/Not_Found_404'
         '409':
-          description: Conflict.
+          description: Conflict. Another request changed the custom instance in the meantime, or `metadata.version` is not the latest version. Retrieve the custom instance and send the request again.
           content:
             application/json:
               schema:
@@ -1597,7 +1599,9 @@ paths:
               example:
                 code: 409
                 status: Conflict
-                message: 'Cannot find the entity with an id: 123 and version: 2. It is possible to update an entity with the latest version only. Fetch the entity to get the latest version.'
+                message: "Cannot find the entity with an id: '123' and version: '2'. It is possible to update an entity with the latest version only. Fetch the entity to get the latest version."
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: PUT-schema-upsert-custom-instance
       security:
         - OAuth2:
@@ -1655,9 +1659,21 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Forbidden_403'
         '404':
           $ref: '#/components/responses/Not_Found_404'
+        '409':
+          description: Conflict. Another request changed the custom instance in the meantime. Retrieve it and send the patch again.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+              example:
+                code: 409
+                status: Conflict
+                message: "Cannot find the entity with an id: '123' and version: '2'. It is possible to update an entity with the latest version only. Fetch the entity to get the latest version."
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: PATCH-schema-patch-custom-instance
       security:
         - OAuth2:
@@ -1806,7 +1822,9 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Missing_Read_Scope_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: POST-schema-search-custom-instances
       security:
         - OAuth2:
@@ -1838,7 +1856,7 @@ paths:
         - Custom Instance
       parameters:
         - $ref: '#/components/parameters/trait_contentLanguage_header'
-        - $ref: '#/components/parameters/trait_validateReferences'
+        - $ref: '#/components/parameters/trait_validateReferences_bulk'
       requestBody:
         content:
           application/json:
@@ -1877,7 +1895,9 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Missing_Manage_Scope_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: PATCH-schema-bulk-patch-custom-instances
       security:
         - OAuth2:
@@ -1938,7 +1958,9 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Missing_Manage_Scope_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: POST-schema-create-custom-instances-bulk
       security:
         - OAuth2:
@@ -1998,7 +2020,9 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Missing_Manage_Scope_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: PUT-schema-create-custom-instances-bulk
       security:
         - OAuth2:
@@ -2034,7 +2058,9 @@ paths:
         '401':
           $ref: '#/components/responses/Unauthorized_401'
         '403':
-          $ref: '#/components/responses/Forbidden_403'
+          $ref: '#/components/responses/Custom_Instance_Missing_Manage_Scope_403'
+        '503':
+          $ref: '#/components/responses/Restrictions_Unavailable_503'
       operationId: DELETE-schema-create-custom-instances-bulk
       security:
         - OAuth2:
@@ -2991,7 +3017,7 @@ components:
           description: Index of the processed item, matching the item position in request body.
         code:
           type: integer
-          description: HTTP Status Code.
+          description: HTTP Status Code. If the restrictions of the user's groups do not allow the user to manage the custom instance, the code is `403` if the user can view it, and `404` if they cannot.
         status:
           type: string
           description: HTTP Status description
@@ -3506,6 +3532,57 @@ components:
                 message: You need to choose the required scope to complete this action.
                 details:
                   - message: 'Required scope(s): schema.schema_manage'
+    Custom_Instance_Forbidden_403:
+      description: |-
+        The user is not allowed to manage the custom instance. Nothing is created, changed, or deleted. The following reasons are possible:
+
+        * The request does not contain a sufficient scope.
+        * The user can manage only their own custom instances, and the custom instance has a different owner.
+        * The user can view the custom instance, but the custom instance restrictions of the user's groups do not allow the user to manage it. For a new custom instance, the submitted values decide this.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Missing scope:
+              value:
+                code: 403
+                status: Forbidden
+                message: "Missing required scopes to manage a custom instance of type: 'CUSTOM_DOCUMENT'"
+            Existing custom instance cannot be managed:
+              value:
+                code: 403
+                status: Forbidden
+                message: "Missing required scopes to manage custom instance '123' of type: 'CUSTOM_DOCUMENT'"
+            New custom instance is not allowed by the restrictions:
+              value:
+                code: 403
+                status: Forbidden
+                message: "Custom instance of 'CUSTOM_DOCUMENT' type with id: '123' would be outside the area the caller may manage."
+    Custom_Instance_Missing_Read_Scope_403:
+      description: The access token does not contain a scope that is required to view custom instances of this type.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Missing scope to view:
+              value:
+                code: 403
+                status: Forbidden
+                message: "Missing required scopes to read a custom instance of type: 'CUSTOM_DOCUMENT'"
+    Custom_Instance_Missing_Manage_Scope_403:
+      description: The access token does not contain a scope that is required to manage custom instances of this type. If only individual items are refused, the request returns `207` instead.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Missing scope to manage:
+              value:
+                code: 403
+                status: Forbidden
+                message: "Missing required scopes to manage a custom instance of type: 'CUSTOM_DOCUMENT'"
     Conflict_409:
       description: Conflict.
       content:
@@ -3529,21 +3606,45 @@ components:
                 code: 404
                 status: Not Found
                 message: Entity with id 084bcaf6-66b8-4ddd-9489-65c5f6449e94 is not present in the database.
-    Not_Found_404:
-      description: Given resource cannot be found.
+    Restrictions_Unavailable_503:
+      description: The custom instance restrictions of the user's groups cannot be checked at the moment. Send the request again later.
       content:
         application/json:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
           examples:
-            Schema does not exists:
+            Restrictions not available:
               value:
-                resourceId: 084bcag6-66b8-4ddd-9489-65c5f6449e94
+                code: 503
+                status: Service Unavailable
+                message: The custom instance restrictions are not available at the moment. Try again later.
+    Not_Found_404:
+      description: |-
+        The user cannot access the custom instance. Nothing is created, changed, or deleted. The following reasons are possible:
+
+        * The custom instance restrictions of the user's groups do not allow the request, and the user cannot view the custom instance.
+        * The user can view only their own custom instances, and the custom instance to retrieve has a different owner.
+        * The custom instance to retrieve or patch does not exist.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+          examples:
+            Custom instance not found or not accessible:
+              value:
                 code: 404
                 status: Not Found
-                message: Error while getting resource.
-                details:
-                  - message: Resource with id '084bcaf6-66b8-4ddd-9489-65c5f6449e94' not found
+                message: "Custom instance of 'CUSTOM_DOCUMENT' type with id: '123' is not present in the database."
+            Custom instance has a different owner:
+              value:
+                code: 404
+                status: Not Found
+                message: "Custom instance of 'CUSTOM_DOCUMENT' type with id: '123' was not found for user: '4f2c1a0e-2d1d-4c8b-a5fa-9a8b71234abc'."
+            New custom instance is not allowed by the restrictions:
+              value:
+                code: 404
+                status: Not Found
+                message: "Custom instance of 'CUSTOM_DOCUMENT' type with id: '123' would be outside the area the caller may manage."
 security:
   - OAuth2: []
 tags:
@@ -3552,4 +3653,52 @@ tags:
   - name: Reference
   - name: Custom Schema Type
   - name: Custom Instance
+    description: |
+      A user group can limit which custom instances of a type its members can view and manage. You define these restrictions in the `customInstanceRestrictions` field of the group in the IAM Service.
+
+      If a user belongs to several groups, the widest access applies. It is determined for each custom entity type, and separately for viewing and managing. A group can give the following access for viewing:
+
+      * `schema.custominstance_read` or `custom.{lowerCaseType}_read` without a restriction: all custom instances of the type.
+      * `schema.custominstance_read` or `custom.{lowerCaseType}_read` with a restriction: the custom instances that match the restriction.
+      * `custom.{lowerCaseType}_read_own` without a restriction: all custom instances that the user owns.
+      * `custom.{lowerCaseType}_read_own` with a restriction: the custom instances that the user owns and that match the restriction.
+
+      The same applies to managing with the `schema.custominstance_manage`, `custom.{lowerCaseType}_manage`, and `custom.{lowerCaseType}_manage_own` scopes. If several groups give the same level of access with restrictions, the user can access the custom instances that match at least one of them.
+
+      The following rules apply:
+
+      * A restriction applies only if every group that gives the user the same access to the type restricts it. If one of these groups has no restriction on the type, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect.
+      * A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.document_read` scope and a restriction to the company code `0101`. Group B has the `custom.document_read_own` scope and no restriction. A member of both groups can view only the documents with the company code `0101`. They cannot view their own documents with other company codes.
+      * Viewing and managing are checked separately. For example, a user can view all custom instances of a type but manage only some of them. A restriction that limits what a user can view also limits what the user can manage.
+
+      The following sections describe the effect on users who have such restrictions.
+
+      **Reading**
+      * Lists, search results, and total counts contain only the custom instances that the restrictions allow the user to view.
+      * Retrieving a custom instance that the restrictions do not allow the user to view returns `404`.
+
+      **Creating, updating, and deleting**
+      * If the restrictions do not allow the user to manage a custom instance, a request to create, update, or delete it changes nothing. The request returns `403` if the user can view the custom instance, and `404` if they cannot.
+      * For a new custom instance, the submitted values decide whether the user can view and manage it.
+      * When you update an existing custom instance, the stored values are checked, not the new ones. An update can therefore change an attribute so that the custom instance no longer matches the restrictions. The user can then no longer manage it. Depending on the restrictions, the user might also no longer be able to view it.
+      * Bulk requests return `207` with a separate code for each item. An item that the restrictions do not allow the user to manage has the code `403` or `404`, according to the same rule. The other items are still processed.
+
+      **Access only to own custom instances**
+      * If the user can access only their own custom instances, a custom instance must belong to the user and also match the restrictions.
+      * Retrieving a custom instance that has a different owner returns `404`.
+      * Updating or deleting a custom instance that matches the restrictions but has a different owner returns `403`, even if the user cannot view it.
+
+      **References to other custom instances**
+      * A reference to a custom instance that the restrictions do not allow the user to view stays in the response with its ID. If you use the `expand` parameter, this reference has `expandStatus: FAILURE` and the error `Entity not found`.
+      * Single create, upsert, and patch requests validate references by default (`validateReferences=true`). A reference to a custom instance that the restrictions do not allow the user to view is treated as missing, and the request returns `400`.
+      * A patch request validates all references of the custom instance, including the ones that it does not change.
+
+      **Access that is not limited**
+      * Requests with a service access token are not limited, because the token does not belong to a user. Only the scopes of the token apply.
+      * The restrictions do not limit the audit logs or the media assets that are linked to a custom instance.
+
+      **Restrictions that cannot be checked at the moment**
+      * The request returns `503`. Send it again later.
+      * In a bulk request with `validateReferences=true`, individual items can have the code `503` if the restrictions of a referenced type cannot be checked.
+      * If you use the `expand` parameter and only the restrictions of a referenced type cannot be checked, the request returns `200`. The affected references have `expandStatus: FAILURE` and the error `Internal error`.
   - name: Export / Import

@@ -2067,11 +2067,11 @@ components:
           description: >-
             For a `COMPOSITE_CHILD`, `COMPOSITE_MERGE`, or `FAN_OUT` stream, the name of the stream it contributes
             to or fans out from.
-          example: invoices
+          example: documents
         linkingField:
           type: string
           description: For a composite child stream, the source field holding its parent's key.
-          example: INVOICE_ID
+          example: DOCUMENT_ID
         embedAttribute:
           type: string
           description: For a composite child stream, the parent attribute its records are embedded into.
@@ -2119,8 +2119,8 @@ components:
             type: string
           description: Maps a discriminator value to the target type that receives those records.
           example:
-            PO Invoice: PO_INVOICE
-            Non PO Invoice: NON_PO_INVOICE
+            Document: DOCUMENT
+            Contract: CONTRACT
         deleteConfig:
           type: object
           description: |-
@@ -2147,7 +2147,7 @@ components:
               description: |-
                 `TOMBSTONE` only. The explicit name of the source record that lists deleted IDs. Omit this
                 property when the name can be derived from the imported record by adding a prefix or suffix —
-                for example, `invoice_deleted` for an `invoice` stream. Specify it when the deletion record
+                for example, `document_deleted` for a `document` stream. Specify it when the deletion record
                 does not follow that naming convention.
           example:
             mode: MARKER
@@ -2207,7 +2207,7 @@ components:
               * `recordsPath` – the element that repeats once per record. Use a dotted path below the root
                 element, for example `CD` for `<CATALOG><CD>` or `channel.item` for an RSS feed, or an absolute
                 path that starts with `/` and names the root element, for example `/CATALOG/CD`. A path that
-                names only the root element, such as `/Invoice`, reads the whole document as one record. An
+                names only the root element, such as `/Document`, reads the whole document as one record. An
                 enabled stream created or edited in the Import Tool always stores a path, chosen from the
                 elements of the connection's sample file, so every file is read the same way. A stream without
                 a path detects the element from each file. If the path matches nothing in a
@@ -2296,7 +2296,7 @@ components:
           description: >-
             For an `EMBED` composite child, the source column its parent matches records by. Required for
             such a stream: without it the parent cannot find its children and writes an empty array.
-          example: INVOICE_ID
+          example: DOCUMENT_ID
         hashIncludesDeltaField:
           type: boolean
           description: >-
@@ -2321,7 +2321,7 @@ components:
             is also written at that version. Set by the mapping editor, not by a stream update: a stream
             update that carried this property would blank the pins.
           example:
-            PO_INVOICE: 49
+            DOCUMENT: 49
         abortOnSchemaVersionDrift:
           type: boolean
           description: >-

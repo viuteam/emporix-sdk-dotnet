@@ -21,7 +21,7 @@ paths:
       tags:
         - Search
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -56,6 +56,22 @@ paths:
         * The own-read scope returns only the caller's own customer or the caller's own legal entity. When the access token does not identify that customer or legal entity, the request returns `403 Forbidden`.
 
         When a caller has both a restricted scope and the own-read scope, a document must match both.
+
+        For a `Custom Schema Type`, the `custom.{type}_read_own` scope returns only the caller's own custom instances.
+
+        User groups can also limit which documents of a `Custom Schema Type` are returned. These restrictions are defined in the `customInstanceRestrictions` field of the group in the IAM Service. The following rules apply:
+
+        * A restriction applies to a user only if every group that gives them the same read access to the type restricts it. If one of these groups has no restriction on the type, the restrictions of the other groups do not limit this access. Groups that do not give access to the type have no effect. If several restrictions apply, the search returns the documents that match at least one of them.
+        * A group that gives access only to own custom instances never cancels the restriction of a group that gives access to the custom instances of all owners. For example, group A has the `custom.document_read` scope and a restriction to the company code `0101`. Group B has the `custom.document_read_own` scope and no restriction. A member of both groups can view only the documents with the company code `0101`. They cannot view their own documents with other company codes.
+        * If the user can read only their own custom instances, a document must belong to the user and also match the restrictions.
+        * Restrictions that limit only managing do not affect the search.
+
+        Requests with a service access token are not limited by these restrictions. If the restrictions cannot be checked at the moment, the request returns `503 Service Unavailable`.
+
+        The first search that needs an attribute for a restriction starts an automatic rebuild of the search index, even if the index already contains this attribute:
+
+        * During the rebuild, the results of users with this restriction do not include the documents that depend on the attribute. The `status` of the index is `building`, and changing or deleting the index returns `409 Conflict`.
+        * After the rebuild, equality, list, and range filters and sorting on this attribute are case-insensitive for all users, including users without restrictions.
       security:
         - OAuth2:
             - search.search_read
@@ -172,6 +188,23 @@ paths:
                     code: 502
                     status: '502'
                     message: Error while fetching custom entity='VEHICLE' for tenant='acme'. Error=Connection refused
+        '503':
+          description: The custom instance restrictions of the user's groups cannot be checked at the moment, or the search index is still being built and cannot be searched yet. Send the request again later.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
+              examples:
+                Restrictions cannot be read:
+                  value:
+                    code: 503
+                    status: Service Unavailable
+                    message: Custom instance restrictions cannot be read. Retry later.
+                Index is being built:
+                  value:
+                    code: 503
+                    status: Service Unavailable
+                    message: Search index is being built. Retry later.
         '404':
           description: No saved search with this id exists for the tenant and type. Returned when the body contains `searchQueryId`.
           content:
@@ -193,7 +226,7 @@ paths:
       tags:
         - Saved Searches
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -274,7 +307,7 @@ paths:
       tags:
         - Saved Searches
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -343,7 +376,7 @@ paths:
       tags:
         - Saved Searches
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -454,7 +487,7 @@ paths:
       tags:
         - Saved Searches
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -517,7 +550,7 @@ paths:
       tags:
         - Saved Searches
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -557,7 +590,7 @@ paths:
       tags:
         - Search Indexes
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -631,7 +664,7 @@ paths:
       tags:
         - Export / Import
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -715,7 +748,7 @@ paths:
       tags:
         - Export / Import
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -812,7 +845,7 @@ paths:
       tags:
         - Search Indexes
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -877,7 +910,7 @@ paths:
       tags:
         - Search Indexes
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -1008,7 +1041,7 @@ paths:
       tags:
         - Search Indexes
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -1067,7 +1100,7 @@ paths:
       tags:
         - Search Indexes
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -1121,7 +1154,7 @@ paths:
       tags:
         - Index Jobs
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -1180,7 +1213,7 @@ paths:
       tags:
         - Index Jobs
       description: |-
-        ![Preview](https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png)
+        <p align="left"><img src="https://res.cloudinary.com/saas-ag/image/upload/v1752824268/emporix/icons/preview_api1.png" alt=""></p>
 
         {% hint style="danger" %}
         This functionality is in preview mode - some of the features may not be fully operational yet.
@@ -1581,7 +1614,10 @@ components:
           example: PREFIX
         exact:
           type: boolean
-          description: Indexes the field for equality, list, range, existence, and sort. Required for number, boolean, and date fields.
+          description: |-
+            Indexes the field for equality, list, range, existence, and sort. Required for number, boolean, and date fields.
+
+            Equality, list, and range filters and sorting are case-sensitive by default. If a custom instance restriction of a user group uses the field, they become case-insensitive after the index is rebuilt. This applies to all users, including users without restrictions. They stay case-insensitive after the restriction is removed.
           example: true
         analyzer:
           type: string
