@@ -326,6 +326,12 @@ paths:
           $ref: '#/components/responses/400_bad_request'
         '401':
           $ref: '#/components/responses/401_unauthorized'
+        '403':
+          description: The password is correct, but the customer is inactive or on hold.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorMessage'
         '503':
           $ref: '#/components/responses/503_service_unavailable'
       description: |-
@@ -337,6 +343,10 @@ paths:
           The `siteCode` field depends on the tenant's `customerAccountScope`:
           * `SITE` – `siteCode` is required and selects the customer's account on that site. The customer access token carries that site. A missing `siteCode`, or a site where the email address has no account, returns `401`.
           * `TENANT` – do not send `siteCode`. A request with `siteCode` returns `401`.
+
+          Wrong credentials always return `401` with the same response, so the response does not show whether an account exists. This applies to an unknown email address, a wrong password, an account without a password, and a locked account. An account is locked temporarily after too many failed login attempts in a short time.
+
+          A customer who is inactive or on hold and sends the correct password receives `403`.
 
           **Note**: The request needs to be authorized with an anonymous access token.
       operationId: POST-customer-authenticate-customer
@@ -1169,16 +1179,12 @@ paths:
           $ref: '#/components/responses/401_unauthorized'
         '403':
           $ref: '#/components/responses/403_forbidden'
-        '404':
-          description: No customer account exists for the email address. In `SITE` scope, no account exists for the email address on the site named in `site`.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/ErrorMessage'
         '503':
           $ref: '#/components/responses/503_service_unavailable'
       description: |
-        Sends a request to reset a Customer account password. As a result, the customer receives a unique token through email.
+        Sends a request to reset a Customer account password. An active customer receives a unique token through email.
+
+        The request also returns `204` when the email address has no account or the customer is inactive, so the response does not show whether an account exists. No email is sent in these cases.
 
         The `site` field depends on the tenant's `customerAccountScope`:
         * `SITE` – `site` is required and selects the account of the email address on that site. A request without `site` returns `401`.
@@ -1256,6 +1262,8 @@ paths:
           $ref: '#/components/responses/403_forbidden'
       description: |-
         Changes a Customer account password.
+
+        A wrong current password and a temporarily locked account return `401`.
 
         **Note**: The request needs to be authorized with a customer access token.
       operationId: POST-customer-change-account-password

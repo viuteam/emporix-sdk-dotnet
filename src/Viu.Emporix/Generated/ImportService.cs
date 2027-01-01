@@ -606,7 +606,7 @@ namespace Viu.Emporix.ImportServiceModels
         /// <br/>  * `recordsPath` – the element that repeats once per record. Use a dotted path below the root
         /// <br/>    element, for example `CD` for `&lt;CATALOG&gt;&lt;CD&gt;` or `channel.item` for an RSS feed, or an absolute
         /// <br/>    path that starts with `/` and names the root element, for example `/CATALOG/CD`. A path that
-        /// <br/>    names only the root element, such as `/Invoice`, reads the whole document as one record. An
+        /// <br/>    names only the root element, such as `/Document`, reads the whole document as one record. An
         /// <br/>    enabled stream created or edited in the Import Tool always stores a path, chosen from the
         /// <br/>    elements of the connection's sample file, so every file is read the same way. A stream without
         /// <br/>    a path detects the element from each file. If the path matches nothing in a
@@ -2795,7 +2795,7 @@ namespace Viu.Emporix.ImportServiceModels
         /// <summary>
         /// `TOMBSTONE` only. The explicit name of the source record that lists deleted IDs. Omit this
         /// <br/>property when the name can be derived from the imported record by adding a prefix or suffix —
-        /// <br/>for example, `invoice_deleted` for an `invoice` stream. Specify it when the deletion record
+        /// <br/>for example, `document_deleted` for a `document` stream. Specify it when the deletion record
         /// <br/>does not follow that naming convention.
         /// </summary>
         [System.Text.Json.Serialization.JsonPropertyName("record")]
